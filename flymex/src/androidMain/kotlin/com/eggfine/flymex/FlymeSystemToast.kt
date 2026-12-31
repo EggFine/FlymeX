@@ -80,7 +80,8 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
             setColor(colors.cardSurface.toArgb())
             if (!done) setStroke(dp(.5f).coerceAtLeast(1), colors.divider.toArgb())
         }
-        elevation = dp(60f).toFloat()
+        // The wide shadow of FlymeToastHost would be cut off where the window of a toast ends
+        elevation = dp(12f).toFloat()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) outlineSpotShadowColor = 0xC8000000.toInt()
         minimumWidth = dp(if (done) 144f else 128f)
         if (done) {
