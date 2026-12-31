@@ -1,0 +1,252 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/banner-en-dark.webp">
+  <img src="images/banner-en-light.webp" alt="FlymeX: Compose components in the style of Flyme" width="100%">
+</picture>
+
+<br>
+<br>
+
+<a href="https://github.com/EggFine/FlymeX/releases"><img src="https://img.shields.io/github/v/release/EggFine/FlymeX?include_prereleases&display_name=release&style=flat-square&labelColor=0B1B38&color=206CFF&label=latest" alt="latest"></a>
+<img src="https://img.shields.io/badge/Android-8.0%2B-206CFF?style=flat-square&labelColor=0B1B38" alt="Android 8.0+">
+<img src="https://img.shields.io/badge/desktop-JVM%2017-3D86FF?style=flat-square&labelColor=0B1B38" alt="Desktop JVM 17">
+<img src="https://img.shields.io/badge/Compose%20Multiplatform-1.13-3D86FF?style=flat-square&labelColor=0B1B38" alt="Compose Multiplatform 1.13">
+<a href="../LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2BA8D8?style=flat-square&labelColor=0B1B38" alt="Apache-2.0"></a>
+
+<br>
+<br>
+
+[简体中文](../README.md) &emsp; **English**
+
+<br>
+
+A theme and a set of controls in the style of Flyme, ready to use in Compose apps, much like [miuix](https://github.com/compose-miuix-ui/miuix) for HyperOS
+
+**[Download the example app](https://github.com/EggFine/FlymeX/releases)** &emsp; [Components](#components) &emsp; [Setup](#setup) &emsp; [Usage](#usage) &emsp; [Questions](#questions) &emsp; [Feedback](https://github.com/EggFine/FlymeX/issues)
+
+</div>
+
+<br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/app-en-dark.webp">
+  <img src="images/app-en-light.webp" alt="Four pages of the example app: the list of components, switches, a searchable picker for cities, and a color wheel" width="100%">
+</picture>
+
+> [!NOTE]
+> FlymeX is an unofficial personal project. It is not affiliated with, authorized or endorsed by Meizu. It is still in development, and its API will change.
+
+## Components
+
+Sizes, colors and motion follow the system settings of Flyme 12.7, written anew in Kotlin. Every component has a light and a dark look.
+
+**Pages**
+
+- **Page and title menu**: a whole page with a title bar. The content runs on behind the bottom bar and the navigation bar, and the three dots open a menu
+- **Tabs and bottom button**: sections side by side, and the main action of a page
+- **Messages and loading**: a few words at the bottom, or in the middle with a tick when something is done
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/pages-en-dark.webp">
+  <img src="images/pages-en-light.webp" alt="Four pages: the open title menu, tabs, the bottom button, and a message that says saved" width="100%">
+</picture>
+
+**Lists**
+
+- **Cards and headers**: rows that belong together share a rounded card
+- **Switches, rows, sliders, check marks**: a switch works by touching its row or by dragging. A slider can have a button to reset it
+- **Single choice**: a touch opens a panel with the options
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/lists-en-dark.webp">
+  <img src="images/lists-en-light.webp" alt="Four pages: rows, the panel of a single choice, sliders, and the days of the week with check marks" width="100%">
+</picture>
+
+**Panels**
+
+- **Dialogs, text input, actions**: they rise from the bottom of the screen. Dangerous actions are red, and a text field can say below what is wrong
+- **Reordering**: drag the handles to change the order
+- **Time**: two wheels that go round and round
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/panels-en-dark.webp">
+  <img src="images/panels-en-light.webp" alt="Four panels: a question before deleting, the name of the phone, what can be done with a wallpaper, and the order of the switches" width="100%">
+</picture>
+
+**Windows, colors and icons**
+
+- **Pickers**: a long list with a search field, for one choice or several. It is grouped by letters, Chinese names by their pinyin
+- **Color picker**: common colors are one touch away, any other comes from the wheel or a color code
+- **App icons**: the icons of installed apps in the shape of the Flyme home screen, only on Android
+- **Windows of your own**: you decide on the shade, the motion and the content
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/more-en-dark.webp">
+  <img src="images/more-en-light.webp" alt="Four more pages: the wheels for the time, a picker with several cities chosen, the color picker, and the colors of the theme" width="100%">
+</picture>
+
+<details>
+<summary><b>All components and their names</b></summary>
+
+<br>
+
+| Group | Component | Name |
+| :-- | :-- | :-- |
+| **Theme** | Theme, colors, texts | `FlymeTheme`, `FlymeColors`, `FlymeTones`, `FlymeTexts` |
+| **Pages** | Page, title menu | `FlymeScaffold`, `FlymeMenu` |
+| | Tabs | `FlymeTabs` |
+| | Bottom button | `FlymeFootButton` |
+| | Messages | `rememberFlymeToast` |
+| | Loading | `FlymeLoading` |
+| **Lists** | Card, header | `FlymeGroup`, `FlymeSection` |
+| | Switch | `FlymeToggle` |
+| | Rows, arrow at their end | `FlymeAction`, `FlymeCommand`, `FlymeArrow` |
+| | Single choice | `FlymeChoice`, `FlymeChoiceSheet` |
+| | Slider | `FlymeSeekBar` |
+| | Check mark | `FlymeCheck` |
+| **Panels** | Panel with its text and buttons | `FlymeSheet`, `FlymeDialogText`, `FlymePanelButton`, `FlymeFootAction` |
+| | Text field | `FlymePanelInput` |
+| | Actions | `FlymeActionSheet` |
+| | Reordering | `FlymeOrderSheet` |
+| | Time | `FlymeTimeSheet` |
+| **Windows** | Picker | `FlymePickerWindow`, `FlymePicker`, `FlymePickerBar`, `FlymeSearchField` |
+| | Windows of your own | `FlymeWindow`, `FlymeScrim` |
+| **Colors and icons** | Color picker | `FlymeColorItem`, `FlymeColorWindow`, `FlymeColorBar` |
+| | Shape of icons | `FlymeIconShape` |
+| **Only on Android** | App icon | `FlymeAppIcon` |
+| | Sound of the wheels | `rememberFlymeTick` |
+
+</details>
+
+The components began as the `flyme-ui` module of [HyperGO](https://github.com/EggFine/HyperGO).
+
+## Example app
+
+The example app lists the components above. Each has a page on which it can be tried, in light and dark, in 简体中文 and English. It needs **Android 8.0** or later and does not use the network.
+
+1. Download the APK from [Releases](https://github.com/EggFine/FlymeX/releases) and install it.
+2. Choose a component from the list. The line below its title is its name in the code.
+3. Switch the dark mode and the language under Appearance.
+
+Every release comes with the SHA-256 of its APK, so that you can check the file.
+
+## Setup
+
+FlymeX runs on **Android 8.0 (API 26)** or later and on the **desktop (JVM 17)**. It is not on Maven yet. Use it as a composite build: put this repository beside the one of your app and add
+
+```kotlin
+// settings.gradle.kts
+includeBuild("../FlymeX")
+
+// build.gradle.kts of the app module
+dependencies {
+    implementation("com.eggfine.flymex:flymex:0.1.0")
+}
+```
+
+> [!IMPORTANT]
+> In a composite build both sides need the same version of the Android Gradle plugin, and should use the same version of Kotlin. Here these are 9.5.2 and 2.4.21, see [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
+
+## Usage
+
+All components belong inside a `FlymeTheme`.
+
+```kotlin
+FlymeTheme {
+    FlymeScaffold("Appearance", back = onBack) { padding ->
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(padding)) {
+            FlymeSection("Feedback")
+            FlymeGroup {
+                FlymeToggle("Haptic feedback", checked = checked) { checked = it }
+                FlymeAction("Ringtone", "Default") { openRingtones() }
+                FlymeChoice("Animation speed", listOf("Slow", "Normal", "Fast"), speed) { speed = it }
+            }
+        }
+    }
+}
+```
+
+The [code of the example app](../example/shared/src/commonMain/kotlin/com/eggfine/flymex/example) shows every component in full.
+
+## Questions
+
+<details>
+<summary><b>How do I translate the texts of the components</b></summary>
+
+<br>
+
+What the components say by themselves, such as OK, Search and Loading, is in English by default. Put your translations into `FlymeTexts` and pass it to `FlymeTheme`.
+
+</details>
+
+<details>
+<summary><b>How do I keep it light or dark</b></summary>
+
+<br>
+
+`FlymeTheme` follows the system unless you pass `isDark`. The colors do not follow the wallpaper.
+
+</details>
+
+<details>
+<summary><b>What is different on the desktop</b></summary>
+
+<br>
+
+There is no haptic feedback, messages outside of a page are not shown, and app icons and the sound of the wheels are missing. In pickers, rare Chinese characters and letters like Ø and Ł are listed under #.
+
+</details>
+
+<details>
+<summary><b>The list shows through behind my bottom bar</b></summary>
+
+<br>
+
+The content of a `FlymeScaffold` runs on behind the bottom bar and the navigation bar, so that a floating bar has no empty strip behind it. For a solid bar, give it `LocalFlymeColors.current.pageBackground` as its ground, as the page Bottom button of the example app does.
+
+</details>
+
+<details>
+<summary><b>Can I use it together with Material</b></summary>
+
+<br>
+
+Yes. FlymeX depends on Compose Foundation only. It does not bring Material along and leaves the Material components of your app alone.
+
+</details>
+
+## Building from source
+
+You need JDK 21 and Android SDK 37.2.
+
+```shell
+./gradlew :example:shared:run              # open the example app on the desktop
+./gradlew :example:android:installDebug    # install it on a phone
+./gradlew desktopTest                      # run the tests and draw every page into example/shared/build/screenshots
+./gradlew :example:shared:readmeImages     # draw the pictures of this page again, needs the fonts Roboto and Noto Sans CJK SC
+```
+
+An app that you build yourself has another signature than the released one. Neither can be installed over the other.
+
+```
+flymex/            The library. Components are in commonMain, what differs by platform in androidMain and desktopMain
+example/shared/    The pages of the example app, which also run on the desktop
+example/android/   Puts these pages into an Android app
+```
+
+A few rules:
+
+- No pictures, texts or sounds from the Flyme firmware. Icons are drawn for this library, and texts come from the app by way of `FlymeTexts`.
+- No Material, and nothing that only one app can use.
+- A new component also goes into the example app. A test fails without it.
+
+## Thanks
+
+[Compose Multiplatform](https://github.com/JetBrains/compose-multiplatform) and [Jetpack Compose](https://github.com/androidx/androidx), both released under Apache-2.0. The idea of such a library follows [miuix](https://github.com/compose-miuix-ui/miuix).
+
+## License and disclaimer
+
+Copyright 2026 EggFine
+
+FlymeX is released under the [Apache License 2.0](../LICENSE) and may be used in closed-source apps as well. It is a third-party open-source project and has nothing to do with Meizu. Flyme is a trademark of Meizu, and the license grants no right to use the name or the trademark.
