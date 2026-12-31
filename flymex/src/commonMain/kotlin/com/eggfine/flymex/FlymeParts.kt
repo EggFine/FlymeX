@@ -131,7 +131,7 @@ fun FlymeCommand(title: String, summary: String? = null, enabled: Boolean = true
     Column(modifier.fillMaxWidth().then(LocalFlymeRowModifier.current(title))
         .clickable(enabled, role = Role.Button, onClick = onClick).padding(16.dp)) {
         FlymeText(title, if (enabled) ink else ink.copy(.2f), 17.sp, 22.sp, weight = FontWeight.Medium)
-        if (!summary.isNullOrBlank()) FlymeText(summary, c.secondaryText, 14.sp, 20.sp)
+        if (!summary.isNullOrBlank()) FlymeText(summary, if (enabled) c.secondaryText else LocalFlymeTones.current.hint, 14.sp, 20.sp)
     }
 }
 

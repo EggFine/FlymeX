@@ -214,4 +214,20 @@ class FlymeStatesTest {
         assertEquals(Color.Black, send(keys), "arrow keys")
         assertEquals(Color.White, send(FocusInteraction.Unfocus(keys)), "arrow keys gone")
     }
+
+    @Test
+    fun aHeldLabelLeavesTheCardBelowItAlone() = runSkikoComposeUiTest {
+        setContent {
+            FlymeTheme(false) {
+                Box(Modifier.size(300.dp, 120.dp).testTag("card").background(Color.White)) {
+                    FlymeSeekBar("Size", .5f, 0f..1f, "50", onValueChange = {}, onReset = {})
+                }
+            }
+        }
+        val label = onNodeWithText(FlymeTexts().reset)
+        val at = label.fetchSemanticsNode().boundsInRoot
+        label.performTouchInput { down(center) }
+        mainClock.advanceTimeBy(1000)
+        assertEquals(Color.White, onNodeWithTag("card").captureToImage().toPixelMap()[at.center.x.toInt(), at.top.toInt() + 3])
+    }
 }
