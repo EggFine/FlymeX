@@ -1,6 +1,6 @@
 package com.eggfine.flymex
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,9 +23,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +45,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 /** Rows on one card. The next card or header follows after 16 dp. */
 @Composable
@@ -88,10 +92,15 @@ fun FlymeToggle(
     val tones = LocalFlymeTones.current
     val haptics = LocalHapticFeedback.current
     val travel = with(LocalDensity.current) { 18.dp.toPx() }
+    val fling = with(LocalDensity.current) { 50.dp.toPx() }
+    val scope = rememberCoroutineScope()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val slide by animateFloatAsState(if (checked) 1f else 0f,
-        spring(dampingRatio = if (checked) .81f else .69f, stiffness = 570f), label = "Flyme switch")
-    var drag by remember { mutableStateOf<Float?>(null) }
+    val slide = remember { Animatable(if (checked) 1f else 0f) }
+    // Counts the drags, so that a switch whose change is refused goes back
+    var drags by remember { mutableIntStateOf(0) }
+    LaunchedEffect(checked, drags) {
+        slide.animateTo(if (checked) 1f else 0f, spring(dampingRatio = if (checked) .81f else .69f, stiffness = 570f))
+    }
     val change: (Boolean) -> Unit = { next ->
         if (next != checked) {
             haptics.performHapticFeedback(if (next) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
@@ -99,16 +108,18 @@ fun FlymeToggle(
         }
     }
     FlymeRow(title, summary, modifier, Modifier.toggleable(checked, role = Role.Switch, onValueChange = change)) {
-        val position = drag ?: slide
+        val position = slide.value
         Box(
             Modifier.size(40.dp, 22.dp).background(lerp(tones.mark, c.accent, position.coerceIn(0f, 1f)), CircleShape)
                 .draggable(
-                    state = rememberDraggableState { delta -> drag = ((drag ?: slide) + delta / travel).coerceIn(0f, 1f) },
+                    state = rememberDraggableState { delta -> scope.launch { slide.snapTo((slide.value + delta / travel).coerceIn(0f, 1f)) } },
                     orientation = Orientation.Horizontal, reverseDirection = rtl,
                     onDragStopped = { speed ->
-                        val at = drag ?: slide
-                        drag = null
-                        change(if (abs(speed) > travel * 8f) speed > 0 else at > .5f)
+                        val next = if (abs(speed) > fling) speed > 0 else slide.value > .5f
+                        // Under a finger it stands at its end at once, only a tap lets it swing
+                        slide.snapTo(if (next) 1f else 0f)
+                        change(next)
+                        drags++
                     }
                 ).padding(4.dp),
             contentAlignment = Alignment.CenterStart
