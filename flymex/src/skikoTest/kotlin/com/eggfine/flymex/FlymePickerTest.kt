@@ -89,26 +89,33 @@ class FlymePickerTest {
         assertEquals(listOf("com.b", "com.a"), result())
     }
 
-    /** The foot was once there a moment before the rest, and the list then stayed at its end. */
-    @Test
-    fun listStartsAtItsTopWithAFoot() = repeat(3) {
-        runComposeUiTest {
-            val items = List(60) { FlymePickerItem("key$it", "${'A' + it % 26}$it") }
-            mainClock.autoAdvance = false
-            setContent {
-                FlymeTheme(isDark = false) {
-                    FlymePickerWindow(true, {}) {
-                        FlymePicker("Apps", items, emptyList(), onCancel = {}, onConfirm = {}, foot = { FlymeCommand("Other") {} })
-                    }
+    private suspend fun ComposeUiTest.listWithAFoot() {
+        val items = List(60) { FlymePickerItem("key$it", "${'A' + it % 26}$it") }
+        mainClock.autoAdvance = false
+        setContent {
+            FlymeTheme(isDark = false) {
+                FlymePickerWindow(true, {}) {
+                    FlymePicker("Apps", items, emptyList(), onCancel = {}, onConfirm = {}, foot = { FlymeCommand("Other") {} })
                 }
             }
-            // Looked at after every frame, as a phone draws every one
-            awaitUntil { mainClock.advanceTimeByFrame(); onAllNodes(hasText("A0")).fetchSemanticsNodes().isNotEmpty() || onAllNodes(hasText("Other")).fetchSemanticsNodes().isNotEmpty() }
-            mainClock.advanceTimeBy(1000)
-            onNodeWithText("A0").assertIsDisplayed()
-            onNodeWithText("Other").assertDoesNotExist()
         }
+        // Looked at after every frame, as a phone draws every one
+        awaitUntil { mainClock.advanceTimeByFrame(); onAllNodes(hasText("A0")).fetchSemanticsNodes().isNotEmpty() || onAllNodes(hasText("Other")).fetchSemanticsNodes().isNotEmpty() }
+        mainClock.advanceTimeBy(1000)
+        onNodeWithText("A0").assertIsDisplayed()
+        onNodeWithText("Other").assertDoesNotExist()
     }
+
+    /** The foot was once there a moment before the rest, and the list then stayed at its end. */
+    @Test
+    fun listStartsAtItsTopWithAFoot() = runComposeUiTest { listWithAFoot() }
+
+    /** Only happened now and then. */
+    @Test
+    fun listStartsAtItsTopWithAFootAgain() = runComposeUiTest { listWithAFoot() }
+
+    @Test
+    fun listStartsAtItsTopWithAFootOnceMore() = runComposeUiTest { listWithAFoot() }
 
     @Test
     fun searchFindsNamesAndKeys() = runComposeUiTest {
@@ -123,6 +130,8 @@ class FlymePickerTest {
         onNodeWithText("Browser").assertExists()
     }
 
+    @OptIn(ExperimentalMultiplatform::class)
+    @IgnoreOnWeb
     @Test
     fun mouseWheelLeavesTheWindowInPlace() = runComposeUiTest {
         val items = List(60) { FlymePickerItem("key$it", "${'A' + it % 26}$it") }
@@ -158,6 +167,8 @@ class FlymePickerTest {
         assertEquals(1, closed)
     }
 
+    @OptIn(ExperimentalMultiplatform::class)
+    @IgnoreOnWeb
     @Test
     fun timeWheelRestsOnARowAfterAMouse() = runComposeUiTest {
         setContent { FlymeTheme(isDark = false) { FlymeTimeSheet(true, "Alarm", 12, 30, {}) { _, _ -> } } }

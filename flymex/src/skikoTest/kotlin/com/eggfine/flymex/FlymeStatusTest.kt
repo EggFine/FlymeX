@@ -115,27 +115,30 @@ class FlymeStatusTest {
         onNodeWithText("48%").assertHasClickAction().assertRangeInfoEquals(ProgressBarRangeInfo(.48f, 0f..1f)).assertHeightIsEqualTo(38.dp)
     }
 
-    @Test
-    fun barAndWideButtonFillFromTheStart() {
-        for (rtl in listOf(false, true)) runComposeUiTest {
-            setContent {
-                CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                    FlymeTheme(isDark = false) {
-                        Column(Modifier.width(200.dp)) {
-                            FlymeProgressBar(.3f, Modifier.testTag("bar"))
-                            FlymeProgressButton("", FlymeProgressState.RUNNING, .3f, wide = true, modifier = Modifier.testTag("button")) {}
-                        }
+    private suspend fun ComposeUiTest.barAndWideButtonFillFromTheStart(rtl: Boolean) {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                FlymeTheme(isDark = false) {
+                    Column(Modifier.width(200.dp)) {
+                        FlymeProgressBar(.3f, Modifier.testTag("bar"))
+                        FlymeProgressButton("", FlymeProgressState.RUNNING, .3f, wide = true, modifier = Modifier.testTag("button")) {}
                     }
                 }
             }
-            for (tag in listOf("bar", "button")) {
-                val picture = onNodeWithTag(tag).captureToImage().toPixelMap()
-                fun filled(at: Float) = picture[(picture.width * at).toInt(), picture.height / 2] == FlymeColors.Light.accent
-                val expected = if (rtl) listOf(false, false, true, true) else listOf(true, true, false, false)
-                assertEquals(expected, listOf(.05f, .27f, .73f, .95f).map(::filled), "$tag, rtl $rtl")
-            }
+        }
+        for (tag in listOf("bar", "button")) {
+            val picture = onNodeWithTag(tag).captureToImage().toPixelMap()
+            fun filled(at: Float) = picture[(picture.width * at).toInt(), picture.height / 2] == FlymeColors.Light.accent
+            val expected = if (rtl) listOf(false, false, true, true) else listOf(true, true, false, false)
+            assertEquals(expected, listOf(.05f, .27f, .73f, .95f).map(::filled), "$tag, rtl $rtl")
         }
     }
+
+    @Test
+    fun barAndWideButtonFillFromTheStartLeftToRight() = runComposeUiTest { barAndWideButtonFillFromTheStart(false) }
+
+    @Test
+    fun barAndWideButtonFillFromTheStartRightToLeft() = runComposeUiTest { barAndWideButtonFillFromTheStart(true) }
 
     @Test
     fun wideButtonKeepsUpWithNewsThatComesFast() = runComposeUiTest {
@@ -189,25 +192,28 @@ class FlymeStatusTest {
         onNodeWithTag("count").assertDoesNotExist()
     }
 
-    @Test
-    fun badgeLiesOnTheOuterCornerWithoutTakingRoom() {
-        for (rtl in listOf(false, true)) runComposeUiTest {
-            setContent {
-                CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
-                    FlymeTheme(isDark = false) {
-                        Box(Modifier.size(200.dp), Alignment.Center) {
-                            FlymeBadgeBox({ FlymeBadge(7, Modifier.testTag("badge")) }, Modifier.testTag("box")) { Box(Modifier.size(32.dp)) }
-                        }
+    private suspend fun ComposeUiTest.badgeLiesOnTheOuterCornerWithoutTakingRoom(rtl: Boolean) {
+        setContent {
+            CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                FlymeTheme(isDark = false) {
+                    Box(Modifier.size(200.dp), Alignment.Center) {
+                        FlymeBadgeBox({ FlymeBadge(7, Modifier.testTag("badge")) }, Modifier.testTag("box")) { Box(Modifier.size(32.dp)) }
                     }
                 }
             }
-            val box = onNodeWithTag("box", true).assertWidthIsEqualTo(32.dp).getUnclippedBoundsInRoot()
-            val badge = onNodeWithTag("badge", true).getUnclippedBoundsInRoot()
-            val middle = (badge.left + badge.right) / 2
-            assertEquals(if (rtl) 2f else 30f, (middle - box.left).value, 1f)
-            assertEquals(3f, ((badge.top + badge.bottom) / 2 - box.top).value, 1f)
         }
+        val box = onNodeWithTag("box", true).assertWidthIsEqualTo(32.dp).getUnclippedBoundsInRoot()
+        val badge = onNodeWithTag("badge", true).getUnclippedBoundsInRoot()
+        val middle = (badge.left + badge.right) / 2
+        assertEquals(if (rtl) 2f else 30f, (middle - box.left).value, 1f)
+        assertEquals(3f, ((badge.top + badge.bottom) / 2 - box.top).value, 1f)
     }
+
+    @Test
+    fun badgeLiesOnTheOuterCornerWithoutTakingRoomLeftToRight() = runComposeUiTest { badgeLiesOnTheOuterCornerWithoutTakingRoom(false) }
+
+    @Test
+    fun badgeLiesOnTheOuterCornerWithoutTakingRoomRightToLeft() = runComposeUiTest { badgeLiesOnTheOuterCornerWithoutTakingRoom(true) }
 
     @Test
     fun emptyPageOffersItsAction() = runComposeUiTest {
@@ -280,22 +286,31 @@ class FlymeStatusTest {
         }
     }
 
-    @Test
-    fun tipClosesByItsCrossAndByATouchElsewhere() {
-        for (rtl in listOf(false, true)) for (cross in listOf(false, true)) runComposeUiTest {
-            var clicked = 0
-            var closed = 0
-            showTip(rtl, { clicked++ }) { closed++ }
-            onNodeWithText("Download it here", substring = true).performClick()
-            assertEquals(1, clicked)
-            assertEquals(0, closed)
-            if (cross) onNodeWithContentDescription("Close").performClick()
-            else onAllNodes(isRoot())[0].performTouchInput { click(Offset(centerX, height - 5f)) }
-            waitForIdle()
-            assertEquals(1, closed)
-            onNodeWithText("Download it here", substring = true).assertDoesNotExist()
-        }
+    private suspend fun ComposeUiTest.tipClosesByItsCrossAndByATouchElsewhere(rtl: Boolean, cross: Boolean) {
+        var clicked = 0
+        var closed = 0
+        showTip(rtl, { clicked++ }) { closed++ }
+        onNodeWithText("Download it here", substring = true).performClick()
+        assertEquals(1, clicked)
+        assertEquals(0, closed)
+        if (cross) onNodeWithContentDescription("Close").performClick()
+        else onAllNodes(isRoot())[0].performTouchInput { click(Offset(centerX, height - 5f)) }
+        waitForIdle()
+        assertEquals(1, closed)
+        onNodeWithText("Download it here", substring = true).assertDoesNotExist()
     }
+
+    @Test
+    fun tipClosesByItsCrossAndByATouchElsewhereLeftToRightByATouchElsewhere() = runComposeUiTest { tipClosesByItsCrossAndByATouchElsewhere(false, false) }
+
+    @Test
+    fun tipClosesByItsCrossAndByATouchElsewhereLeftToRightByItsCross() = runComposeUiTest { tipClosesByItsCrossAndByATouchElsewhere(false, true) }
+
+    @Test
+    fun tipClosesByItsCrossAndByATouchElsewhereRightToLeftByATouchElsewhere() = runComposeUiTest { tipClosesByItsCrossAndByATouchElsewhere(true, false) }
+
+    @Test
+    fun tipClosesByItsCrossAndByATouchElsewhereRightToLeftByItsCross() = runComposeUiTest { tipClosesByItsCrossAndByATouchElsewhere(true, true) }
 
     @Test
     fun noticeActsAtItsEndAndCloses() = runComposeUiTest {

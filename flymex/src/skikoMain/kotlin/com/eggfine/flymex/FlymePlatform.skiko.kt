@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.PopupProperties
 
 /** The panels keep clear of the keyboard and the edges of the screen themselves. */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -28,6 +29,10 @@ internal actual fun InTextWindow(window: Any?, content: @Composable () -> Unit) 
 internal actual fun placeInWindow(window: Any?, from: LayoutCoordinates, rect: Rect): Rect = Rect(from.localToWindow(rect.topLeft), rect.size)
 
 internal actual val shadowsHaveColor = true
+
+/** Otherwise Compose takes the bars of an iPhone off the window before it asks for the place, and they would count twice. */
+internal actual fun wholeWindowPopup(focusable: Boolean, clippingEnabled: Boolean) =
+    PopupProperties(focusable = focusable, clippingEnabled = clippingEnabled, usePlatformInsets = false)
 
 /** The first character of each letter among the common ones of GB 2312, which stand in the order of their pinyin. */
 private const val FIRSTS = "啊芭擦搭蛾发噶哈击喀垃妈拿哦啪期然撒塌挖昔压匝"

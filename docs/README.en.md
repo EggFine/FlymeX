@@ -237,7 +237,7 @@ What the components say by themselves, such as OK, Search and Loading, is in Eng
 <br>
 
 - **App icons and the sound of the wheels** are there on Android only.
-- **Haptic feedback** is there on phones, but not on the desktop and the web.
+- **Haptic feedback** is there on phones, but not on the desktop. On the web, only some browsers on Android have it.
 - **Messages outside of a page** are shown on Android only. Show them from within a `FlymeScaffold`.
 - **The menu for selected text** has the look of Flyme on Android and on the desktop (JVM). iOS, macOS (`macosArm64`) and the web keep the menu of Compose, which on iOS is that of the system.
 - **Initial letters in pickers**: on the desktop (JVM) and the web, rare Chinese characters and letters like Ø and Ł are listed under #.

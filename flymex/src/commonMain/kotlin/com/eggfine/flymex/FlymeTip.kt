@@ -47,7 +47,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
@@ -100,7 +99,7 @@ fun FlymeTip(show: Boolean, text: String, onDismiss: () -> Unit, onClick: (() ->
         if (!show) open = false
     }
     val accent = LocalFlymeColors.current.accent
-    Popup(place, onDismiss, PopupProperties(focusable = false)) {
+    Popup(place, onDismiss, wholeWindowPopup(focusable = false)) {
         Row(Modifier.graphicsLayer {
             alpha = fade.value
             scaleX = grow.value

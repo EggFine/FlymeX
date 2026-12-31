@@ -237,7 +237,7 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 <br>
 
 - **应用图标和拨轮的声音**只有 Android 有。
-- **触感**：手机上都有，桌面和网页没有。
+- **触感**：手机上都有，桌面没有。网页只在 Android 的部分浏览器里有。
 - **页面外的提示条**：只有 Android 显示。请在 `FlymeScaffold` 里使用提示条。
 - **选中文字后的菜单**：Android 和桌面（JVM）是 Flyme 的样式。iOS、macOS（`macosArm64`）和网页用 Compose 自带的菜单，iOS 上就是系统菜单。
 - **按首字母分组**：在桌面（JVM）和网页，罕用汉字和 Ø、Ł 这类字母归到「#」。
