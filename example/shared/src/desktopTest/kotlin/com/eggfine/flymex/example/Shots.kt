@@ -110,7 +110,16 @@ internal val Shots: List<Shot> = listOf(
     Shot("step-bar", "FlymeStepBar"),
     Shot("rating", "FlymeRating"),
     Shot("weekdays", "FlymeWeekdays"),
-    Shot("chips", "FlymeChips")
+    Shot("chips", "FlymeChips"),
+    Shot("bottom-bar", "FlymeBottomBar"),
+    Shot("slide-tabs", "FlymeSlideTabs"),
+    Shot("select", "FlymeSelectBar") { say ->
+        touch(say("选择文件", "Select files"))
+        for (file in listOf(say("旅行照片", "Travel photos"), say("会议记录", "Meeting notes"))) onNodeWithText(file).performSemanticsAction(SemanticsActions.OnClick)
+    },
+    Shot("fold", "FlymeFold"),
+    Shot("date", "FlymeDateSheet", Opens.WINDOW) { say -> touch(say("生日", "Birthday")) },
+    Shot("date-limits", "FlymeDateSheet", Opens.WINDOW) { say -> touch(say("取件日期", "Pickup date")) }
 )
 
 /** Finds the page in the list, goes there as a reader would, and hands over what is on the screen then. */

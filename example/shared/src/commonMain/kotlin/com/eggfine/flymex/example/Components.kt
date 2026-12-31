@@ -48,6 +48,10 @@ val Components: List<Component> = listOf(
     Component(Kind.PAGE, "数字密码", "Number codes", "FlymeCodeInput",
         "每输入一位就填满一个圆点。可以用自带的数字键盘，也可以用系统键盘。",
         "Each digit fills a disc. It comes with its own number pad, or uses the keyboard of the system.", ::CodePage),
+    Component(Kind.PAGE, "底部导航", "Bottom navigation", "FlymeBottomBar",
+        "应用的几个主要页面，图标上可以带标记。", "The main sections of an app. An icon can carry a badge.", ::BottomBarPage),
+    Component(Kind.PAGE, "滑动标签", "Sliding tabs", "FlymeSlideTabs",
+        "短线会滑到选中的标签下面。标签放不下时可以左右滚动。", "A short line slides below the chosen name. The names scroll when there are many.", ::SlideTabsPage),
 
     Component(Kind.LIST, "卡片和分组标题", "Cards and headers", "FlymeGroup, FlymeSection",
         "相关的几行放进一张圆角卡片，标题写在卡片上方。", "Rows that belong together share a rounded card, with a header above it.", ::GroupPage),
@@ -74,6 +78,10 @@ val Components: List<Component> = listOf(
         "闹钟在哪几天重复。手指滑过可以连续选几天。", "The days on which an alarm repeats. Slide along to switch several of them.", ::WeekdaysPage),
     Component(Kind.LIST, "标签", "Chips", "FlymeChips",
         "放不下时自动换行，可以选一个或多个。", "Short names that wrap. One or several can be chosen.", ::ChipsPage),
+    Component(Kind.LIST, "批量选择", "Selecting several", "FlymeSelectBar, FlymeSelectActions",
+        "选择时标题栏显示已选的数量，底部是可以执行的操作。", "While choosing, the title counts and the foot shows what can be done.", ::SelectPage),
+    Component(Kind.LIST, "展开和收起", "Opening rows", "FlymeFold, FlymeFoldText",
+        "点一下展开，再点一下收起。", "A touch opens it, another one closes it.", ::FoldPage),
 
     Component(Kind.PANEL, "对话面板", "Dialogs", "FlymeSheet, FlymeDialogText, FlymePanelButton, FlymeFootAction",
         "从屏幕底部升起，内容由你决定。", "Rises from the bottom of the screen, with whatever content you like.", ::SheetPage),
@@ -88,6 +96,8 @@ val Components: List<Component> = listOf(
     Component(Kind.PANEL, "加载面板", "Busy panel", "FlymeLoadingSheet",
         "应用正在处理时挡住页面，点旁边不会关闭。",
         "Covers the page while the app is busy. A touch beside it does not close it.", ::LoadingSheetPage),
+    Component(Kind.PANEL, "日期面板", "Date", "FlymeDateSheet",
+        "年、月、日三个拨轮，天数随年月变化，可以限定范围。", "Wheels for year, month and day. The days follow the month, and the range can be limited.", ::DatePage),
 
     Component(Kind.WINDOW, "选择窗口", "Pickers", "FlymePickerWindow, FlymePicker, FlymePickerBar, FlymeSearchField",
         "可以搜索的长列表，按首字母分组，中文按拼音。单选和多选都可以。",

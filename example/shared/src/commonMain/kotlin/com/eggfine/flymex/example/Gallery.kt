@@ -116,8 +116,8 @@ private fun Catalog(state: GalleryState, components: List<Component>, version: S
 @Composable
 fun Page(
     component: Component, back: () -> Unit, actions: List<FlymeMenuItem> = emptyList(), bottomBar: (@Composable () -> Unit)? = null,
-    content: @Composable ColumnScope.() -> Unit
-) = FlymeScaffold(say(component.zh, component.en), back, actions = actions, bottomBar = bottomBar) { padding ->
+    titleBar: (@Composable () -> Unit)? = null, content: @Composable ColumnScope.() -> Unit
+) = FlymeScaffold(say(component.zh, component.en), back, actions = actions, bottomBar = bottomBar, titleBar = titleBar) { padding ->
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(padding)) {
         Note(say(component.aboutZh, component.aboutEn))
         content()
@@ -137,5 +137,6 @@ private val Chinese = FlymeTexts(
     close = "关闭", unread = "有新内容", pageOf = { page, count -> "第 $page 页，共 $count 页" },
     weekdays = listOf("一", "二", "三", "四", "五", "六", "日"),
     weekdayNames = listOf("星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"),
-    rating = "评分", stars = { some, all -> "$some 颗星，共 $all 颗" }, delete = "删除"
+    rating = "评分", stars = { some, all -> "$some 颗星，共 $all 颗" }, delete = "删除",
+    selectAll = "全选", selectNone = "全不选", unfold = "更多", year = "年", month = "月", day = "日"
 )

@@ -104,7 +104,16 @@ class FlymeTexts(
     val rating: String = "Rating",
     /** How many stars there are, and out of how many. */
     val stars: (String, Int) -> String = { some, all -> "$some of $all stars" },
-    val delete: String = "Delete"
+    val delete: String = "Delete",
+    /** Beside the count of what is chosen: takes everything, or nothing once everything is chosen. */
+    val selectAll: String = "All",
+    val selectNone: String = "None",
+    /** At the end of a text that goes on. */
+    val unfold: String = "More",
+    /** Short, as they stand beside the wheels. */
+    val year: String = "y",
+    val month: String = "m",
+    val day: String = "d"
 )
 
 val LocalFlymeColors = staticCompositionLocalOf { FlymeColors.Light }
