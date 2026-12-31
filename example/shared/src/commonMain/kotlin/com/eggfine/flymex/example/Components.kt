@@ -26,6 +26,10 @@ val Components: List<Component> = listOf(
         "Shows a few words for a moment. One that says something is done appears in the middle, with a tick.", ::ToastPage),
     Component(Kind.PAGE, "加载提示", "Loading", "FlymeLoading",
         "内容还没准备好时显示。", "Shown while the content is not there yet.", ::LoadingPage),
+    Component(Kind.PAGE, "底部导航", "Bottom navigation", "FlymeBottomBar",
+        "应用的几个主要页面，图标上可以带标记。", "The main sections of an app. An icon can carry a badge.", ::BottomBarPage),
+    Component(Kind.PAGE, "滑动标签", "Sliding tabs", "FlymeSlideTabs",
+        "短线会滑到选中的标签下面。标签放不下时可以左右滚动。", "A short line slides below the chosen name. The names scroll when there are many.", ::SlideTabsPage),
 
     Component(Kind.LIST, "卡片和分组标题", "Cards and headers", "FlymeGroup, FlymeSection",
         "相关的几行放进一张圆角卡片，标题写在卡片上方。", "Rows that belong together share a rounded card, with a header above it.", ::GroupPage),
@@ -39,6 +43,10 @@ val Components: List<Component> = listOf(
         "拖动调整数值，可以带重置按钮。", "Drag to change a value. It can have a button to reset it.", ::SeekBarPage),
     Component(Kind.LIST, "勾选标记", "Check marks", "FlymeCheck",
         "放在可以多选的行尾。", "At the end of rows of which several can be chosen.", ::CheckPage),
+    Component(Kind.LIST, "批量选择", "Selecting several", "FlymeSelectBar, FlymeSelectActions",
+        "选择时标题栏显示已选的数量，底部是可以执行的操作。", "While choosing, the title counts and the foot shows what can be done.", ::SelectPage),
+    Component(Kind.LIST, "展开和收起", "Opening rows", "FlymeFold, FlymeFoldText",
+        "点一下展开，再点一下收起。", "A touch opens it, another one closes it.", ::FoldPage),
 
     Component(Kind.PANEL, "对话面板", "Dialogs", "FlymeSheet, FlymeDialogText, FlymePanelButton, FlymeFootAction",
         "从屏幕底部升起，内容由你决定。", "Rises from the bottom of the screen, with whatever content you like.", ::SheetPage),
@@ -50,6 +58,8 @@ val Components: List<Component> = listOf(
         "按住右边的手柄拖动，调整顺序。", "Drag the handles on the right to change the order.", ::OrderPage),
     Component(Kind.PANEL, "时间面板", "Time", "FlymeTimeSheet",
         "两个可以循环滚动的拨轮，24 小时制。", "Two endlessly scrolling wheels, in 24-hour format.", ::TimePage),
+    Component(Kind.PANEL, "日期面板", "Date", "FlymeDateSheet",
+        "年、月、日三个拨轮，天数随年月变化，可以限定范围。", "Wheels for year, month and day. The days follow the month, and the range can be limited.", ::DatePage),
 
     Component(Kind.WINDOW, "选择窗口", "Pickers", "FlymePickerWindow, FlymePicker, FlymePickerBar, FlymeSearchField",
         "可以搜索的长列表，按首字母分组，中文按拼音。单选和多选都可以。",
