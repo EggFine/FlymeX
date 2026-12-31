@@ -35,8 +35,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.ui.graphics.toPixelMap
@@ -46,6 +46,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.eggfine.flymex.FlymeIconShape
 import java.io.File
 import kotlin.test.Test
 import org.jetbrains.skia.EncodedImageFormat
@@ -96,19 +97,16 @@ private val Pictures = mapOf(
 private class Phone(val screen: ImageBitmap, val name: String, val api: String)
 
 private class Look(
-    val ink: Color, val soft: Color, val ground: List<Color>, val lights: List<Color>, val frame: Color, val shadow: Color,
-    val back: List<Color>, val front: List<Color>, val edge: Color
+    val ink: Color, val soft: Color, val ground: List<Color>, val lights: List<Color>, val frame: Color, val shadow: Color
 ) {
     companion object {
         val Light = Look(
             ink = Color(0xFF0B1B38), soft = Color(0xFF51627F), ground = listOf(Color(0xFFF3F7FF), Color(0xFFDCE8FF)),
-            lights = listOf(Color(0xFFA9C8FF), Color(0xFFB9ECFF), Color(0xFFFFFFFF)), frame = Color(0x1A0B1B38), shadow = Color(0x400D2F73),
-            back = listOf(Color(0xFF0F55E0), Color(0xFF3D86FF)), front = listOf(Color(0xE6A6D3FF), Color(0xF2206CFF)), edge = Color(0xB3FFFFFF)
+            lights = listOf(Color(0xFFA9C8FF), Color(0xFFB9ECFF), Color(0xFFFFFFFF)), frame = Color(0x1A0B1B38), shadow = Color(0x400D2F73)
         )
         val Dark = Look(
             ink = Color(0xFFF1F6FF), soft = Color(0xFFA3B2CC), ground = listOf(Color(0xFF04070F), Color(0xFF081433)),
-            lights = listOf(Color(0xFF0E3EA8), Color(0xFF0B5C86), Color(0xFF04070F)), frame = Color(0x29FFFFFF), shadow = Color(0x99000000),
-            back = listOf(Color(0xFF0A3FB0), Color(0xFF206CFF)), front = listOf(Color(0xE68CC6FF), Color(0xF21564ED)), edge = Color(0x80CFE4FF)
+            lights = listOf(Color(0xFF0E3EA8), Color(0xFF0B5C86), Color(0xFF04070F)), frame = Color(0x29FFFFFF), shadow = Color(0x99000000)
         )
     }
 }
@@ -127,32 +125,17 @@ private fun Board(look: Look, content: @Composable BoxScope.() -> Unit) =
 
 @Composable
 private fun Banner(look: Look, line: String) = Board(look) {
-    val reach = 102.dp
-    val center = Offset(1010f, 210f)
-    fun DrawScope.arm(up: Boolean, brush: Brush, width: Float, shift: Offset = Offset.Zero) {
-        val at = Offset(center.x.dp.toPx(), center.y.dp.toPx()) + shift
-        val r = reach.toPx()
-        drawLine(brush, at + Offset(-r, if (up) r else -r), at + Offset(r, if (up) -r else r), width, StrokeCap.Round)
-    }
-    fun DrawScope.colors(list: List<Color>, up: Boolean): Brush {
-        val at = Offset(center.x.dp.toPx(), center.y.dp.toPx())
-        val r = reach.toPx() * 1.3f
-        return Brush.linearGradient(list, at + Offset(r, if (up) -r else -r), at + Offset(-r, r))
-    }
-    val shade = Brush.linearGradient(listOf(look.shadow, look.shadow))
-    val fall = Modifier.fillMaxSize()
-    Canvas(fall.blur(26.dp, BlurredEdgeTreatment.Unbounded)) { arm(false, shade, 78.dp.toPx(), Offset(0f, 26.dp.toPx())) }
-    Canvas(Modifier.fillMaxSize()) { arm(false, colors(look.back, false), 78.dp.toPx()) }
-    Canvas(fall.blur(18.dp, BlurredEdgeTreatment.Unbounded)) { arm(true, shade, 78.dp.toPx(), Offset(0f, 18.dp.toPx())) }
     Canvas(Modifier.fillMaxSize()) {
-        arm(true, Brush.linearGradient(listOf(look.edge, look.edge)), 81.dp.toPx())
-        arm(true, colors(look.front, true), 78.dp.toPx())
+        val unit = 6.8.dp.toPx()
+        translate(1010.dp.toPx() - IconUnits / 2 * unit, 210.dp.toPx() - IconUnits / 2 * unit) { drawMark(unit) }
     }
     Column(Modifier.padding(start = 84.dp, top = 88.dp)) {
-        Canvas(Modifier.size(104.dp).clip(RoundedCornerShape(23.dp)).background(Color(0xFF206CFF))) {
-            // The launcher icon shows the middle 72 of 108 units
-            val unit = size.width / 72
-            for (up in listOf(false, true)) drawLine(Color.White, Offset(22 * unit, (if (up) 50 else 22) * unit), Offset(50 * unit, (if (up) 22 else 50) * unit), 8 * unit, StrokeCap.Round)
+        Box {
+            Box(Modifier.offset(y = 8.dp).size(104.dp).blur(16.dp, BlurredEdgeTreatment.Unbounded).background(look.shadow.copy(.18f), FlymeIconShape))
+            Canvas(Modifier.size(104.dp).clip(FlymeIconShape).background(Brush.verticalGradient(IconGround))) {
+                val unit = size.width / 72
+                translate(-18 * unit, -18 * unit) { drawMark(unit) }
+            }
         }
         BasicText("FlymeX", Modifier.padding(top = 22.dp), TextStyle(look.ink, 76.sp, FontWeight.Black, lineHeight = 84.sp))
         BasicText(line, Modifier.padding(start = 3.dp, top = 8.dp), TextStyle(look.soft, 27.sp, FontWeight.Medium))

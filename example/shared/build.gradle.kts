@@ -42,7 +42,7 @@ val desktopTest = tasks.named<Test>("desktopTest") {
 
 tasks.register<Test>("readmeImages") {
     group = "documentation"
-    description = "Draws the pictures of the README into docs/images. Needs the fonts Roboto and Noto Sans CJK SC."
+    description = "Draws the pictures of the README into docs/images, and the launcher icon. Needs the fonts Roboto and Noto Sans CJK SC."
     val test = desktopTest.get()
     testClassesDirs = test.testClassesDirs
     classpath = test.classpath
