@@ -50,7 +50,7 @@ import androidx.compose.ui.unit.sp
 /**
  * A page with its title bar. [actions] are in the menu behind the three dots, [bottomBar] stays above the keyboard.
  * [content] fills all of the page below the title, also behind [bottomBar] and the navigation bar, and gets the padding
- * that keeps it clear of both.
+ * that keeps it clear of both. A [titleBar] stands in place of the title, the way back and the menu for a while, as [FlymeSelectBar] does.
  */
 @Composable
 fun FlymeScaffold(
@@ -59,6 +59,7 @@ fun FlymeScaffold(
     modifier: Modifier = Modifier,
     actions: List<FlymeMenuItem> = emptyList(),
     bottomBar: (@Composable () -> Unit)? = null,
+    titleBar: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit
 ) {
     val c = LocalFlymeColors.current
@@ -80,10 +81,10 @@ fun FlymeScaffold(
     Box(modifier.fillMaxSize().background(c.pageBackground).pointerInput(Unit) {}.onConsumedWindowInsetsChanged { consumed = it }) {
         CompositionLocalProvider(LocalFlymeToasts provides toasts) {
             Column(Modifier.fillMaxSize()) {
-                Row(
-                    Modifier.fillMaxWidth().statusBarsPadding()
-                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-                        .padding(horizontal = 8.dp).heightIn(min = 64.dp),
+                val top = Modifier.fillMaxWidth().statusBarsPadding().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                if (titleBar != null) Box(top) { titleBar() }
+                else Row(
+                    top.padding(horizontal = 8.dp).heightIn(min = 64.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     BarIcon(back) { FlymeIcon(FlymeIcons.Back, LocalFlymeTexts.current.back, c.primaryText, Modifier.size(24.dp)) }

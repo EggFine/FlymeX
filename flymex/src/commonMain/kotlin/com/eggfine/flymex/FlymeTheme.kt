@@ -88,7 +88,16 @@ class FlymeTexts(
     val brightness: String = "Brightness",
     val colorCode: String = "Color code",
     /** Below a code that is none, with one that is. */
-    val invalidColorCode: (String) -> String = { "Enter 6 or 8 digits, for example $it" }
+    val invalidColorCode: (String) -> String = { "Enter 6 or 8 digits, for example $it" },
+    /** Beside the count of what is chosen: takes everything, or nothing once everything is chosen. */
+    val selectAll: String = "All",
+    val selectNone: String = "None",
+    /** At the end of a text that goes on. */
+    val unfold: String = "More",
+    /** Short, as they stand beside the wheels. */
+    val year: String = "y",
+    val month: String = "m",
+    val day: String = "d"
 )
 
 val LocalFlymeColors = staticCompositionLocalOf { FlymeColors.Light }
