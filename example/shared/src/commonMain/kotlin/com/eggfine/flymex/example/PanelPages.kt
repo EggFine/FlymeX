@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import com.eggfine.flymex.FlymeAction
 import com.eggfine.flymex.FlymeActionSheet
 import com.eggfine.flymex.FlymeDialogText
-import com.eggfine.flymex.FlymeFootAction
 import com.eggfine.flymex.FlymeGroup
 import com.eggfine.flymex.FlymeMenuItem
 import com.eggfine.flymex.FlymeOrderSheet
@@ -45,9 +44,9 @@ internal fun SheetPage(component: Component, back: () -> Unit) = Page(component,
         FlymeDialogText(say("删除后可以重新下载，已应用的设置不受影响。", "You can download it again later. Settings in use stay as they are."), Modifier.padding(horizontal = 24.dp))
         Answers({ answer = false; confirm = false }, say("删除", "Delete"), destructive = true) { answer = true; confirm = false }
     }
-    FlymeSheet(notice, say("更新完成", "Update finished"), { notice = false }, foot = 0.dp) {
-        FlymeDialogText(say("重启手机后生效。", "It takes effect after a restart."), Modifier.padding(start = 24.dp, end = 24.dp, bottom = 16.dp))
-        FlymeFootAction(say("知道了", "Got it")) { notice = false }
+    FlymeSheet(notice, say("更新完成", "Update finished"), { notice = false }, gap = 22.dp) {
+        FlymeDialogText(say("重启手机后生效。", "It takes effect after a restart."), Modifier.padding(horizontal = 24.dp))
+        FlymePanelButton(say("知道了", "Got it"), { notice = false }, Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 38.dp), primary = true)
     }
 }
 
@@ -59,7 +58,7 @@ internal fun InputPage(component: Component, back: () -> Unit) = Page(component,
     val shown = name ?: first
     FlymeSection(say("输入", "Input"))
     FlymeGroup { FlymeAction(say("手机名称", "Phone name"), shown) { open = true } }
-    FlymeSheet(open, say("手机名称", "Phone name"), { open = false }) {
+    FlymeSheet(open, say("手机名称", "Phone name"), { open = false }, gap = 38.dp) {
         var text by remember { mutableStateOf(TextFieldValue(shown, TextRange(shown.length))) }
         Column(Modifier.padding(horizontal = 24.dp)) {
             FlymePanelInput(text, { text = it }, say("名称", "Name"),
@@ -102,7 +101,7 @@ internal fun TimePage(component: Component, back: () -> Unit) = Page(component, 
 
 @Composable
 private fun Answers(cancel: () -> Unit, text: String, destructive: Boolean = false, enabled: Boolean = true, confirm: () -> Unit) =
-    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 24.dp), Arrangement.spacedBy(12.dp)) {
+    Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 38.dp), Arrangement.spacedBy(12.dp)) {
         FlymePanelButton(say("取消", "Cancel"), cancel, Modifier.weight(1f))
         FlymePanelButton(text, confirm, Modifier.weight(1f), primary = true, destructive = destructive, enabled = enabled)
     }

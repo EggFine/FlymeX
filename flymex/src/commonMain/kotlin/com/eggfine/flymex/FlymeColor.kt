@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -127,11 +128,11 @@ private fun ColumnScope.ColorWheel(title: String, start: Color, onCancel: () -> 
     val valid = parseColorCode(text.text) != null
     fun moved() { text = code().let { TextFieldValue(it, TextRange(it.length)) } }
     FlymePickerBar(title, onCancel, valid) { onConfirm(parseColorCode(text.text) ?: return@FlymePickerBar) }
-    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(top = 24.dp, bottom = 48.dp),
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 48.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
         val outline = c.divider
         Canvas(Modifier.size(216.dp).pointerInput(Unit) {
-            follow({ abs((it - center()).getDistance() - 88.dp.toPx()) <= 24.dp.toPx() }) {
+            follow({ abs((it - center()).getDistance() - 88.dp.toPx()) <= 20.dp.toPx() }) {
                 val d = it - center()
                 hue = ((atan2(d.y, d.x) * 180f / PI.toFloat()) + 360f) % 360f
                 moved()
@@ -146,7 +147,7 @@ private fun ColumnScope.ColorWheel(title: String, start: Color, onCancel: () -> 
             drawCircle(Color.hsv(hue, saturation, light), 45.dp.toPx())
             drawCircle(outline, 45.dp.toPx(), style = Stroke(1.dp.toPx()))
             val a = hue * PI.toFloat() / 180f
-            thumb(center + Offset(cos(a) * ring, sin(a) * ring), outline)
+            thumb(center + Offset(cos(a) * ring, sin(a) * ring))
         }
         Spacer(Modifier.height(24.dp))
         FlymeColorBar(texts.saturation, saturation, listOf(Color.White, Color.hsv(hue, 1f, 1f))) { saturation = it; moved() }
@@ -186,16 +187,20 @@ fun FlymeColorBar(
     }) {
         val round = CornerRadius(size.height / 2)
         drawRoundRect(Brush.horizontalGradient(colors, size.width * CAP, size.width * (1f - CAP)), cornerRadius = round)
-        drawRoundRect(outline, cornerRadius = round, style = Stroke(1.dp.toPx()))
         thumb(Offset(size.width * (CAP + (1f - 2 * CAP) * value.coerceIn(0f, 1f)), center.y), outline)
+        val inset = 1.dp.toPx()
+        drawRoundRect(outline, Offset(inset, inset), Size(size.width - 2 * inset, size.height - 2 * inset), CornerRadius(size.height / 2 - inset),
+            style = Stroke(1.dp.toPx()))
     }
 }
 
 /** The solid ends of a bar. */
 private const val CAP = .06f
 
-private fun DrawScope.thumb(at: Offset, outline: Color) {
+/** Only on a bar it has an [outline]. */
+private fun DrawScope.thumb(at: Offset, outline: Color? = null) {
     drawCircle(Color.White, 14.dp.toPx(), at, style = Stroke(4.dp.toPx()))
+    if (outline == null) return
     drawCircle(outline, 16.dp.toPx(), at, style = Stroke(1.dp.toPx()))
     drawCircle(outline, 12.dp.toPx(), at, style = Stroke(1.dp.toPx()))
 }

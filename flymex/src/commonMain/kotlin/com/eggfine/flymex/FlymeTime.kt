@@ -116,7 +116,7 @@ internal fun Wheel(wheel: WheelState, unit: String, onTick: () -> Unit, width: D
     val feel = rememberClockTick()
     val tick by rememberUpdatedState { feel(); onTick() }
     val scope = rememberCoroutineScope()
-    val pale = c.primaryText.copy(.1f)
+    val pale = if (c.isDark) Color(0x1AFFFFFF) else Color(0x1A000000)
     val pixels = with(LocalDensity.current) { WheelRow.toPx() }
     val now by remember(wheel) { derivedStateOf { wheel.value } }
     LaunchedEffect(state) {
@@ -136,7 +136,7 @@ internal fun Wheel(wheel: WheelState, unit: String, onTick: () -> Unit, width: D
             drawContent()
             // The list fades over one row at both ends.
             drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f / ROWS to Color.Black, 1f - 1f / ROWS to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-        }, state, flingBehavior = rememberSnapFlingBehavior(state)) {
+        }, state, flingBehavior = rememberSnapFlingBehavior(state), overscrollEffect = null) {
             items(wheel.rows) { i ->
                 val value = wheel.valueAt(i)
                 // How many rows it is away from the middle.
@@ -149,6 +149,6 @@ internal fun Wheel(wheel: WheelState, unit: String, onTick: () -> Unit, width: D
                 }
             }
         }
-        FlymeText(unit, c.primaryText, 12.sp, 14.sp, Modifier.align(AbsoluteAlignment.CenterLeft).absolutePadding(left = width / 2 + apart, top = 9.dp), FontWeight.Bold, maxLines = 1)
+        FlymeText(unit, c.primaryText, 12.dp.asText(), 14.dp.asText(), Modifier.align(AbsoluteAlignment.CenterLeft).absolutePadding(left = width / 2 + apart, top = 9.dp), FontWeight.Bold, maxLines = 1)
     }
 }

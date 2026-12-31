@@ -1,6 +1,7 @@
 package com.eggfine.flymex
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
@@ -27,6 +28,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -43,6 +45,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.toPath
@@ -61,6 +64,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import kotlin.math.roundToInt
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /** AloneTabContainer: separate capsules. Their fill fades over, the text changes at once. */
 @Composable
@@ -71,11 +76,11 @@ fun FlymeTabs(names: List<String>, selected: Int, modifier: Modifier = Modifier,
         horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally), verticalAlignment = Alignment.CenterVertically) {
         names.forEachIndexed { i, name ->
             val on = i == selected
-            val fill by animateColorAsState(if (on) c.accent else tones.track, tween(300, easing = FastOutSlowInEasing), label = "tab")
+            val fill by animateColorAsState(if (on) c.accent else tones.track, tween(300, easing = SineInOut), label = "tab")
             FlymeText(name, if (on) Color.White else c.primaryText, 13.sp, 19.sp,
                 Modifier.weight(1f, fill = false).clip(CircleShape).background(fill)
                     .selectable(on, remember { MutableInteractionSource() }, null, role = Role.Tab) { onSelect(i) }
-                    .padding(horizontal = if (names.size == 2) 47.dp else 25.dp, vertical = 10.dp),
+                    .padding(horizontal = when (names.size) { 2 -> 47.dp; 3 -> 25.dp; else -> 20.dp }, vertical = 10.dp),
                 FontWeight.Medium, maxLines = 1, align = TextAlign.Center)
         }
     }
@@ -127,11 +132,25 @@ fun FlymeCommand(title: String, summary: String? = null, enabled: Boolean = true
 fun FlymeCheck(checked: Boolean, modifier: Modifier = Modifier) {
     val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
+    val disc = remember { Animatable(if (checked) 1f else 0f) }
+    val stroke = remember { Animatable(if (checked) 1f else 0f) }
+    LaunchedEffect(checked) {
+        // Only the way in is animated
+        if (checked) coroutineScope {
+            launch { disc.animateTo(1f, tween(100, easing = FastOutSlowInEasing)) }
+            launch { stroke.animateTo(1f, tween(300, easing = FastOutSlowInEasing)) }
+        } else {
+            disc.snapTo(0f)
+            stroke.snapTo(0f)
+        }
+    }
     Canvas(modifier.size(24.dp)) {
+        if (disc.value < 1f || !checked) drawCircle(tones.ring, size.minDimension * 10 / 24, style = Stroke(size.minDimension / 12))
         if (checked) {
-            drawCircle(c.accent, size.minDimension * 11 / 24)
-            drawTick(tones.onBrand)
-        } else drawCircle(tones.ring, size.minDimension * 10 / 24, style = Stroke(size.minDimension / 12))
+            drawCircle(c.accent, size.minDimension * 11 / 24, alpha = disc.value)
+            // From its short end to the long one
+            clipRect(right = size.width * (.24f + .52f * stroke.value)) { drawTick(tones.onBrand) }
+        }
     }
 }
 
@@ -192,7 +211,7 @@ fun FlymeOrderSheet(
                 }
             }
         }
-        FlymeAnswers(24.dp, onDismiss) { onConfirm(order) }
+        FlymeAnswers(38.dp, onDismiss) { onConfirm(order) }
     }
 
 private val OrderRow = 60.dp

@@ -1,3 +1,14 @@
 <resources>
-    <style name="Theme.Example" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Only what shows before the first frame or comes from the system: the ground, the bars and the accent. The rest is drawn by FlymeTheme. -->
+    <style name="Theme.Example" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/page</item>
+        <item name="android:colorBackground">@color/page</item>
+        <item name="android:colorPrimary">@color/page</item>
+        <item name="android:colorPrimaryDark">@color/page</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+    <color name="page">#F5F5F5</color>
+    <color name="accent">#206CFF</color>
 </resources>

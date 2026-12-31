@@ -54,14 +54,14 @@ internal val LocalFlymeToasts = staticCompositionLocalOf<FlymeToasts?> { null }
 
 /**
  * Shows short messages on the page. One that is `done` appears with a tick in the middle of the screen.
- * Outside of a [FlymeScaffold] the system shows them, and a desktop, which has no such messages, none at all.
+ * Outside of a [FlymeScaffold] the system shows them in the same look, and a desktop, which has no such messages, none at all.
  */
 @Composable
 fun rememberFlymeToast(): (text: String, done: Boolean) -> Unit {
     val toasts = LocalFlymeToasts.current
     val system = rememberSystemToast()
     return remember(toasts, system) {
-        { text, done -> if (toasts != null) toasts.note = FlymeToasts.Note(text, done) else system(text) }
+        { text, done -> if (toasts != null) toasts.note = FlymeToasts.Note(text, done) else system(text, done) }
     }
 }
 
@@ -91,7 +91,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
         scaleX = grow.value
         scaleY = grow.value
         clip = false
-    }.shadow(24.dp, shape, ambientColor = Color.Black.copy(.35f), spotColor = Color.Black.copy(.35f))
+    }.shadow(60.dp, shape, ambientColor = Color.Black, spotColor = Color(0xC8000000))
         .background(c.cardSurface, shape).border(.5.dp, c.divider, shape).semantics { liveRegion = LiveRegionMode.Polite }
     if (note.done) {
         val brand = LocalFlymeTones.current.onBrand
@@ -105,10 +105,10 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
         }
     } else {
         var single by remember(note) { mutableStateOf(true) }
-        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = max(54.dp, bar + 12.dp)).then(panel)
+        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = max(70.dp, bar + 12.dp)).then(panel)
             .widthIn(min = 128.dp).padding(horizontal = 18.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
             FlymeText(note.text, if (c.isDark) Color.White else Color.Black, 14.sp, 20.sp, Modifier.widthIn(max = 284.dp),
-                FontWeight.Medium, maxLines = 3, align = if (single) TextAlign.Center else TextAlign.Start) { single = it.lineCount <= 1 }
+                FontWeight.Medium, maxLines = 2, align = if (single) TextAlign.Center else TextAlign.Start) { single = it.lineCount <= 1 }
         }
     }
 }
