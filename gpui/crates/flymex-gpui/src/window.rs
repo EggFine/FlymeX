@@ -1,8 +1,9 @@
 use std::{cell::Cell, rc::Rc, time::Duration};
 
 use gpui_kit::{
-    AnyElement, App, ClickEvent, ElementId, FocusHandle, Hsla, InteractiveElement, IntoElement,
-    MouseButton, ParentElement, Pixels, RenderOnce, SharedString, Size, Styled, Window,
+    AnyElement, App, ClickEvent, ElementId, Entity, FocusHandle, Global, Hsla, InteractiveElement,
+    IntoElement, KeyBinding, MouseButton, NoAction, ParentElement, Pixels, RenderOnce,
+    SharedString, Size, Styled, WeakEntity, Window,
     base::{Dialog, Easing},
     canvas, div,
     prelude::FluentBuilder,
@@ -23,6 +24,21 @@ struct Shown {
     size: Rc<Cell<Size<Pixels>>>,
     focus: FocusHandle,
     before: Option<FocusHandle>,
+}
+
+/// All that lies above a page, so that one can hand on where the focus came from.
+#[derive(Default)]
+struct Layers(Vec<WeakEntity<Shown>>);
+
+impl Global for Layers {}
+
+fn others(state: &Entity<Shown>, cx: &App) -> Vec<Entity<Shown>> {
+    let all = cx.try_global::<Layers>().map(|layers| layers.0.as_slice());
+    all.unwrap_or_default()
+        .iter()
+        .filter_map(WeakEntity::upgrade)
+        .filter(|other| other != state)
+        .collect()
 }
 
 type ByHeight = Box<dyn Fn(f32) -> How>;
@@ -69,6 +85,13 @@ impl Stage {
     }
 }
 
+const CONTEXT: &str = "FlymeLayer";
+
+pub(crate) fn init(cx: &mut App) {
+    // The dialog of GPUI Kit takes Enter as its answer. Here it belongs to the control that has the focus.
+    cx.bind_keys([KeyBinding::new("enter", NoAction, Some(CONTEXT))]);
+}
+
 /// Lies above the page in a dialog of GPUI Kit, which keeps the focus and closes on Esc. It stays for as long as it takes to leave.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn layer(
@@ -97,7 +120,20 @@ pub(crate) fn layer(
         (s.show, s.there, s.focus.clone(), s.size.clone())
     };
     if show && !was {
-        let before = window.focused(cx);
+        let layers = &mut cx.default_global::<Layers>().0;
+        layers.retain(|layer| layer.upgrade().is_some_and(|other| other != state));
+        layers.push(state.downgrade());
+        let mut before = window.focused(cx);
+        // One that is just leaving is no place to go back to, but the one before it is
+        for other in others(&state, cx) {
+            let other = other.read(cx);
+            if !other.show
+                && let Some(held) = &before
+                && other.focus.contains(held, window)
+            {
+                before = other.before.clone();
+            }
+        }
         state.update(cx, |s, _| {
             s.show = true;
             if !there {
@@ -120,12 +156,27 @@ pub(crate) fn layer(
             s.show = false;
             s.amount.go(moves.gone, (moves.leave)(part), time);
             s.shade.go(0.0, moves.shade.1.clone(), time);
-            s.before.take()
+            s.before.clone()
         });
+        for other in others(&state, cx) {
+            let inside = |held: &FocusHandle| focus.contains(held, window);
+            if other.read(cx).before.as_ref().is_some_and(inside) {
+                let before = before.clone();
+                other.update(cx, |other, _| other.before = before);
+            }
+        }
         if focus.contains_focused(window, cx) {
-            window.defer(cx, move |window, cx| match before {
-                Some(before) => before.focus(window, cx),
-                None => window.blur(cx),
+            let held = window.focused(cx);
+            let state = state.clone();
+            window.defer(cx, move |window, cx| {
+                // Another one that has opened at the same time may have taken it
+                if window.focused(cx) != held {
+                    return;
+                }
+                match state.read(cx).before.clone() {
+                    Some(before) => before.focus(window, cx),
+                    None => window.blur(cx),
+                }
             });
         }
     } else if !show && !there {
@@ -174,9 +225,21 @@ pub(crate) fn layer(
         })
         .popup(on_card(
             None,
-            div().absolute().inset_0().occlude().child(content),
+            div()
+                .key_context(CONTEXT)
+                .absolute()
+                .inset_0()
+                .occlude()
+                .child(content),
         ));
-    Some(dialog.into_any_element())
+    // A dialog of GPUI Kit names its parts the same each time, so each one gets a place of its own
+    Some(
+        div()
+            .id(sub(id, "above"))
+            .absolute()
+            .child(dialog)
+            .into_any_element(),
+    )
 }
 
 type Content = Box<dyn FnOnce(f32, &mut Window, &mut App) -> AnyElement>;

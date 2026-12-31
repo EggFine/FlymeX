@@ -95,7 +95,7 @@ impl RenderOnce for FlymeEmpty {
             let hold = touch.hold(window, cx);
             div().pt(px(24.0)).child(
                 touch
-                    .wire(Button::new(id), true, false)
+                    .wire(Button::new(id), true, false, cx)
                     .track_focus(&touch.focus)
                     .accessibility_label(words.clone())
                     .on_click(move |e, window, cx| on(e, window, cx))
@@ -263,12 +263,23 @@ impl FlymeNotice {
     }
 }
 
+/// Keeps the mouse from what lies below, which would take a click on `inner` as its own.
+fn apart(inner: impl IntoElement) -> gpui_kit::Div {
+    div()
+        .flex_none()
+        .on_mouse_down(gpui_kit::MouseButton::Left, |_, _, cx| {
+            cx.stop_propagation()
+        })
+        .child(inner)
+}
+
 impl RenderOnce for FlymeNotice {
     fn render(self, window: &mut Window, cx: &mut App) -> impl IntoElement {
         let look = FlymeTheme::look(window, cx);
         let (c, strong) = (look.colors, look.tones.strong);
         let red = argb(0xFFDB594C);
         let closes = self.on_close.is_some();
+        let acts = self.action.is_some();
         let end = if closes { 8.0 } else { 18.0 };
         let ink = if self.warning { red } else { c.primary_text };
         let tail = match (self.action, &self.on_click) {
@@ -351,14 +362,18 @@ impl RenderOnce for FlymeNotice {
                     .min_w_0()
                     .py(px(18.0)),
             )
-            .children(tail)
+            .children(if acts {
+                tail.map(apart).map(IntoElement::into_any_element)
+            } else {
+                tail
+            })
             .children(
                 self.on_close
-                    .map(|on| cross(sub(&self.id, "close"), strong, on, window, cx)),
+                    .map(|on| apart(cross(sub(&self.id, "close"), strong, on, window, cx))),
             );
         let bar = match self.on_click {
             Some(on) => touch
-                .wire(div().id(self.id.clone()), true, true)
+                .wire(div().id(self.id.clone()), true, true, cx)
                 .role(Role::Button)
                 .aria_label(self.text)
                 .track_focus(&touch.focus.clone().tab_stop(true))

@@ -179,7 +179,7 @@ impl RenderOnce for FlymeColorItem {
                     Some(code) => code_of(argb(code)).into(),
                     None => look.texts.custom_color.clone(),
                 };
-                let radio = Radio::new(id)
+                Radio::new(id)
                     .track_focus(&touch.focus)
                     .checked(on)
                     .accessibility_label(name)
@@ -187,13 +187,9 @@ impl RenderOnce for FlymeColorItem {
                     .flex_none()
                     .size(px(44.0))
                     .child(picture.absolute().inset_0())
-                    .child(touch.ring(22.0, 2.0, look.colors.accent));
-                // The one with all hues can be opened again
-                if on {
-                    radio.on_click(move |e, window, cx| act(e, window, cx))
-                } else {
-                    radio.on_change(move |_, e, window, cx| act(e, window, cx))
-                }
+                    .child(touch.ring(22.0, 2.0, look.colors.accent))
+                    // Not `on_change`, which follows the arrow keys as well and would open the window on the way
+                    .on_click(move |e, window, cx| act(e, window, cx))
             })
             .collect();
         let second = dots.split_off(5);

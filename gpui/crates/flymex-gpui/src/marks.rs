@@ -2,7 +2,7 @@ use std::{collections::BTreeSet, rc::Rc};
 
 use gpui_kit::{
     App, Bounds, ContentMask, Div, ElementId, IntoElement, ParentElement, RenderOnce, SharedString,
-    StyleRefinement, Styled, Window,
+    StatefulInteractiveElement, StyleRefinement, Styled, Window,
     base::{Checkbox, CheckboxState, Easing, Radio, StyledExt as _},
     div, fill,
     prelude::FluentBuilder,
@@ -247,13 +247,18 @@ impl RenderOnce for FlymeRadioRow {
         let touch = Touch::new(&self.id, window, cx);
         let mark = FlymeRadio::new(sub(&self.id, "mark"), self.selected).enabled(self.enabled);
         touch
-            .wire(Radio::new(self.id), self.enabled, true)
+            .wire(Radio::new(self.id), self.enabled, true, cx)
             .track_focus(&touch.focus)
             .checked(self.selected)
             .disabled(!self.enabled)
             .accessibility_label(self.title.clone())
-            .when_some(self.on_select, |r, on| {
-                r.on_change(move |next, _, window, cx| on(&next, window, cx))
+            .when_some(self.on_select.filter(|_| self.enabled), |r, on| {
+                // A radio of GPUI Kit does not tell of a click while it is chosen
+                if self.selected {
+                    r.on_click(move |_, window, cx| on(&true, window, cx))
+                } else {
+                    r.on_change(move |next, _, window, cx| on(&next, window, cx))
+                }
             })
             .relative()
             .w_full()
@@ -362,7 +367,7 @@ impl RenderOnce for FlymeWeekdays {
         let look = FlymeTheme::look(window, cx);
         let (c, tones) = (look.colors, look.tones);
         let (first, enabled) = (self.first, self.enabled);
-        let slide = Slide::new(sub(&self.id, "slide"), window, cx);
+        let slide = Slide::new(sub(&self.id, "slide"), window, cx).only_while(enabled, cx);
         let along = window.use_keyed_state(sub(&self.id, "along"), cx, |_, _| Along::default());
         let on = self.on_change;
         let days = (0..7).map(|place| {
@@ -385,13 +390,13 @@ impl RenderOnce for FlymeWeekdays {
             let next = switched(self.chosen.clone(), day);
             let (on, slide) = (on.clone(), slide.clone());
             touch
-                .wire(Checkbox::new(id), enabled, false)
+                .wire(Checkbox::new(id), enabled, false, cx)
                 .track_focus(&touch.focus)
                 .checked(checked)
                 .disabled(!enabled)
                 .accessibility_label(look.texts.weekday_names[day].clone())
-                .on_change(move |_, _, window, cx| {
-                    if !slide.took_click(cx)
+                .on_change(move |_, event, window, cx| {
+                    if !slide.took_click(event, cx)
                         && let Some(on) = &on
                     {
                         on(&next, window, cx);
@@ -559,7 +564,7 @@ impl RenderOnce for FlymeChips {
                 if self.several {
                     let next = switched(self.chosen.clone(), i);
                     touch
-                        .wire(Checkbox::new(id), enabled, true)
+                        .wire(Checkbox::new(id), enabled, true, cx)
                         .track_focus(&touch.focus)
                         .checked(on)
                         .disabled(!enabled)
@@ -571,13 +576,17 @@ impl RenderOnce for FlymeChips {
                         .into_any_element()
                 } else {
                     touch
-                        .wire(Radio::new(id), enabled, true)
+                        .wire(Radio::new(id), enabled, true, cx)
                         .track_focus(&touch.focus)
                         .checked(on)
                         .disabled(!enabled)
                         .accessibility_label(name.clone())
-                        .when_some(self.on_select.clone(), |r, on| {
-                            r.on_change(move |_, _, window, cx| on(&i, window, cx))
+                        .when_some(self.on_select.clone().filter(|_| enabled), |r, chosen| {
+                            if on {
+                                r.on_click(move |_, window, cx| chosen(&i, window, cx))
+                            } else {
+                                r.on_change(move |_, _, window, cx| chosen(&i, window, cx))
+                            }
                         })
                         .child(words)
                         .into_any_element()

@@ -3,8 +3,8 @@
 use std::rc::Rc;
 
 use gpui_kit::{
-    App, Bounds, ElementId, Entity, HitboxBehavior, IntoElement, MouseButton, MouseDownEvent,
-    MouseMoveEvent, MouseUpEvent, Pixels, Point, Styled, Window, canvas, point, px,
+    App, Bounds, ClickEvent, ElementId, Entity, HitboxBehavior, IntoElement, MouseButton,
+    MouseDownEvent, MouseMoveEvent, MouseUpEvent, Pixels, Point, Styled, Window, canvas, point, px,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -47,9 +47,17 @@ impl Slide {
         self.0.read(cx).moved
     }
 
-    /// Whether the click that is told just now ended a drag.
-    pub fn took_click(&self, cx: &mut App) -> bool {
-        self.0.update(cx, |held, _| std::mem::take(&mut held.ended))
+    /// Forgets the hand while the control is disabled, so that nothing goes on when it is enabled again.
+    pub fn only_while(self, enabled: bool, cx: &mut App) -> Self {
+        if !enabled && self.0.read(cx).from.is_some() {
+            self.0.update(cx, |held, _| *held = Held::default());
+        }
+        self
+    }
+
+    /// Whether the click that is told just now ended a drag. A key never does.
+    pub fn took_click(&self, event: &ClickEvent, cx: &mut App) -> bool {
+        !event.is_keyboard() && self.0.update(cx, |held, _| std::mem::take(&mut held.ended))
     }
 
     /// Covers its parent. The hand counts once it has gone `least` pixels, and at once where that is 0.
@@ -99,6 +107,15 @@ impl Slide {
                         let Some(from) = held.read(cx).from else {
                             return;
                         };
+                        // The button was let go where nobody could tell, for example in another window
+                        if event.pressed_button != Some(MouseButton::Left) {
+                            let moved = held.update(cx, |held, _| std::mem::take(held).moved);
+                            if moved {
+                                on(hand(Step::End, event.position, bounds), window, cx);
+                            }
+                            window.refresh();
+                            return;
+                        }
                         if !held.read(cx).moved {
                             if (event.position.x - from.x).abs() < px(least) {
                                 return;
@@ -123,6 +140,9 @@ impl Slide {
                     if moved {
                         on(hand(Step::End, event.position, bounds), window, cx);
                         window.refresh();
+                        // A click that comes with it is told before this
+                        let held = held.clone();
+                        cx.defer(move |cx| held.update(cx, |held, _| held.ended = false));
                     }
                 });
             },

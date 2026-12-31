@@ -95,6 +95,7 @@ impl Element for OnCard {
 struct Pressed {
     down: bool,
     over: bool,
+    enabled: bool,
     since: Option<Instant>,
     let_go: Option<Instant>,
     hold: Motion,
@@ -114,6 +115,7 @@ impl Touch {
         let state = window.use_keyed_state(sub(id, "press"), cx, |_, _| Pressed {
             down: false,
             over: false,
+            enabled: true,
             since: None,
             let_go: None,
             hold: Motion::at(0.0),
@@ -126,7 +128,38 @@ impl Touch {
     }
 
     /// Follows the button of the mouse. `hover` also lets it answer to a mouse that rests here.
-    pub fn wire<E: StatefulInteractiveElement>(&self, el: E, enabled: bool, hover: bool) -> E {
+    /// What is disabled under the hand lets go at once.
+    pub fn wire<E: StatefulInteractiveElement>(
+        &self,
+        el: E,
+        enabled: bool,
+        hover: bool,
+        cx: &mut App,
+    ) -> E {
+        let time = now(cx);
+        self.state.update(cx, |s, cx| {
+            if s.enabled != enabled {
+                s.enabled = enabled;
+                cx.notify();
+            }
+            if !enabled && s.down {
+                s.down = false;
+                s.let_go = Some(time);
+                s.hold.go(0.0, How::Spring(0.9, 250.0), time);
+            }
+        });
+        // The mouse is followed all the time, so that it counts at once when the control is enabled again
+        let el = if hover {
+            let state = self.state.clone();
+            el.on_hover(move |over, _, cx| {
+                state.update(cx, |s, cx| {
+                    s.over = *over;
+                    cx.notify();
+                })
+            })
+        } else {
+            el
+        };
         if !enabled {
             return el;
         }
@@ -152,20 +185,9 @@ impl Touch {
             }
         };
         let (down, up, out) = (set(true), set(false), set(false));
-        let el = el
-            .on_mouse_down(MouseButton::Left, move |_, window, cx| down(window, cx))
+        el.on_mouse_down(MouseButton::Left, move |_, window, cx| down(window, cx))
             .on_mouse_up(MouseButton::Left, move |_, window, cx| up(window, cx))
-            .on_mouse_up_out(MouseButton::Left, move |_, window, cx| out(window, cx));
-        if !hover {
-            return el;
-        }
-        let state = self.state.clone();
-        el.on_hover(move |over, _, cx| {
-            state.update(cx, |s, cx| {
-                s.over = *over;
-                cx.notify();
-            })
-        })
+            .on_mouse_up_out(MouseButton::Left, move |_, window, cx| out(window, cx))
     }
 
     /// From 0 to 1 while it is held, with the spring of Flyme's icons and buttons.
@@ -205,7 +227,8 @@ impl Touch {
     }
 
     pub fn over(&self, cx: &App) -> bool {
-        self.state.read(cx).over
+        let state = self.state.read(cx);
+        state.over && state.enabled
     }
 
     /// The tone of a pressed row, up to the edges of its card, and the ring of the keyboard focus. It lies below the content.

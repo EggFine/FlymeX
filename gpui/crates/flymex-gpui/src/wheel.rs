@@ -189,7 +189,12 @@ impl Wheel {
                 on_turn(window, cx);
             })
         };
-        let target = self.state.read(cx).at.target().round();
+        // Asked anew each time, as several events can come before the next picture
+        let here = {
+            let state = self.state.clone();
+            move |cx: &App| state.read(cx).at.target().round()
+        };
+        let (key_here, more_here, less_here) = (here.clone(), here.clone(), here.clone());
         let (keys, more, less, set, wheel) =
             (go.clone(), go.clone(), go.clone(), go.clone(), go.clone());
         let (hand_state, hand_focus) = (self.state.clone(), focus.clone());
@@ -204,6 +209,7 @@ impl Wheel {
             .aria_max_numeric_value(high as f64)
             .track_focus(&focus.tab_stop(true))
             .on_key_down(move |event, window, cx| {
+                let target = key_here(cx);
                 let to = match slider_key(&event.keystroke.key) {
                     // Left and right belong to the wheels beside it, and up shows the value above
                     _ if matches!(event.keystroke.key.as_str(), "left" | "right") => return,
@@ -219,10 +225,10 @@ impl Wheel {
                 keys(to, window, cx);
             })
             .on_a11y_action(Action::Increment, move |_, window, cx| {
-                more(target + 1.0, window, cx)
+                more(more_here(cx) + 1.0, window, cx)
             })
             .on_a11y_action(Action::Decrement, move |_, window, cx| {
-                less(target - 1.0, window, cx)
+                less(less_here(cx) - 1.0, window, cx)
             })
             .on_a11y_action(Action::SetValue, move |data, window, cx| {
                 if let Some(ActionData::NumericValue(to)) = data {
@@ -235,18 +241,17 @@ impl Wheel {
             })
             .on_scroll(move |event, window, cx| {
                 cx.stop_propagation();
-                let rows = match event.delta {
-                    ScrollDelta::Lines(lines) => -lines.y.signum() * lines.y.abs().min(1.0).ceil(),
-                    ScrollDelta::Pixels(way) => {
-                        // Small steps of a touchpad add up to rows
-                        let sum = *scrolled.read(cx) - f32::from(way.y);
-                        let rows = (sum / ROW).trunc();
-                        scrolled.update(cx, |left, _| *left = sum - rows * ROW);
-                        rows
-                    }
+                // Small steps of a touchpad add up to rows, and one notch of a mouse is one row however many lines it stands for
+                let way = match event.delta {
+                    ScrollDelta::Lines(lines) => lines.y.clamp(-1.0, 1.0),
+                    ScrollDelta::Pixels(way) => f32::from(way.y) / ROW,
                 };
+                let sum = *scrolled.read(cx) - way;
+                // What is a hair away from a row counts as one
+                let rows = (sum + 0.001 * sum.signum()).trunc();
+                scrolled.update(cx, |left, _| *left = sum - rows);
                 if rows != 0.0 {
-                    wheel(target + rows, window, cx);
+                    wheel(here(cx) + rows, window, cx);
                 }
             })
             .relative()
@@ -521,6 +526,13 @@ impl Limits {
 
 type Shown = Rc<dyn Fn(&FlymeDate) -> SharedString>;
 
+/// Where the wheels stand, and the day that was chosen last. A short month on the way does not take it away.
+#[derive(Clone, Copy)]
+struct Chosen {
+    date: FlymeDate,
+    day: i32,
+}
+
 /// DatePicker2 of Flyme in a panel: wheels for year, month and day, in this order in every language. The days follow the month
 /// and the year.
 #[derive(IntoElement)]
@@ -597,9 +609,12 @@ impl RenderOnce for FlymeDateSheet {
         let times = opened(&self.id, self.show, window, cx);
         let limits = self.limits;
         let first = limits.fit(self.date.year, self.date.month as i32, self.date.day as i32);
-        let chosen = window.use_keyed_state(sub_n(&self.id, "date", times), cx, |_, _| first);
-        let now_at = *chosen.read(cx);
-        let at = limits.fit(now_at.year, now_at.month as i32, now_at.day as i32);
+        let chosen = window.use_keyed_state(sub_n(&self.id, "date", times), cx, |_, _| Chosen {
+            date: first,
+            day: self.date.day as i32,
+        });
+        let Chosen { date: now_at, day } = *chosen.read(cx);
+        let at = limits.fit(now_at.year, now_at.month as i32, day);
         let years = limits.min.year..=limits.max.year;
         let months = limits.months(at.year);
         let days = limits.days(at.year, at.month);
@@ -663,16 +678,20 @@ impl RenderOnce for FlymeDateSheet {
                 limits.fit(y, m, d)
             })
         };
-        let turned: Done = {
+        let turned = |by_day: bool| -> Done {
             let (read, chosen) = (read.clone(), chosen.clone());
             Rc::new(move |_, cx| {
                 let date = read(cx);
                 chosen.update(cx, |chosen, cx| {
-                    *chosen = date;
+                    chosen.date = date;
+                    if by_day {
+                        chosen.day = date.day as i32;
+                    }
                     cx.notify();
                 });
             })
         };
+        let (year_turned, month_turned, day_turned) = (turned(false), turned(false), turned(true));
         let confirm: Click = match self.on_confirm {
             Some(on) => Rc::new(move |_, window, cx| {
                 let date = read(cx);
@@ -693,9 +712,9 @@ impl RenderOnce for FlymeDateSheet {
                     .justify_center()
                     .min_h_0()
                     .overflow_hidden()
-                    .child(year.draw(turned.clone(), window, cx))
-                    .child(month.draw(turned.clone(), window, cx))
-                    .child(day.draw(turned, window, cx)),
+                    .child(year.draw(year_turned, window, cx))
+                    .child(month.draw(month_turned, window, cx))
+                    .child(day.draw(day_turned, window, cx)),
             )
             .child(answers(&self.id, 20.0, &look, dismiss, confirm))
     }

@@ -196,7 +196,7 @@ impl RenderOnce for FlymeToggle {
         let (checked, enabled) = (self.checked, self.enabled);
         let target = if checked { 1.0 } else { 0.0 };
         let touch = Touch::new(&self.id, window, cx);
-        let slide = Slide::new(sub(&self.id, "slide"), window, cx);
+        let slide = Slide::new(sub(&self.id, "slide"), window, cx).only_while(enabled, cx);
         let thumb = window.use_keyed_state(sub(&self.id, "thumb"), cx, |_, _| Motion::at(target));
         let mut motion = thumb.read(cx).clone();
         if !slide.active(cx) {
@@ -258,13 +258,13 @@ impl RenderOnce for FlymeToggle {
             .children(pull);
 
         touch
-            .wire(Switch::new(self.id.clone()), enabled, true)
+            .wire(Switch::new(self.id.clone()), enabled, true, cx)
             .track_focus(&touch.focus)
             .checked(checked)
             .disabled(!enabled)
             .accessibility_label(self.title.clone())
-            .on_change(move |next, _, window, cx| {
-                if !slide.took_click(cx)
+            .on_change(move |next, event, window, cx| {
+                if !slide.took_click(event, cx)
                     && let Some(on) = &on
                 {
                     on(&next, window, cx);
@@ -310,7 +310,7 @@ pub(crate) fn row(
     };
     let touch = Touch::new(&id, window, cx);
     touch
-        .wire(Button::new(id), enabled, true)
+        .wire(Button::new(id), enabled, true, cx)
         .track_focus(&touch.focus)
         .disabled(!enabled)
         .accessibility_label(title)

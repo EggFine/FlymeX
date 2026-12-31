@@ -256,8 +256,13 @@ impl RenderOnce for FlymeFoldText {
             state.update(cx, |state, _| *state = cut.clone());
             cut
         };
-        let open = window.use_keyed_state(sub(&self.id, "open"), cx, |_, _| false);
-        let shown = *open.read(cx);
+        // Another text starts folded again
+        let open =
+            window.use_keyed_state(sub(&self.id, "open"), cx, |_, _| (self.text.clone(), false));
+        if open.read(cx).0 != self.text {
+            open.update(cx, |open, _| *open = (self.text.clone(), false));
+        }
+        let shown = open.read(cx).1;
         let grown = follow(
             sub(&self.id, "grown"),
             if shown { 1.0 } else { 0.0 },
@@ -294,7 +299,7 @@ impl RenderOnce for FlymeFoldText {
         let id = sub(&self.id, "text");
         let touch = Touch::new(&id, window, cx);
         touch
-            .wire(base().id(id), true, false)
+            .wire(base().id(id), true, false, cx)
             .role(Role::Button)
             .aria_label(self.text)
             .aria_expanded(shown)
@@ -302,7 +307,7 @@ impl RenderOnce for FlymeFoldText {
             .cursor_pointer()
             .on_click(move |_, _, cx| {
                 open.update(cx, |open, cx| {
-                    *open = !*open;
+                    open.1 = !open.1;
                     cx.notify();
                 })
             })
@@ -555,7 +560,7 @@ impl RenderOnce for FlymeCodeInput {
                             let ink = if enabled { c.primary_text } else { tones.hint };
                             cell.child(
                                 touch
-                                    .wire(Button::new(id), enabled, true)
+                                    .wire(Button::new(id), enabled, true, cx)
                                     .track_focus(&touch.focus)
                                     .disabled(!enabled)
                                     .accessibility_label(digit.to_string())
@@ -632,17 +637,22 @@ fn delete(
         .use_keyed_state(sub(&id, "press"), cx, |_, _| Rc::new(Cell::new(0usize)))
         .read(cx)
         .clone();
+    let active = enabled && filled;
+    if !active {
+        // Nor does a wait go on that began before
+        press.set(press.get() + 1);
+    }
     let (down, up, clear) = (press.clone(), press, enter.clone());
     touch
-        .wire(Button::new(id), enabled && filled, false)
+        .wire(Button::new(id), active, false, cx)
         .track_focus(&touch.focus)
-        .disabled(!enabled || !filled)
+        .disabled(!active)
         .accessibility_label(look.texts.delete.clone())
         .on_click(move |_, window, cx| enter(Press::Delete, window, cx))
         .relative()
         .w(px(74.0))
         .h(px(56.0))
-        .child(
+        .children(active.then(|| {
             div()
                 .absolute()
                 .inset_0()
@@ -663,8 +673,8 @@ fn delete(
                     let up = up.clone();
                     move |_, _, _| up.set(up.get() + 1)
                 })
-                .on_mouse_up_out(MouseButton::Left, move |_, _, _| up.set(up.get() + 1)),
-        )
+                .on_mouse_up_out(MouseButton::Left, move |_, _, _| up.set(up.get() + 1))
+        }))
         .child(touch.ring(12.0, -2.0, look.colors.accent))
         .child(shrinking(hold, move |s| {
             div()

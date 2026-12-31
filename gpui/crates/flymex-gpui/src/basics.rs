@@ -63,7 +63,7 @@ pub(crate) fn icon_button(
 ) -> Button {
     let hold = touch.hold(window, cx);
     touch
-        .wire(button, true, false)
+        .wire(button, true, false, cx)
         .track_focus(&touch.focus)
         .relative()
         .child(touch.ring(8.0, -2.0, look.colors.accent))
@@ -88,7 +88,7 @@ pub(crate) fn text_button(
     let touch = Touch::new(&id, window, cx);
     let hold = touch.hold(window, cx);
     touch
-        .wire(Button::new(id), enabled, false)
+        .wire(Button::new(id), enabled, false, cx)
         .track_focus(&touch.focus)
         .disabled(!enabled)
         .accessibility_label(words.clone())

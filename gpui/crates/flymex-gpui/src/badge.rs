@@ -1,6 +1,8 @@
+use std::panic::Location;
+
 use gpui_kit::{
-    AnyElement, App, FontWeight, InteractiveElement, IntoElement, ParentElement, RenderOnce, Role,
-    SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window,
+    AnyElement, App, ElementId, FontWeight, InteractiveElement, IntoElement, ParentElement,
+    RenderOnce, Role, SharedString, StatefulInteractiveElement, StyleRefinement, Styled, Window,
     base::StyledExt as _, div, prelude::FluentBuilder, px,
 };
 
@@ -15,12 +17,15 @@ pub struct FlymeBadge {
     text: Option<SharedString>,
     hidden: bool,
     rim: bool,
+    id: ElementId,
     style: StyleRefinement,
 }
 
 impl FlymeBadge {
+    #[track_caller]
     pub fn dot() -> Self {
         Self {
+            id: ElementId::CodeLocation(*Location::caller()),
             text: None,
             hidden: false,
             rim: false,
@@ -28,6 +33,7 @@ impl FlymeBadge {
         }
     }
 
+    #[track_caller]
     pub fn text(text: impl Into<SharedString>) -> Self {
         Self {
             text: Some(text.into()).filter(|t| !t.is_empty()),
@@ -36,10 +42,12 @@ impl FlymeBadge {
     }
 
     /// How many there are. None at all shows nothing, and more than 99 show as `99+`.
+    #[track_caller]
     pub fn count(count: usize) -> Self {
         Self::count_to(count, 99)
     }
 
+    #[track_caller]
     pub fn count_to(count: usize, max: usize) -> Self {
         let words = if count > max {
             format!("{max}+")
@@ -50,6 +58,13 @@ impl FlymeBadge {
             hidden: count == 0,
             ..Self::text(words)
         }
+    }
+
+    /// A dot is told apart from others by the line of code that makes it. Where one line makes several of them for the same
+    /// parent, each needs an id of its own.
+    pub fn id(mut self, id: impl Into<ElementId>) -> Self {
+        self.id = id.into();
+        self
     }
 
     /// With the fine line that sets it off from what it lies on.
@@ -75,7 +90,7 @@ impl RenderOnce for FlymeBadge {
         let ink = argb(if look.is_dark { 0xFFFFEDEA } else { 0xFFFFFFFF });
         let mark = match self.text {
             None => div()
-                .id("flyme-dot")
+                .id(self.id)
                 .role(Role::Image)
                 .aria_label(look.texts.unread.clone())
                 .size(px(8.0))
@@ -128,8 +143,10 @@ impl FlymeBadgeBox {
         }
     }
 
+    /// As in the bottom bar: around the corner itself, and without the line.
     pub(crate) fn at_corner(mut self) -> Self {
         self.corner = (0.0, 0.0);
+        self.badge.rim = false;
         self
     }
 }

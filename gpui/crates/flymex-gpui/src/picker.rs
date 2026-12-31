@@ -315,7 +315,7 @@ impl RenderOnce for FlymeSearchField {
             let hold = touch.hold(window, cx);
             let state = self.state.clone();
             touch
-                .wire(Button::new(id), true, false)
+                .wire(Button::new(id), true, false, cx)
                 .track_focus(&touch.focus)
                 .accessibility_label(look.texts.clear.clone())
                 .on_click(move |_, window, cx| {
@@ -822,7 +822,7 @@ impl RenderOnce for FlymePicker {
                         let ring = touch.ring(8.0, -2.0, c.accent);
                         if multiple {
                             touch
-                                .wire(Checkbox::new(id), true, true)
+                                .wire(Checkbox::new(id), true, true, cx)
                                 .track_focus(&touch.focus)
                                 .checked(on)
                                 .accessibility_label(item.label.clone())
@@ -835,7 +835,7 @@ impl RenderOnce for FlymePicker {
                                 .into_any_element()
                         } else {
                             let radio = touch
-                                .wire(Radio::new(id), true, true)
+                                .wire(Radio::new(id), true, true, cx)
                                 .track_focus(&touch.focus)
                                 .checked(on)
                                 .accessibility_label(item.label.clone())

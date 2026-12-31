@@ -205,7 +205,7 @@ impl RenderOnce for FlymeSeekBar {
             0.0
         };
         let bar = sub(&self.id, "bar");
-        let slide = Slide::new(sub(&self.id, "slide"), window, cx);
+        let slide = Slide::new(sub(&self.id, "slide"), window, cx).only_while(enabled, cx);
         let swell = swell(&self.id, &slide, window, cx);
         let focus = window.use_keyed_state(sub(&self.id, "focus"), cx, |_, cx| cx.focus_handle());
         let focus = focus.read(cx).clone();
@@ -411,7 +411,7 @@ impl RenderOnce for FlymeStepBar {
         let (c, tones, enabled) = (look.colors, look.tones, self.enabled);
         let last = self.stops.saturating_sub(1);
         let selected = self.selected.min(last);
-        let slide = Slide::new(sub(&self.id, "slide"), window, cx);
+        let slide = Slide::new(sub(&self.id, "slide"), window, cx).only_while(enabled, cx);
         let swell = swell(&self.id, &slide, window, cx);
         let focus = window.use_keyed_state(sub(&self.id, "focus"), cx, |_, cx| cx.focus_handle());
         let focus = focus.read(cx).clone();

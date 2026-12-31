@@ -174,7 +174,9 @@ struct Strip {
     from: Option<TabLine>,
     time: Motion,
     last: Rc<Cell<Option<TabLine>>>,
-    centred: Rc<Cell<bool>>,
+    /// The room in which the chosen one stands in the middle, or nothing where that is not done yet.
+    centred: Rc<Cell<Option<f32>>>,
+    names: Vec<SharedString>,
     slide: Option<Motion>,
 }
 
@@ -231,20 +233,25 @@ impl RenderOnce for FlymeSlideTabs {
             time: Motion::at(1.0),
             last: Rc::default(),
             centred: Rc::default(),
+            names: self.names.clone(),
             slide: None,
         });
         let time = now(cx);
-        let moved = strip.update(cx, |s, _| {
+        let (renamed, moved) = strip.update(cx, |s, _| {
             s.places.resize_with(count, Place::default);
+            let renamed = s.names != self.names;
+            if renamed {
+                s.names = self.names.clone();
+            }
             if s.target == selected {
-                return false;
+                return (renamed, false);
             }
             // Another touch takes the line from where it just was
             s.target = selected;
             s.from = s.last.get();
             s.time.snap(0.0);
             s.time.go(1.0, How::Curve(ms(400), Easing::Linear), time);
-            true
+            (renamed, true)
         });
         let (mut motion, places, whole, scroll, from, last, centred, mut slide) = {
             let s = strip.read(cx);
@@ -271,7 +278,11 @@ impl RenderOnce for FlymeSlideTabs {
                 (room > 0.0).then_some((middle - room / 2.0).clamp(0.0, most))
             }
         };
-        if moved && let Some(to) = wanted() {
+        if renamed {
+            // The places are only known when it is drawn
+            centred.set(None);
+            slide = None;
+        } else if moved && let Some(to) = wanted() {
             let mut way = Motion::at(-f32::from(scroll.offset().x));
             way.go(to, How::Curve(ms(250), sine_in_out()), time);
             slide = Some(way);
@@ -332,8 +343,8 @@ impl RenderOnce for FlymeSlideTabs {
         }
         let accent = look.colors.accent;
         let line = drawing({
-            let (whole, scroll) = (whole.clone(), scroll.clone());
-            move |bounds, window, _| {
+            let (whole, scroll, kept) = (whole.clone(), scroll.clone(), strip.clone());
+            move |bounds, window, cx| {
                 let Some(tab) = places.get(selected) else {
                     return;
                 };
@@ -352,12 +363,14 @@ impl RenderOnce for FlymeSlideTabs {
                     size(px(now.right - now.left), px(3.0)),
                 );
                 window.paint_quad(gpui_kit::fill(area, accent).corner_radii(px(1.5)));
-                // At first the chosen one is simply there
-                if !centred.replace(true)
+                // At first, and in another width or with other names, the chosen one is simply there
+                let room = f32::from(scroll.bounds().size.width);
+                if centred.replace(Some(room)) != Some(room)
                     && let Some(to) = wanted()
-                    && to > 0.0
+                    && (to + f32::from(scroll.offset().x)).abs() > 0.5
                 {
                     scroll.set_offset(point(px(-to), px(0.0)));
+                    kept.update(cx, |strip, _| strip.slide = None);
                     window.request_animation_frame();
                 }
             }

@@ -66,6 +66,7 @@ pub use window::{FlymeScrim, FlymeWindow};
 /// Sets up GPUI Kit and the theme. Call it once, before the first window opens.
 pub fn init(cx: &mut gpui_kit::App) {
     gpui_kit::init(cx);
+    window::init(cx);
     FlymeTheme::install(cx);
     // A window that follows the system has to be drawn again when the system changes between light and dark
     cx.observe_new::<gpui_kit::base::Root>(|_, window, cx| {

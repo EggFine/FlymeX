@@ -156,7 +156,7 @@ impl RenderOnce for FlymeMenu {
                         let round = if i == 0 || i == last { 8.0 } else { 0.0 };
                         let (on, close) = (item.on_click, stage.close.clone());
                         touch
-                            .wire(Button::new(id), show, true)
+                            .wire(Button::new(id), show, true, cx)
                             .track_focus(&touch.focus)
                             .accessibility_label(item.text.clone())
                             .on_click(move |e, window, cx| {

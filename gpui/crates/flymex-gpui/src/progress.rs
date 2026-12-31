@@ -12,7 +12,7 @@ use gpui_kit::{
 
 use crate::{
     anim::{How, Motion, bezier, follow, lerp, ms, now, sub, turning},
-    basics::{Click, medium, styled, text},
+    basics::{Click, medium, styled},
     glyph::{FlymeGlyph, drawing, paint_arc, paint_ring},
     theme::{FlymeTheme, argb, mix},
     touch::Touch,
@@ -131,7 +131,7 @@ impl RenderOnce for FlymeLoading {
                 .size(px(26.0)),
             )
             .when(!words.is_empty(), |el| {
-                el.child(text(words, look.colors.primary_text, 14.0, 19.0))
+                el.child(medium(words, look.colors.secondary_text, 14.0, 19.0))
             })
             .refine_style(&self.style)
     }
@@ -389,7 +389,7 @@ impl RenderOnce for FlymeProgressButton {
         let s = 1.0 - 0.05 * hold;
         let on = self.on_click;
         let button = touch
-            .wire(Button::new(self.id.clone()), enabled, false)
+            .wire(Button::new(self.id.clone()), enabled, false, cx)
             .track_focus(&touch.focus)
             .disabled(!enabled)
             .accessibility_label(self.text.clone())

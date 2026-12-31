@@ -361,7 +361,7 @@ fn bar_item(
         None => picture.into_any_element(),
     };
     let button = touch
-        .wire(Button::new(id), enabled, false)
+        .wire(Button::new(id), enabled, false, cx)
         .track_focus(&touch.focus)
         .disabled(!enabled)
         .accessibility_label(text.clone())

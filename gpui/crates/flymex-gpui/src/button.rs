@@ -142,7 +142,7 @@ impl RenderOnce for FlymeButton {
         let (size, high) = if small { (13.0, 18.0) } else { (17.0, 23.0) };
         let words = self.text.clone();
         touch
-            .wire(Button::new(self.id), enabled, false)
+            .wire(Button::new(self.id), enabled, false, cx)
             .track_focus(&touch.focus)
             .disabled(!enabled)
             .accessibility_label(self.text)
@@ -285,7 +285,7 @@ impl RenderOnce for FlymePanelButton {
         let glow = touch.glow(window, cx);
         let words = self.text.clone();
         touch
-            .wire(Button::new(self.id), self.enabled, false)
+            .wire(Button::new(self.id), self.enabled, false, cx)
             .track_focus(&touch.focus)
             .disabled(!self.enabled)
             .accessibility_label(self.text)

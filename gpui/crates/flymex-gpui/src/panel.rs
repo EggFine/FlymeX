@@ -432,7 +432,7 @@ fn line(
 ) -> Button {
     let touch = Touch::new(&id, window, cx);
     touch
-        .wire(Button::new(id), true, true)
+        .wire(Button::new(id), true, true, cx)
         .track_focus(&touch.focus)
         .accessibility_label(words.clone())
         .when_some(on, |b, on| {
@@ -580,16 +580,12 @@ impl RenderOnce for FlymeChoiceSheet {
                         close(&ClickEvent::default(), window, cx);
                     };
                     let radio = touch
-                        .wire(Radio::new(id), true, true)
+                        .wire(Radio::new(id), true, true, cx)
                         .track_focus(&touch.focus)
                         .checked(checked)
-                        .accessibility_label(option.clone());
-                    // A radio of GPUI Kit does not tell of a click while it is chosen
-                    let radio = if checked {
-                        radio.on_click(move |_, window, cx| choose(window, cx))
-                    } else {
-                        radio.on_change(move |_, _, window, cx| choose(window, cx))
-                    };
+                        .accessibility_label(option.clone())
+                        // Not `on_change`, which follows the arrow keys as well: the first of them would choose and close
+                        .on_click(move |_, window, cx| choose(window, cx));
                     lines.push(
                         radio
                             .relative()
