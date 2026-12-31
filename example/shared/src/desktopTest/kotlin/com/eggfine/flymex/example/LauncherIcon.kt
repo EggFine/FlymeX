@@ -34,7 +34,6 @@ class LauncherReadmeImages {
     @Test fun draw() {
         val image = ImageBitmap(432, 432)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(432f, 432f)) { drawMark(4f) }
-        // Quality 100 loses nothing
         image.store(File("../android/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp"), EncodedImageFormat.WEBP)
     }
 }
