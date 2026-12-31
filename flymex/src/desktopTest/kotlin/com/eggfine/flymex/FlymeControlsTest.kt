@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -108,6 +109,20 @@ class FlymeControlsTest {
             up()
         }
         assertEquals(listOf(true), changes)
+    }
+
+    @Test
+    fun aRefusedDragGoesBack() = runComposeUiTest {
+        val asked = mutableListOf<Boolean>()
+        setContent { FlymeTheme(isDark = false) { FlymeGroup { FlymeToggle("Switch", checked = false) { asked += it } } } }
+        dragSwitch(by = 60f)
+        mainClock.advanceTimeBy(2000)
+        assertEquals(listOf(true), asked)
+        val row = onNode(isToggleable()).captureToImage().toPixelMap()
+        // The middle of the thumb, 11 dp from the start of the 40 dp wide track
+        fun at(end: Int) = row[row.width - (end * density.density).toInt(), row.height / 2]
+        assertEquals(Color.White, at(16 + 40 - 11))
+        assertNotEquals(Color.White, at(16 + 11))
     }
 
     @Test

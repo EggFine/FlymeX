@@ -95,6 +95,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.abs
 import kotlin.math.min
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.coroutineScope
@@ -114,15 +115,17 @@ fun FlymePickerWindow(show: Boolean, onDismiss: () -> Unit, content: @Composable
     val shade = remember { Animatable(0f) }
     var height by remember { mutableIntStateOf(1) }
     val limit = with(LocalDensity.current) { 60.dp.toPx() }
+    val flick = with(LocalDensity.current) { 50.dp.toPx() }
     val close by rememberUpdatedState(onDismiss)
     // Only a finger takes the window along. After the wheel of a mouse nothing would bring it back.
     val held = remember { booleanArrayOf(false) }
     val pull = remember(limit) {
         object : NestedScrollConnection {
             fun move(y: Float) { scope.launch { away.snapTo((away.value + y / height).coerceAtLeast(0f)) } }
+            // A flick decides by its direction alone, a slow release by the way it has gone
             fun settle(speed: Float) {
-                if (away.value * height > limit || speed > limit * 10f) close()
-                else scope.launch { away.animateTo(0f, spring(.88f, 340f), -speed / height) }
+                if (if (abs(speed) > flick) speed > 0f else away.value * height > limit) close()
+                else scope.launch { away.animateTo(0f, spring(.98f, 300f)) }
             }
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
                 if (!held[0] || source != NestedScrollSource.UserInput || available.y >= 0f || away.value <= 0f) return Offset.Zero
@@ -281,7 +284,7 @@ fun FlymePickerBar(
 ) {
     Row(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         PickerBarText(LocalFlymeTexts.current.cancel, true, onCancel)
-        FlymeText(title, LocalFlymeColors.current.primaryText, 20.sp, 26.sp, Modifier.weight(1f).semantics { heading() },
+        FlymeText(title, LocalFlymeColors.current.primaryText, 20.sp, 26.sp, Modifier.weight(1f).padding(horizontal = 6.dp).semantics { heading() },
             FontWeight.Medium, maxLines = 2, align = TextAlign.Center)
         PickerBarText(ok, enabled, onConfirm)
     }
@@ -292,7 +295,7 @@ private fun PickerBarText(text: String, enabled: Boolean, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     val hold by rememberFlymeHold(source)
     FlymeText(text, if (enabled) LocalFlymeColors.current.accent else LocalFlymeTones.current.hint, 17.sp, 22.sp,
-        Modifier.graphicsLayer { alpha = 1f - .12f * hold }
+        Modifier.graphicsLayer { alpha = 1f - .4f * hold; scaleX = 1f - .05f * hold; scaleY = scaleX }
             .clickable(source, null, enabled, role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 14.dp),
         FontWeight.Medium)
 }
@@ -305,8 +308,8 @@ fun FlymeSearchField(query: String, onQueryChange: (String) -> Unit, onSearch: (
     Box(Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(horizontal = 20.dp), contentAlignment = Alignment.Center) {
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp).background(tones.track, RoundedCornerShape(8.dp))
             .padding(start = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            FlymeIcon(FlymeIcons.Search, null, tones.strong, Modifier.size(18.dp))
-            Spacer(Modifier.width(5.dp))
+            FlymeIcon(FlymeIcons.Search, null, tones.strong, Modifier.size(16.dp))
+            Spacer(Modifier.width(7.dp))
             BasicTextField(query, onQueryChange, Modifier.weight(1f).padding(vertical = 8.dp),
                 textStyle = TextStyle(color = c.primaryText, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.Medium),
                 singleLine = true, cursorBrush = SolidColor(c.accent),
@@ -319,10 +322,10 @@ fun FlymeSearchField(query: String, onQueryChange: (String) -> Unit, onSearch: (
                     }
                 })
             if (query.isEmpty()) Spacer(Modifier.width(31.dp))
-            else Box(Modifier.size(38.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onQueryChange("") },
+            else Box(Modifier.size(34.dp, 38.dp).flymeIconLayer().clickable(remember { MutableInteractionSource() }, FlymeHalfPress, role = Role.Button) { onQueryChange("") },
                 contentAlignment = Alignment.Center) {
                 FlymeIcon(FlymeIcons.Clear, LocalFlymeTexts.current.clear, Color.White,
-                    Modifier.size(16.dp).background(tones.strong, CircleShape).padding(3.dp))
+                    Modifier.size(14.7.dp).background(Color(0x594D4D4D), CircleShape).padding(2.2.dp))
             }
         }
     }
@@ -345,7 +348,7 @@ private fun BoxScope.AlphabetRail(groups: List<Group>, list: LazyListState) {
         if (!held) delay(50)
         bubble = held
     }
-    val ink by animateColorAsState(if (held) c.primaryText else tones.strong, tween(if (held) 150 else 250), label = "letters")
+    val ink by animateColorAsState(if (held) c.primaryText else tones.strong, tween(if (held) 150 else 250, easing = ShadeCurve), label = "letters")
     // A group near the end of the list may never reach the top, so the touched letter counts until the list moves again.
     LaunchedEffect(list, starts) { snapshotFlow { list.isScrollInProgress }.collect { if (it && !held) chosen = -1 } }
     val active = if (chosen in starts.indices) chosen else first
@@ -379,7 +382,7 @@ private fun BoxScope.AlphabetRail(groups: List<Group>, list: LazyListState) {
             Box(Modifier.weight(1f).fillMaxWidth()
                 .drawBehind { if (i == active) drawCircle(tones.strong, min(7.dp.toPx(), size.height / 2)) },
                 contentAlignment = Alignment.Center) {
-                FlymeText(group.name, if (i == active) Color.White else ink, 12.dp.asText(), 14.dp.asText(), weight = FontWeight.Medium)
+                FlymeText(group.name, if (i == active) Color.White else ink, 12.dp.asText(), 14.dp.asText())
             }
         }
     }

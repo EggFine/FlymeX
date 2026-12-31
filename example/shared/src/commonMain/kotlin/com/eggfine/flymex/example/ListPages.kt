@@ -60,6 +60,11 @@ internal fun TogglePage(component: Component, back: () -> Unit) = Page(component
         FlymeToggle(say("触感反馈", "Haptic feedback"), say("打字和切换开关时振动", "Vibrate when typing and switching"), haptics) { haptics = it }
         FlymeToggle(say("睡眠模式", "Sleep mode"), say("晚上 11 点到早上 7 点不响铃", "No ringing from 11 pm to 7 am"), sleep) { sleep = it }
     }
+    FlymeSection(say("不可用", "Not available"))
+    FlymeGroup {
+        FlymeToggle(say("省电模式", "Power saving"), say("充电时不能打开", "Not while charging"), checked = false, enabled = false) {}
+        FlymeToggle(say("移动数据", "Mobile data"), checked = true, enabled = false) {}
+    }
 }
 
 @Composable
@@ -82,6 +87,8 @@ internal fun RowsPage(component: Component, back: () -> Unit) = Page(component, 
         FlymeCommand(say("次数清零", "Reset the counter"), enabled = taps > 0) { taps = 0 }
         FlymeCommand(say("增加十次", "Add ten"), say("可以带一行说明", "It can have a summary")) { taps += 10 }
     }
+    FlymeSection(say("不可用", "Not available"))
+    FlymeGroup { FlymeAction(say("系统更新", "System update"), say("没有连接网络", "No network"), enabled = false) {} }
 }
 
 @Composable
@@ -95,6 +102,7 @@ internal fun ChoicePage(component: Component, back: () -> Unit) = Page(component
     FlymeGroup {
         FlymeChoice(say("动画速度", "Animation speed"), speeds, speed) { speed = it }
         FlymeChoice(say("自动息屏", "Screen timeout"), times, rest) { rest = it }
+        FlymeChoice(say("屏幕刷新率", "Refresh rate"), listOf("60 Hz", "120 Hz"), 0, enabled = false) {}
     }
     FlymeSection(say("单独打开面板", "The panel alone"))
     FlymeGroup { FlymeAction(say("选择息屏时间", "Choose a timeout"), times[rest]) { open = true } }

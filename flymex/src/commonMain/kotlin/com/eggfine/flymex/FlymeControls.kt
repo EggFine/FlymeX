@@ -1,6 +1,6 @@
 package com.eggfine.flymex
 
-import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -23,9 +23,13 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +46,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.abs
+import kotlinx.coroutines.launch
 
 /** Rows on one card. The next card or header follows after 16 dp. */
 @Composable
@@ -61,59 +66,78 @@ fun FlymeSection(label: String, modifier: Modifier = Modifier) = FlymeText(label
     FontWeight.Medium)
 
 @Composable
-private fun FlymeRow(title: String, summary: String?, modifier: Modifier, interaction: Modifier, trailing: @Composable () -> Unit) {
+private fun FlymeRow(title: String, summary: String?, modifier: Modifier, interaction: Modifier, enabled: Boolean, trailing: @Composable () -> Unit) {
     val c = LocalFlymeColors.current
+    // colorStateDisabled, for the title as well as for what stands below it
+    val off = LocalFlymeTones.current.hint
     Row(modifier.fillMaxWidth()
         .then(LocalFlymeRowModifier.current(title))
         .then(interaction).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(Modifier.weight(1f)) {
-            FlymeText(title, c.primaryText, 17.sp, 22.sp, weight = FontWeight.Medium)
-            if (!summary.isNullOrBlank()) FlymeText(summary, c.secondaryText, 14.sp, 20.sp)
+            FlymeText(title, if (enabled) c.primaryText else off, 17.sp, 22.sp, weight = FontWeight.Medium)
+            if (!summary.isNullOrBlank()) FlymeText(summary, if (enabled) c.secondaryText else off, 14.sp, 20.sp)
         }
         trailing()
     }
 }
 
-/** A row with a switch. The whole row can be tapped, the switch itself can also be dragged. */
+/** A row with a switch. The whole row can be tapped, the switch itself can also be dragged. One that is not [enabled] is pale. */
 @Composable
 fun FlymeToggle(
     title: String,
     summary: String? = null,
     checked: Boolean,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit
 ) {
     val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     val haptics = LocalHapticFeedback.current
     val travel = with(LocalDensity.current) { 18.dp.toPx() }
+    val fling = with(LocalDensity.current) { 50.dp.toPx() }
+    val scope = rememberCoroutineScope()
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val slide by animateFloatAsState(if (checked) 1f else 0f,
-        spring(dampingRatio = if (checked) .81f else .69f, stiffness = 570f), label = "Flyme switch")
-    var drag by remember { mutableStateOf<Float?>(null) }
+    val slide = remember { Animatable(if (checked) 1f else 0f) }
+    // Counts the drags, so that a switch whose change is refused goes back
+    var drags by remember { mutableIntStateOf(0) }
+    // Where the finger has it, the thumb may be a frame behind
+    var pulled by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(checked, drags) {
+        slide.animateTo(if (checked) 1f else 0f, spring(dampingRatio = if (checked) .81f else .69f, stiffness = 570f))
+    }
     val change: (Boolean) -> Unit = { next ->
         if (next != checked) {
             haptics.performHapticFeedback(if (next) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
             onCheckedChange(next)
         }
     }
-    FlymeRow(title, summary, modifier, Modifier.toggleable(checked, role = Role.Switch, onValueChange = change)) {
-        val position = drag ?: slide
+    FlymeRow(title, summary, modifier, Modifier.toggleable(checked, enabled, Role.Switch, onValueChange = change), enabled) {
+        val position = slide.value
+        // mz_switch_track_on_color_state and its other half: a quarter of the colour that is there, for the thumb only in the dark
+        val track = lerp(tones.mark, c.accent, position.coerceIn(0f, 1f)).let { if (enabled) it else it.copy(it.alpha * .25f) }
+        val thumb = if (enabled || !c.isDark) tones.onBrand else tones.onBrand.copy(.25f)
         Box(
-            Modifier.size(40.dp, 22.dp).background(lerp(tones.mark, c.accent, position.coerceIn(0f, 1f)), CircleShape)
+            Modifier.size(40.dp, 22.dp).background(track, CircleShape)
                 .draggable(
-                    state = rememberDraggableState { delta -> drag = ((drag ?: slide) + delta / travel).coerceIn(0f, 1f) },
-                    orientation = Orientation.Horizontal, reverseDirection = rtl,
+                    state = rememberDraggableState { delta ->
+                        pulled = (pulled + delta / travel).coerceIn(0f, 1f)
+                        scope.launch { slide.snapTo(pulled) }
+                    },
+                    orientation = Orientation.Horizontal, enabled = enabled, reverseDirection = rtl,
+                    onDragStarted = { pulled = slide.value.coerceIn(0f, 1f) },
                     onDragStopped = { speed ->
-                        val at = drag ?: slide
-                        drag = null
-                        change(if (abs(speed) > travel * 8f) speed > 0 else at > .5f)
+                        val next = if (abs(speed) > fling) speed > 0 else pulled > .5f
+                        change(next)
+                        drags++
+                        // Under a finger it stands at its end at once, only a tap lets it swing
+                        slide.snapTo(if (next) 1f else 0f)
                     }
                 ).padding(4.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            Spacer(Modifier.offset(x = 18.dp * position).size(14.dp).background(tones.onBrand, CircleShape))
+            Spacer(Modifier.offset(x = 18.dp * position).size(14.dp).background(thumb, CircleShape))
         }
     }
 }
@@ -125,8 +149,9 @@ fun FlymeAction(
     summary: String? = null,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: (() -> Unit)? = null
-) = FlymeRow(title, summary, modifier, if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier) {
+) = FlymeRow(title, summary, modifier, if (onClick != null) Modifier.clickable(enabled, onClick = onClick) else Modifier, enabled) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (trailingContent != null) trailingContent() else if (onClick != null) FlymeArrow()
     }
@@ -144,10 +169,11 @@ fun FlymeChoice(
     shown: String? = options.getOrNull(selectedIndex),
     again: Boolean = false,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onSelectedIndexChange: (Int) -> Unit
 ) {
     var open by remember { mutableStateOf(false) }
-    FlymeRow(title, shown, modifier, Modifier.clickable { open = true }) {
+    FlymeRow(title, shown, modifier, Modifier.clickable(enabled) { open = true }, enabled) {
         FlymeIcon(FlymeIcons.Choice, null, LocalFlymeTones.current.strong, Modifier.size(24.dp))
     }
     FlymeChoiceSheet(open, title, options, selectedIndex, { open = false }, again, onSelectedIndexChange)

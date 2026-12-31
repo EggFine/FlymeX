@@ -54,7 +54,7 @@ internal fun ScaffoldPage(component: Component, back: () -> Unit) {
 internal fun BottomBar(content: @Composable () -> Unit) {
     val ground = LocalFlymeColors.current.pageBackground
     Box(Modifier.fillMaxWidth().drawBehind { drawRect(ground, size = Size(size.width, size.height * 3)) }
-        .padding(horizontal = 24.dp, vertical = 12.dp), Alignment.Center) { content() }
+        .padding(horizontal = 52.dp, vertical = 12.dp), Alignment.Center) { content() }
 }
 
 @Composable
@@ -100,11 +100,15 @@ internal fun FootButtonPage(component: Component, back: () -> Unit) {
 }
 
 @Composable
-internal fun ToastPage(component: Component, back: () -> Unit) = Page(component, back) { ToastRows() }
+internal fun ToastPage(component: Component, back: () -> Unit) {
+    // Above the scaffold, so the system shows this one
+    val outside = rememberFlymeToast()
+    Page(component, back) { ToastRows(outside) }
+}
 
 /** Below the scaffold, which shows the messages. */
 @Composable
-private fun ToastRows() {
+private fun ToastRows(outside: (String, Boolean) -> Unit) {
     val toast = rememberFlymeToast()
     val copied = say("已复制到剪贴板", "Copied")
     val saved = say("已保存", "Saved")
@@ -116,6 +120,11 @@ private fun ToastRows() {
     }
     FlymeSection(say("在中间", "In the middle"))
     FlymeGroup { FlymeAction(say("完成", "Done")) { toast(saved, true) } }
+    FlymeSection(say("页面关闭后仍然显示，只在 Android 上有", "Stays when the page closes, only on Android"))
+    FlymeGroup {
+        FlymeAction(say("不属于页面", "Outside of a page")) { outside(copied, false) }
+        FlymeAction(say("不属于页面，完成", "Outside, done")) { outside(saved, true) }
+    }
 }
 
 @Composable

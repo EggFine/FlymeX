@@ -23,8 +23,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class FlymePanelTest {
@@ -134,6 +137,18 @@ class FlymePanelTest {
         onNodeWithText("Share").performClick()
         onNodeWithText("Share").assertDoesNotExist()
         assertEquals(1, acted)
+    }
+
+    /** The edge of the menu belongs to it, the room of its shadow does not. */
+    @Test
+    fun onlyATouchBesideTheMenuClosesIt() = runComposeUiTest {
+        var open by mutableStateOf(true)
+        setContent { FlymeTheme(isDark = false) { FlymeMenu(open, "Menu", listOf(FlymeMenuItem("Share") {})) { open = false } } }
+        val menu = onNode(SemanticsMatcher.expectValue(SemanticsProperties.PaneTitle, "Menu"))
+        menu.performTouchInput { click(Offset(centerX, 3.dp.toPx())) }
+        assertTrue(open)
+        menu.performTouchInput { click(Offset(centerX, height + 20.dp.toPx())) }
+        assertFalse(open)
     }
 
     @Test
