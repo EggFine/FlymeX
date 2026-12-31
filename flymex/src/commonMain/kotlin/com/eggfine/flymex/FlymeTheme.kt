@@ -88,7 +88,12 @@ class FlymeTexts(
     val brightness: String = "Brightness",
     val colorCode: String = "Color code",
     /** Below a code that is none, with one that is. */
-    val invalidColorCode: (String) -> String = { "Enter 6 or 8 digits, for example $it" }
+    val invalidColorCode: (String) -> String = { "Enter 6 or 8 digits, for example $it" },
+    val close: String = "Close",
+    /** What a dot without a number stands for. */
+    val unread: String = "New",
+    /** Which page of how many is shown, counted from 1. */
+    val pageOf: (page: Int, count: Int) -> String = { page, count -> "Page $page of $count" }
 )
 
 val LocalFlymeColors = staticCompositionLocalOf { FlymeColors.Light }

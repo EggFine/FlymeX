@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -99,21 +100,25 @@ fun FlymeFootButton(text: String, enabled: Boolean = true, modifier: Modifier = 
 
 /** LoadingView with the text below its ring. */
 @Composable
-fun FlymeLoading(modifier: Modifier = Modifier) {
-    val c = LocalFlymeColors.current
-    val soft = LocalFlymeTones.current.soft
-    val turn by rememberInfiniteTransition(label = "loading").animateFloat(0f, 1f, infiniteRepeatable(tween(1760, easing = LinearEasing)), label = "turn")
+fun FlymeLoading(modifier: Modifier = Modifier) =
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Canvas(Modifier.size(26.dp)) {
-            val line = 3.5.dp.toPx()
-            val start = if (turn < .5f) -90f + 840f * turn else 330f + 600f * (turn - .5f)
-            val sweep = if (turn < .5f) -288f * turn else -144f + 288f * (turn - .5f)
-            val at = Offset(line / 2, line / 2)
-            val box = Size(size.width - line, size.height - line)
-            drawArc(soft, 0f, 360f, false, at, box, style = Stroke(line))
-            drawArc(c.accent, start, sweep, false, at, box, style = Stroke(line, cap = StrokeCap.Round))
-        }
-        FlymeText(LocalFlymeTexts.current.loading, c.secondaryText, 14.sp, 19.sp, weight = FontWeight.Medium)
+        FlymeTurningRing(3.5.dp, Modifier.size(26.dp))
+        FlymeText(LocalFlymeTexts.current.loading, LocalFlymeColors.current.secondaryText, 14.sp, 19.sp, weight = FontWeight.Medium)
+    }
+
+/** The ring of LoadingView, which grows and shrinks while it turns. */
+@Composable
+internal fun FlymeTurningRing(line: Dp, modifier: Modifier = Modifier, ground: Color = LocalFlymeTones.current.soft) {
+    val accent = LocalFlymeColors.current.accent
+    val turn by rememberInfiniteTransition(label = "loading").animateFloat(0f, 1f, infiniteRepeatable(tween(1760, easing = LinearEasing)), label = "turn")
+    Canvas(modifier) {
+        val start = if (turn < .5f) -90f + 840f * turn else 330f + 600f * (turn - .5f)
+        val sweep = if (turn < .5f) -288f * turn else -144f + 288f * (turn - .5f)
+        val width = line.toPx()
+        val at = Offset(width / 2, width / 2)
+        val box = Size(size.width - width, size.height - width)
+        drawArc(ground, 0f, 360f, false, at, box, style = Stroke(width))
+        drawArc(accent, start, sweep, false, at, box, style = Stroke(width, cap = StrokeCap.Round))
     }
 }
 

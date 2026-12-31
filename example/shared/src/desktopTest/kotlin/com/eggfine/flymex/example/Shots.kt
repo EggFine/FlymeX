@@ -81,7 +81,19 @@ internal val Shots: List<Shot> = listOf(
     Shot("window", "FlymeWindow", Opens.WINDOW) { say -> touch(say("在中间打开", "Open in the middle")) },
     Shot("color", "FlymeColorItem"),
     Shot("color-wheel", "FlymeColorItem", Opens.WINDOW) { say -> touch(say("直接打开色轮", "Open the wheel")) },
-    Shot("theme", "FlymeTheme")
+    Shot("theme", "FlymeTheme"),
+    Shot("progress-bar", "FlymeProgressBar", turns = true),
+    Shot("progress-ring", "FlymeProgressRing", turns = true),
+    Shot("progress-button", "FlymeProgressButton", turns = true),
+    Shot("empty", "FlymeEmpty"),
+    Shot("page-dots", "FlymePageDots"),
+    Shot("page-notice", "FlymeNotice"),
+    Shot("badge", "FlymeBadge"),
+    Shot("loading-sheet", "FlymeLoadingSheet", Opens.WINDOW, turns = true) { say ->
+        touch(say("同步", "Sync"))
+        mainClock.advanceTimeBy(600)
+    },
+    Shot("tip", "FlymeTip", Opens.WINDOW) { say -> onNodeWithText(say("指着图标", "Point at the icon")).touch() }
 )
 
 /** Finds the page in the list, goes there as a reader would, and hands over what is on the screen then. */
@@ -90,7 +102,8 @@ internal fun Shot.take(isDark: Boolean, isChinese: Boolean, use: (ImageBitmap) -
         val state = GalleryState(isDark, isChinese)
         setContent { Gallery(state, back = {}) }
         if (page != null) {
-            val component = Components.single { page in it.api }
+            // The name of one may begin like that of another
+            val component = Components.find { it.api == page } ?: Components.single { page in it.api }
             onNodeWithText(component.api).performScrollTo()
             if (turns) mainClock.autoAdvance = false
             onNodeWithText(component.api).touch()
