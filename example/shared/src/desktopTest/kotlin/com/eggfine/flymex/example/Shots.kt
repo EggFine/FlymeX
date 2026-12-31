@@ -13,6 +13,7 @@ import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -44,6 +45,9 @@ internal class Shot(
 private fun SemanticsNodeInteraction.touch() = performTouchInput { click() }
 
 private fun SkikoComposeUiTest.touch(text: String) = onNode(hasText(text) and hasClickAction()).performScrollTo().touch()
+
+/** On a pad. Not by touch: on the desktop the last one would keep the focus and with it a darker ground. */
+private fun SkikoComposeUiTest.key(digit: String) = onNode(hasText(digit) and hasClickAction() and !hasSetTextAction()).performSemanticsAction(SemanticsActions.OnClick)
 
 private fun SkikoComposeUiTest.await(text: String) = waitUntil(timeoutMillis = 5000) { onAllNodes(hasText(text)).fetchSemanticsNodes().isNotEmpty() }
 
@@ -81,7 +85,19 @@ internal val Shots: List<Shot> = listOf(
     Shot("window", "FlymeWindow", Opens.WINDOW) { say -> touch(say("在中间打开", "Open in the middle")) },
     Shot("color", "FlymeColorItem"),
     Shot("color-wheel", "FlymeColorItem", Opens.WINDOW) { say -> touch(say("直接打开色轮", "Open the wheel")) },
-    Shot("theme", "FlymeTheme")
+    Shot("theme", "FlymeTheme"),
+    Shot("button", "FlymeButton"),
+    Shot("code", "FlymeCodeInput") { repeat(3) { key("${it + 1}") } },
+    Shot("code-wrong", "FlymeCodeInput") { say ->
+        repeat(6) { key("9") }
+        onNodeWithText(say("密码错误，请重试", "Wrong code, try again")).assertIsDisplayed()
+    },
+    Shot("code-keyboard", "FlymeCodeInput") { say -> onNodeWithContentDescription(say("请稍后再试", "Try again later")).performScrollTo() },
+    Shot("radio", "FlymeRadio"),
+    Shot("step-bar", "FlymeStepBar"),
+    Shot("rating", "FlymeRating"),
+    Shot("weekdays", "FlymeWeekdays"),
+    Shot("chips", "FlymeChips")
 )
 
 /** Finds the page in the list, goes there as a reader would, and hands over what is on the screen then. */
