@@ -1,0 +1,117 @@
+package com.eggfine.flymex
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.ComposeUiTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.v2.runComposeUiTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+@OptIn(ExperimentalTestApi::class)
+class FlymePickerTest {
+    @Test
+    fun namesStandAtTheirLetter() {
+        val letter = letterIndex()
+        val names = mapOf("Alipay" to 'A', "zoom" to 'Z', "Édition" to 'E', "阿里云盘" to 'A', "百度" to 'B', "支付宝" to 'Z', "微信" to 'W',
+            "淘宝" to 'T', "日历" to 'R', "设置" to 'S', "音乐" to 'Y', "座" to 'Z', "欧拉" to 'O', "计算器" to 'J')
+        assertEquals(names, names.mapValues { letter(it.key) })
+        // The last one is rare and has no order by pinyin in GB 2312
+        listOf("", "360", "★", "カメラ", "哔").forEach { assertNull(letter(it), it) }
+    }
+
+    private fun ComposeUiTest.picker(multiple: Boolean, initial: List<String> = emptyList()): () -> List<String>? {
+        var result: List<String>? = null
+        val items = listOf("com.tencent.mm" to "微信", "com.b" to "Browser", "com.a" to "Calendar", "com.c" to "Calendar").map { FlymePickerItem(it.first, it.second) }
+        setContent {
+            FlymeTheme(isDark = false) {
+                FlymePickerWindow(true, {}) { FlymePicker("Apps", items, initial, multiple = multiple, onCancel = {}, onConfirm = { result = it }) }
+            }
+        }
+        waitUntil { onAllNodes(hasText("微信")).fetchSemanticsNodes().isNotEmpty() }
+        return { result }
+    }
+
+    @Test
+    fun oneReplacesTheOther() = runComposeUiTest {
+        val result = picker(multiple = false)
+        onNodeWithText("OK").performClick()
+        assertNull(result())
+        onNodeWithText("Browser").performClick()
+        onNodeWithText("微信").performClick()
+        onNodeWithText("OK").performClick()
+        assertEquals(listOf("com.tencent.mm"), result())
+    }
+
+    @Test
+    fun severalAreCountedInTheTitle() = runComposeUiTest {
+        val result = picker(multiple = true, initial = listOf("com.b"))
+        // Above the first choice, and among the letters at the edge
+        onAllNodes(hasText("★")).assertCountEquals(2)
+        // Two of the same name are told apart by their key
+        onNodeWithText("com.a").performClick()
+        onNodeWithText("2 selected").assertExists()
+        onNodeWithText("OK").performClick()
+        assertEquals(listOf("com.b", "com.a"), result())
+    }
+
+    /** The foot was once there a moment before the rest, and the list then stayed at its end. */
+    @Test
+    fun listStartsAtItsTopWithAFoot() = repeat(3) {
+        runComposeUiTest {
+            val items = List(60) { FlymePickerItem("key$it", "${'A' + it % 26}$it") }
+            mainClock.autoAdvance = false
+            setContent {
+                FlymeTheme(isDark = false) {
+                    FlymePickerWindow(true, {}) {
+                        FlymePicker("Apps", items, emptyList(), onCancel = {}, onConfirm = {}, foot = { FlymeCommand("Other") {} })
+                    }
+                }
+            }
+            // Looked at after every frame, as a phone draws every one
+            waitUntil { mainClock.advanceTimeByFrame(); onAllNodes(hasText("A0")).fetchSemanticsNodes().isNotEmpty() || onAllNodes(hasText("Other")).fetchSemanticsNodes().isNotEmpty() }
+            mainClock.advanceTimeBy(1000)
+            onNodeWithText("A0").assertIsDisplayed()
+            onNodeWithText("Other").assertDoesNotExist()
+        }
+    }
+
+    @Test
+    fun searchFindsNamesAndKeys() = runComposeUiTest {
+        picker(multiple = false)
+        val field = onNode(hasSetTextAction())
+        field.performTextInput("TENCENT")
+        onNodeWithText("微信").assertExists()
+        onNodeWithText("Browser").assertDoesNotExist()
+        field.performTextInput("?")
+        onNodeWithText("Nothing found").assertExists()
+        onNodeWithContentDescription("Clear").performClick()
+        onNodeWithText("Browser").assertExists()
+    }
+
+    @Test
+    fun wheelsTellTheTimeInTheirMiddle() = runComposeUiTest {
+        var time: Pair<Int, Int>? = null
+        setContent { FlymeTheme(isDark = false) { FlymeTimeSheet(true, "Alarm", 23, 0, {}) { hour, minute -> time = hour to minute } } }
+        onNodeWithText("OK").performClick()
+        assertEquals(23 to 0, time)
+        onNodeWithContentDescription("min").performSemanticsAction(SemanticsActions.SetProgress) { it(45f) }
+        onNodeWithText("OK").performClick()
+        assertEquals(23 to 45, time)
+        // One row up is one hour on, past midnight
+        onNodeWithContentDescription("h").performTouchInput { down(center); repeat(30) { moveBy(Offset(0f, -2 * density), 30) }; advanceEventTime(500); up() }
+        onNodeWithText("OK").performClick()
+        assertEquals(0 to 45, time)
+    }
+}

@@ -26,12 +26,16 @@ kotlin {
         }
         getByName("desktopTest").dependencies {
             implementation(kotlin("test"))
+            implementation(libs.compose.ui.test)
         }
     }
 }
 
 // The pictures of the gallery, see GalleryScreenshot
-tasks.named("desktopTest") { outputs.dir(layout.buildDirectory.dir("screenshots")) }
+tasks.named<Test>("desktopTest") {
+    outputs.dir(layout.buildDirectory.dir("screenshots"))
+    maxParallelForks = 3
+}
 
 compose.desktop {
     application { mainClass = "com.eggfine.flymex.example.MainKt" }

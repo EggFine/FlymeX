@@ -4,21 +4,27 @@ Flyme 风格的 Compose 组件库，定位与 [miuix](https://github.com/compose
 
 > FlymeX 是个人开发的非官方项目，与魅族没有关联，也未获得魅族的授权或认可。Flyme 是魅族的商标。
 
-<img src="docs/images/gallery-light.png" alt="示例页，浅色" width="280"> <img src="docs/images/gallery-dark.png" alt="示例页，深色" width="280">
+<img src="docs/images/controls-light.png" alt="控件，浅色" width="200"> <img src="docs/images/choice-dark.png" alt="选择面板，深色" width="200"> <img src="docs/images/time-light.png" alt="时间拨轮，浅色" width="200"> <img src="docs/images/pick-one-light.png" alt="选择窗口，浅色" width="200">
 
-## 现状
+## 组件
 
-组件原先是 [HyperGO](https://github.com/EggFine/HyperGO) 里的 `flyme-ui` 模块，尺寸、颜色和动画参数取自 Flyme 12.7 的系统设置，用 Kotlin 重新实现。这里先搬了主题、页面和列表行，其余按下表逐个搬。
+组件原先是 [HyperGO](https://github.com/EggFine/HyperGO) 里的 `flyme-ui` 模块，尺寸、颜色和动画参数取自 Flyme 12.7 的系统设置，用 Kotlin 重新实现。现在已全部搬完。
 
-| 组件 | 状态 |
+| 组件 | 名称 |
 | --- | --- |
-| 主题、颜色、按下时的反馈 | 已搬，`FlymeTheme` |
-| 页面和标题栏 | 已搬，`FlymeScaffold`；标题栏菜单和提示条还没有 |
-| 卡片、分组标题、开关、跳转行 | 已搬，`FlymeGroup`、`FlymeSection`、`FlymeToggle`、`FlymeAction` |
-| 标题栏菜单、提示条、选择行 | 待搬 |
-| 面板、窗口、输入框、按钮、滑块、单选、操作列表 | 待搬 |
-| 标签页、底部按钮、加载提示、排序面板 | 待搬 |
-| 带搜索和字母索引的选择窗口、色轮、时间拨轮 | 待搬，这几个用到 Android 接口，要先拆开 |
+| 主题、颜色、文字 | `FlymeTheme`、`FlymeColors`、`FlymeTones`、`FlymeTexts` |
+| 页面、标题栏菜单、提示条 | `FlymeScaffold`、`FlymeMenu`、`rememberFlymeToast` |
+| 卡片和分组标题 | `FlymeGroup`、`FlymeSection` |
+| 列表行 | `FlymeToggle`、`FlymeAction`、`FlymeChoice`、`FlymeCommand`、`FlymeSeekBar`、`FlymeColorItem` |
+| 标签页、底部按钮、勾选标记、加载提示 | `FlymeTabs`、`FlymeFootButton`、`FlymeCheck`、`FlymeLoading` |
+| 面板 | `FlymeSheet`、`FlymeChoiceSheet`、`FlymeActionSheet`、`FlymeOrderSheet`、`FlymeTimeSheet` |
+| 面板里的内容 | `FlymeDialogText`、`FlymePanelInput`、`FlymePanelButton`、`FlymeFootAction` |
+| 选择窗口 | `FlymePickerWindow`、`FlymePicker`、`FlymePickerBar`、`FlymeSearchField` |
+| 色轮窗口 | `FlymeColorWindow`、`FlymeColorBar` |
+| 自己做窗口时用 | `FlymeWindow`、`FlymeScrim` |
+| 只有 Android 有 | `FlymeAppIcon`（应用图标）、`rememberFlymeTick`（拨轮的声音） |
+
+桌面上有三处不同：没有触感，页面外的提示条不显示，选择窗口里的罕用汉字归到「#」。
 
 ## 接入
 
@@ -41,13 +47,14 @@ dependencies {
 所有组件都要放在 `FlymeTheme` 里。
 
 ```kotlin
-FlymeTheme(texts = FlymeTexts(back = "返回")) {
+FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")) {
     FlymeScaffold("外观", back = onBack) { padding ->
         Column(Modifier.verticalScroll(rememberScrollState()).padding(padding)) {
             FlymeSection("反馈")
             FlymeGroup {
                 FlymeToggle("触感反馈", checked = checked) { checked = it }
                 FlymeAction("铃声", "默认") { openRingtones() }
+                FlymeChoice("动画速度", listOf("慢", "标准", "快"), speed) { speed = it }
             }
         }
     }
@@ -57,7 +64,7 @@ FlymeTheme(texts = FlymeTexts(back = "返回")) {
 ## 目录
 
 ```
-flymex/            组件库。全部代码在 commonMain，只依赖 Compose Foundation
+flymex/            组件库。组件在 commonMain，只依赖 Compose Foundation；平台不同的部分在 androidMain 和 desktopMain
 example/shared/    示例页，列出每个组件；也能在桌面运行
 example/android/   把示例页装进 Android 应用
 ```
@@ -66,7 +73,7 @@ example/android/   把示例页装进 Android 应用
 
 - 不放 Flyme 固件里的图片、文字和声音。图标自己画，文字由应用通过 `FlymeTexts` 传入。
 - 不依赖 Material，也不写某个应用专用的功能。
-- 搬一个组件时，同时放进示例页；外观与原模块保持一致。
+- 新组件要同时放进示例页。
 
 ## 构建
 

@@ -28,6 +28,9 @@ kotlin {
         commonMain.dependencies {
             api(libs.compose.foundation)
         }
+        androidMain.dependencies {
+            implementation(libs.androidx.core)
+        }
         getByName("desktopTest").dependencies {
             implementation(kotlin("test"))
             implementation(libs.compose.ui.test)
