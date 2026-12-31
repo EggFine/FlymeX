@@ -214,6 +214,7 @@ fun FlymeChoiceSheet(
         }
     }
     Spacer(Modifier.height(12.dp))
+    FootLine()
     FlymeFootAction(LocalFlymeTexts.current.cancel, onDismiss)
 }
 
@@ -233,13 +234,16 @@ fun FlymeActionSheet(show: Boolean, title: String, actions: List<FlymeMenuItem>,
             }
         }
         if (actions.size > 1) Spacer(Modifier.height(12.dp))
+        FootLine()
         FlymeFootAction(LocalFlymeTexts.current.cancel, onDismiss)
     }
 
-/** Below a list the button spans the whole foot of the panel, under a line. */
 @Composable
-fun FlymeFootAction(text: String, onClick: () -> Unit) = Column {
-    Spacer(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(1.dp).background(LocalFlymeColors.current.divider))
+private fun FootLine() = Spacer(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(1.dp).background(LocalFlymeColors.current.divider))
+
+/** Below a list the button spans the whole foot of the panel. */
+@Composable
+fun FlymeFootAction(text: String, onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center) {
         FlymeText(text, LocalFlymeColors.current.accent, 17.sp, 22.sp, weight = FontWeight.Medium, align = TextAlign.Center)

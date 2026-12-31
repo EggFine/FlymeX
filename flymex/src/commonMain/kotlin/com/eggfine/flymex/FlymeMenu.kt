@@ -58,7 +58,8 @@ import kotlinx.coroutines.launch
 
 /**
  * Hangs a panel from its button. [inset] is empty room around the panel, [margin] the distance of the panel
- * itself from the end of the button, [gap] the distance below it. Below the panel the empty room is [foot] high.
+ * itself from the end of the button, [gap] the distance below it. Below the panel the empty room is [foot] high,
+ * and may lie outside the window.
  */
 internal class FlymePopupPosition(
     private val inset: Int, private val top: Int, private val bottom: Int, private val margin: Int = inset, private val gap: Int = 0,
@@ -68,7 +69,7 @@ internal class FlymePopupPosition(
         anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize
     ): IntOffset {
         val w = popupContentSize.width
-        val h = popupContentSize.height
+        val h = popupContentSize.height - foot
         val x = if (layoutDirection == LayoutDirection.Ltr) anchorBounds.right - w + inset - margin
             else anchorBounds.left - inset + margin
         val low = top.coerceAtMost((windowSize.height - h).coerceAtLeast(0))
@@ -76,8 +77,8 @@ internal class FlymePopupPosition(
         val below = anchorBounds.bottom + gap - inset
         val y = when {
             below <= high -> below
-            anchorBounds.top - gap - h + foot >= low -> anchorBounds.top - gap - h + foot
-            else -> anchorBounds.center.y - h / 2
+            anchorBounds.top - gap - h >= low -> anchorBounds.top - gap - h
+            else -> anchorBounds.center.y - (h + inset) / 2
         }
         return IntOffset(x.coerceIn(0, (windowSize.width - w).coerceAtLeast(0)), y.coerceIn(low, high))
     }
@@ -134,16 +135,18 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
         }
         if (!show) open = false
     }
-    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
-        // The shadow needs room, a touch there still counts as one beside the menu
-        Box(Modifier.pointerInput(Unit) { detectTapGestures { close() } }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(
-            Modifier.graphicsLayer {
-                alpha = fade.value
-                scaleX = grow.value
-                scaleY = grow.value
-                transformOrigin = TransformOrigin(if (rtl) 0f else 1f, 0f)
-            }.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).shadow(Shadow, shape).clip(shape).background(colors.cardSurface)
-                .border(.5.dp, colors.divider, shape).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true, clippingEnabled = false)) {
+        // The shadow needs room in the layer that fades. A touch there still counts as one beside the menu
+        Box(Modifier.pointerInput(Unit) { detectTapGestures { close() } }.graphicsLayer {
+            alpha = fade.value
+            scaleX = grow.value
+            scaleY = grow.value
+            val side = ShadowEnd.toPx() / size.width
+            transformOrigin = TransformOrigin(if (rtl) side else 1f - side, ShadowEnd.toPx() / size.height)
+        }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(
+            Modifier.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).shadow(Shadow, shape).clip(shape).background(colors.cardSurface)
+                .border(.5.dp, colors.divider, shape).pointerInput(Unit) { detectTapGestures {} }
+                .verticalScroll(rememberScrollState()).padding(vertical = 8.dp)
                 .semantics { paneTitle = title }
         ) {
             items.forEach { item ->
