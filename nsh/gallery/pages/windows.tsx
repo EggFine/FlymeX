@@ -246,7 +246,7 @@ export function ShapePage(props: Props) {
           <Each of={icons()} key={(_, i) => i}>
             {(it) => (
               <View
-                style={{ width: 64, height: 64, alignItems: "center", justifyContent: "center", clipPath: FlymeIconShape, backgroundColor: it()[1] }}
+                style={{ width: 64, height: 64, alignItems: "center", justifyContent: "center", clipPath: FlymeIconShape, borderRadius: 14, backgroundColor: it()[1] }}
               >
                 <Icon icon={it()[0]} size={32} />
               </View>

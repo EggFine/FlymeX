@@ -18,7 +18,8 @@ const at = (x: number, y: number) => `${Math.round(x * 1e4) / 100}% ${Math.round
 
 /**
  * The shape of icons on the Flyme desktop: a radius of 20 percent, with continuous tangent transitions at each corner.
- * It is the `clipPath` of a square view.
+ * It is the `clipPath` of a square view. The desktops do not clip to a path yet: a `borderRadius` of 22 percent beside it
+ * comes close there, and lies outside the shape everywhere else.
  */
 export const FlymeIconShape = `polygon(${(
   [

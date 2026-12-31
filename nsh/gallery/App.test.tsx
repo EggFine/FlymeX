@@ -3,8 +3,8 @@ import { expect, open, test } from "nsh/test";
 type App = Awaited<ReturnType<typeof open>>;
 
 /** Opens the gallery in English, on the page of a component. */
-async function at(api: string, options: { locale?: string; colorScheme?: "light" | "dark" } = {}) {
-  const app = await open("./App.tsx", { locale: "en", colorScheme: "light", ...options });
+async function at(api: string, options: { locale?: string; platform?: "ios" | "macos" } = {}) {
+  const app = await open("./App.tsx", { locale: "en", colorScheme: "light", clock: {}, ...options });
   await app.press(`text:${api}`);
   await app.wait(600);
   return app;
@@ -41,14 +41,28 @@ test("a disabled toggle stays as it is", async () => {
 });
 
 test("a slider reports its value to the arrow keys", async () => {
-  const app = await at("FlymeSeekBar");
+  const app = await at("FlymeSeekBar", { platform: "macos" });
   expect(app.shows("text:70%")).toBe(true);
-  await app.keyboard.press("tab");
-  for (let i = 0; i < 12 && !find(app, "Volume")?.focused; i++) await app.keyboard.press("tab");
-  await app.keyboard.press("right");
-  await app.wait(300);
-  expect(app.shows("text:70%")).toBe(false);
+  // The keys go to whichever slider has the focus: Tab until the volume moves.
+  for (let i = 0; i < 12 && app.shows("text:70%"); i++) {
+    await app.keyboard.press("tab");
+    await app.keyboard.press("right");
+    await app.wait(50);
+  }
+  expect(find(app, "Volume, ")?.value).toBe("71");
   expect(app.shows("text:71%")).toBe(true);
+  await app.keyboard.press("left");
+  await app.wait(50);
+  expect(app.shows("text:70%")).toBe(true);
+});
+
+test("a slider follows the finger", async () => {
+  const app = await at("FlymeSeekBar");
+  await app.drag("label:Volume, 70%", { x: -60, y: 0 });
+  await app.wait(300);
+  const value = Number(find(app, "Volume, ")?.value);
+  expect(value).toBeLessThan(70);
+  expect(app.shows(`text:${Math.round(value)}%`)).toBe(true);
 });
 
 test("a sheet closes by its scrim", async () => {
@@ -115,7 +129,7 @@ test("the words come from FlymeTexts", async () => {
 });
 
 test("the theme follows the system until it is set", async () => {
-  const app = await open("./App.tsx", { locale: "en", colorScheme: "dark" });
+  const app = await open("./App.tsx", { locale: "en", colorScheme: "dark", clock: {} });
   expect(find(app, "Dark mode")?.checked).toBe("true");
   await app.press("text:Dark mode");
   await app.wait(400);
@@ -123,7 +137,7 @@ test("the theme follows the system until it is set", async () => {
 });
 
 test("a choice row changes the language", async () => {
-  const app = await open("./App.tsx", { locale: "en" });
+  const app = await open("./App.tsx", { locale: "en", clock: {} });
   await app.press("text:Language");
   await app.wait(600);
   await app.press("text:简体中文");

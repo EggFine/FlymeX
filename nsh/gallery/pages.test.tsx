@@ -52,13 +52,13 @@ Opened.select = page("FlymeSelectBar, FlymeSelectActions", "选择文件");
 const all = Kinds.flatMap((kind) => kind.components);
 for (const colorScheme of ["light", "dark"] as const) {
   test(`list ${colorScheme}`, async () => {
-    const app = await open("./App.tsx", { colorScheme, locale: "zh-CN" });
+    const app = await open("./App.tsx", { colorScheme, locale: "zh-CN", clock: {} });
     await app.wait(300);
     await draw(app, `00-list-${colorScheme}`);
   });
   all.forEach((one, i) => {
     test(`${one.api} ${colorScheme}`, async () => {
-      const app = await open("./App.tsx", { colorScheme, locale: "zh-CN" });
+      const app = await open("./App.tsx", { colorScheme, locale: "zh-CN", clock: {} });
       await app.press(`text:${one.api}`);
       await app.wait(900);
       await draw(app, `${`${i + 1}`.padStart(2, "0")}-${one.api.split(",")[0]}-${colorScheme}`);
@@ -66,7 +66,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
   for (const [name, show] of Object.entries(Opened)) {
     test(`open ${name} ${colorScheme}`, async () => {
-      const app = await open("./App.tsx", { colorScheme, locale: "zh-CN" });
+      const app = await open("./App.tsx", { colorScheme, locale: "zh-CN", clock: {} });
       await show(app);
       await app.wait(800);
       await draw(app, `open-${name}-${colorScheme}`);
