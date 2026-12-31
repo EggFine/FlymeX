@@ -523,6 +523,17 @@ export function FoldPage(props: Props) {
           )}
         />
       </FlymeGroup>
+      <FlymeSection label={say("分成几行的文字", "A text of several lines")} />
+      <FlymeGroup>
+        <FlymeFoldText
+          lines={3}
+          style={{ marginHorizontal: 16, marginVertical: 8 }}
+          text={say(
+            "九点集合\n公园南门\n路线：沿着湖边走到观景台，大约三公里，再从东边的小路回来\n十二点野餐\n两点结束",
+            "Meet at nine\nSouth gate\nRoute: along the lake to the lookout, about three kilometers, and back on the path in the east\nPicnic at noon\nEnd at two",
+          )}
+        />
+      </FlymeGroup>
     </Page>
   );
 }

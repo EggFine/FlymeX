@@ -82,26 +82,39 @@ export function Wheel(props: WheelProps) {
   const indexes = Array.from({ length: state.rows }, (_, i) => i);
   const pale = () => (f.colors().isDark ? "#FFFFFF1A" : "#0000001A");
   let goal = state.start;
-  // A mouse wheel says neither when it begins nor when it ends: it has ended once nothing moves for a moment
-  let loose: ReturnType<typeof setTimeout> | undefined;
-  const hold = () => {
-    clearTimeout(loose);
-    loose = undefined;
+  // Neither a mouse wheel nor a turn by the keys has to say when it ends: it has once nothing moves for a moment
+  let still: ReturnType<typeof setTimeout> | undefined;
+  let finger = false;
+  cleanup(() => clearTimeout(still));
+  const wait = (y?: number) => {
+    clearTimeout(still);
+    still = setTimeout(() => {
+      const row = y === undefined ? goal : Math.round(y / RowHeight);
+      // A mouse wheel may stop between two rows
+      if (y !== undefined && Math.abs(y - row * RowHeight) > 1) go(row);
+      else rest(row * RowHeight);
+    }, 180);
   };
-  cleanup(hold);
+  const grab = () => {
+    clearTimeout(still);
+    finger = true;
+    state.turn(true);
+  };
   const go = (row: number) => {
-    hold();
     const to = Math.min(Math.max(row, 0), state.rows - Rows);
     if (to === goal && !state.turning()) return;
     goal = to;
     state.turn(true);
+    finger = false;
     list?.scrollToIndex({ index: goal, animated: true });
+    wait();
   };
   const by = (rows: number) => go(goal + rows);
   const at = () => `${state.value()}`;
   const width = () => props.width ?? 90;
   const rest = (y: number) => {
-    hold();
+    clearTimeout(still);
+    finger = false;
     goal = Math.round(y / RowHeight);
     state.scrolled(y);
     state.turn(false);
@@ -134,25 +147,13 @@ export function Wheel(props: WheelProps) {
         scrollValue={offset}
         fadingEdgeLength={RowHeight}
         style={{ flex: 1 }}
-        onScrollDragStart={() => {
-          hold();
-          state.turn(true);
-        }}
-        onMomentumStart={() => {
-          hold();
-          state.turn(true);
-        }}
+        onScrollDragStart={grab}
+        onMomentumStart={grab}
         onScroll={({ offset: { y } }) => {
           const moved = state.scrolled(y);
-          if (loose !== undefined || (moved && !state.turning())) {
-            hold();
+          if (!finger && (moved || state.turning())) {
             state.turn(true);
-            loose = setTimeout(() => {
-              const row = Math.round(y / RowHeight);
-              // It may have stopped between two rows
-              if (Math.abs(y - row * RowHeight) > 1) go(row);
-              else rest(y);
-            }, 180);
+            wait(y);
           }
           if (!moved) return;
           tick();

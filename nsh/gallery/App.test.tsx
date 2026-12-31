@@ -1,10 +1,11 @@
 import { expect, open, test } from "nsh/test";
+import { lineStarts } from "../src/lines";
 
 type App = Awaited<ReturnType<typeof open>>;
 
 /** Opens the gallery in English, on the page of a component. */
-async function at(api: string, options: { locale?: string; platform?: "ios" | "macos" } = {}) {
-  const app = await open("./App.tsx", { locale: "en", colorScheme: "light", clock: {}, ...options });
+async function at(api: string, { entry = "./App.tsx", ...options }: { entry?: string; locale?: string; platform?: "ios" | "macos"; width?: number; height?: number } = {}) {
+  const app = await open(entry, { locale: "en", colorScheme: "light", clock: {}, ...options });
   await app.press(`text:${api}`);
   await app.wait(600);
   return app;
@@ -208,4 +209,129 @@ test("an empty name can not be confirmed", async () => {
   await app.wait(100);
   expect(app.shows("text:Enter a name")).toBe(true);
   expect(app.enabled("text:OK")).toBe(false);
+});
+
+test("a date that was given up does not come back in the title", async () => {
+  const app = await at("FlymeDateSheet");
+  await app.press("text:Birthday");
+  await app.wait(600);
+  await app.press("text:1997");
+  await app.wait(1000);
+  expect(app.shows("text:Feb 28, 1997")).toBe(true);
+  await app.press("text:Cancel");
+  await app.wait(600);
+  await app.press("text:Birthday");
+  await app.wait(600);
+  expect(app.shows("text:Feb 28, 1997")).toBe(false);
+});
+
+test("the buttons below the wheels stay in a low window", async () => {
+  for (const [api, row] of [
+    ["FlymeTimeSheet", "Time"],
+    ["FlymeDateSheet", "Birthday"],
+  ] as const) {
+    const app = await at(api, { width: 780, height: 360 });
+    await app.press(`text:${row}`);
+    await app.wait(600);
+    const ok = app.layout("text:OK")!;
+    expect(ok.y + ok.height).toBeLessThan(360);
+  }
+});
+
+test("stars are given by a tap or a sideways drag, not by scrolling the page", async () => {
+  const app = await at("FlymeRating");
+  const stars = "role:adjustable[Rating] >> nth=0";
+  await app.drag(stars, { x: 6, y: -120 });
+  await app.wait(300);
+  expect(app.shows("text:3 / 5")).toBe(true);
+  await app.drag(stars, { x: 50, y: 0 });
+  await app.wait(300);
+  expect(app.shows("text:5 / 5")).toBe(true);
+  await app.press(stars);
+  await app.wait(300);
+  expect(app.shows("text:3 / 5")).toBe(true);
+});
+
+test("a folded text finds its lines around the breaks", () => {
+  const text = "Nine\nSouth gate\n\nAlong the lake to the lookout\nEnd";
+  const starts = lineStarts(text, ["Nine", "South gate", "", "Along the lake ", "to the lookout", "End"]);
+  expect(starts).toEqual([0, 5, 16, 17, 32, 47]);
+});
+
+test("a mouse wheel counts as turning until it stops", async () => {
+  const app = await at("FlymeDateSheet", { platform: "macos" });
+  await app.press("text:Birthday");
+  await app.wait(600);
+  // February 29 is only there again four years on. The years between take nothing away.
+  for (let i = 0; i < 4; i++) await app.wheel("id:flyme-year", { y: 40 });
+  await app.wait(1000);
+  expect(app.shows("text:Feb 29, 2000")).toBe(true);
+});
+
+test("a swipe over the weekdays takes the one it starts on", async () => {
+  const app = await at("FlymeWeekdays");
+  const on = () => ["Monday", "Tuesday", "Wednesday"].map((it) => find(app, it)?.checked);
+  expect(on()).toEqual(["true", "true", "true"]);
+  await app.drag("label:Monday >> nth=0", { x: 46, y: 0 });
+  await app.wait(300);
+  expect(on()).toEqual(["false", "false", "true"]);
+});
+
+test("a second click on the three dots closes the menu", async () => {
+  const app = await at("FlymeScaffold, FlymeMenu", { platform: "macos" });
+  await app.press("label:More options");
+  await app.wait(600);
+  expect(app.shows("text:Duplicate")).toBe(true);
+  await app.press("label:More options");
+  await app.wait(900);
+  expect(app.shows("text:Duplicate")).toBe(false);
+});
+
+test("the labels of a step bar stand above their stops", async () => {
+  const app = await at("FlymeStepBar");
+  const middle = (it: string) => {
+    const { x, width } = app.layout(`text:${it}`)!;
+    return x + width / 2;
+  };
+  // Four labels over 326 points: the ends flush, the others at a third of the way that is left
+  const { width } = app.layout("text:8 GB")!;
+  expect(Math.abs(middle("8 GB") - (32 + ((326 - width) * 2) / 3 + width / 2))).toBeLessThan(1);
+});
+
+test("more brightness is more for a screen reader too", async () => {
+  const app = await at("FlymeColorItem, FlymeColorWindow, FlymeColorBar", { platform: "macos" });
+  await app.press("text:Open the wheel");
+  await app.wait(600);
+  expect(find(app, "Brightness")?.name).toBe("Brightness, 100%");
+  expect(find(app, "Brightness")?.value).toBe("1");
+  await app.drag("label:Brightness, 100%", { x: 100, y: 0 });
+  await app.wait(300);
+  expect(Number(find(app, "Brightness")?.value)).toBeLessThan(0.8);
+});
+
+test("the title starts at 24 points where nothing leads back", async () => {
+  const app = await open("./App.tsx", { locale: "en", clock: {} });
+  expect(app.layout("role:header[FlymeX]")!.x).toBe(24);
+});
+
+test("from right to left, what has a direction of its own keeps it and the rest turns round", async () => {
+  const entry = "./rtl.tsx";
+  const time = await at("FlymeTimeSheet", { entry });
+  await time.press("text:Time");
+  await time.wait(600);
+  expect(time.layout("id:flyme-hour")!.x).toBeLessThan(time.layout("id:flyme-minute")!.x);
+
+  const code = await at("FlymeCodeInput", { entry });
+  expect(code.layout("text:1")!.x).toBeLessThan(code.layout("text:3")!.x);
+
+  const days = await at("FlymeWeekdays", { entry });
+  expect(days.layout("label:Monday >> nth=0")!.x).toBeGreaterThan(days.layout("label:Tuesday >> nth=0")!.x);
+  await days.drag("label:Monday >> nth=0", { x: -46, y: 0 });
+  await days.wait(300);
+  expect(["Monday", "Tuesday", "Wednesday", "Sunday"].map((it) => find(days, it)?.checked)).toEqual(["false", "false", "true", "false"]);
+
+  const stars = await at("FlymeRating", { entry });
+  await stars.drag("role:adjustable[Rating] >> nth=0", { x: -50, y: 0 });
+  await stars.wait(300);
+  expect(stars.shows("text:5 / 5")).toBe(true);
 });
