@@ -93,6 +93,8 @@ export interface FlymeGlyph {
   stroke?: number;
   /** The width of the field, 24 if it is left out. */
   width?: number;
+  /** It points along the line, so it turns round where rows run from the right. */
+  mirror?: boolean;
 }
 
 /**
@@ -100,9 +102,9 @@ export interface FlymeGlyph {
  * with corners that are only slightly round.
  */
 export const FlymeIcons = {
-  Back: { path: line(2, 15.2, 3.7, 7, 12, 15.2, 20.3) },
+  Back: { path: line(2, 15.2, 3.7, 7, 12, 15.2, 20.3), mirror: true },
   /** Behind a row that leads on. */
-  Next: { path: line(1.6, 12.4, 6, 18, 12, 12.4, 18) },
+  Next: { path: line(1.6, 12.4, 6, 18, 12, 12.4, 18), mirror: true },
   /** Behind a row that opens a choice. */
   Choice: { path: area(0.6, 10.2, 9.3, 18.8, 9.3, 14.5, 14.5) },
   /** Behind the chosen line. */
@@ -126,12 +128,17 @@ export function path(data: string): Path2D {
 
 /** An icon in one colour. It says nothing by itself, the control around it does. */
 export function FlymeIcon(props: { icon: FlymeGlyph; tint: string; size?: number; style?: StyleProp<ViewStyle> }) {
+  const f = useFlyme();
   return (
     <Canvas
       accessibilityElementsHidden
       style={[{pointerEvents: "none", width: ((props.icon.width ?? 24) * (props.size ?? 24)) / 24, height: props.size ?? 24 }, props.style]}
-      draw={(cx, { height }) => {
+      draw={(cx, { width, height }) => {
         const unit = height / 24;
+        if (props.icon.mirror && f.rtl()) {
+          cx.translate(width, 0);
+          cx.scale(-1, 1);
+        }
         cx.scale(unit, unit);
         const { path: data, stroke } = props.icon;
         if (stroke) {

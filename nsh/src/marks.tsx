@@ -151,7 +151,8 @@ export function FlymeWeekdays(props: FlymeWeekdaysProps) {
   const day = (place: number) => (place + (props.first ?? 0)) % 7;
   const enter = (x: number) => {
     if (!box.width) return;
-    const place = Math.min(Math.max(Math.floor(((x - box.left) * 7) / box.width), 0), 6);
+    const across = Math.min(Math.max(Math.floor(((x - box.left) * 7) / box.width), 0), 6);
+    const place = f.rtl() ? 6 - across : across;
     if (place === last) return;
     // A fast finger is not seen on every day it passes
     while (last !== place) {
@@ -165,14 +166,20 @@ export function FlymeWeekdays(props: FlymeWeekdaysProps) {
     tick();
     props.onChange(now);
   };
+  // Where the finger came down: by the time it counts as a swipe it may have left that day
+  let start: number | null = null;
   const drag = PanResponder.create({
+    onStartShouldSetPanResponderCapture: (e) => {
+      start = e.pageX;
+      return false;
+    },
     onMoveShouldSetPanResponder: (_, g) => !props.disabled && Math.abs(g.dx) > 8 && Math.abs(g.dx) > Math.abs(g.dy),
     onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: (_, g) => {
       now = props.chosen;
       last = before = -1;
       box = { left: 0, width: 0 };
-      const from = g.x0;
+      const from = start ?? g.x0;
       const to = g.moveX;
       row?.measure().then((m) => {
         if (!m) return;

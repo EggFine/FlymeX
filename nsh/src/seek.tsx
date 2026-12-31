@@ -164,15 +164,7 @@ export function FlymeStepBar(props: FlymeStepBarProps) {
         </If>
       </View>
       <If when={props.labels?.length}>
-        <View accessibilityElementsHidden style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}>
-          <Each of={props.labels!}>
-            {(label) => (
-              <Text style={{ color: f.colors().secondaryText, fontSize: 13, lineHeight: 18, fontWeight: "500", maxWidth: `${100 / props.labels!.length}%` }}>
-                {label()}
-              </Text>
-            )}
-          </Each>
-        </View>
+        <StepLabels labels={props.labels!} />
       </If>
       <Bar height={46} onHold={() => (moves = 0)} onWidth={(width) => way.set(width - 22)}>
         <View style={{pointerEvents: "none", position: "absolute", left: 11, right: 11, top: 20, height: 6 }}>
@@ -218,7 +210,7 @@ export function FlymeStepBar(props: FlymeStepBarProps) {
         />
         <View
           style={{pointerEvents: "none", position: "absolute",
-            left: 2,
+            ...(f.rtl() ? { right: 2 } : { left: 2 }),
             top: 14,
             width: 18,
             height: 18,
@@ -226,12 +218,50 @@ export function FlymeStepBar(props: FlymeStepBarProps) {
             alignItems: "center",
             justifyContent: "center",
             backgroundColor: props.disabled ? paler(f.colors().accent, 0.2) : f.colors().accent,
-            translate: [place.interpolate({ inputRange: [0, Math.max(last(), 1)], outputRange: [0, way()] }), 0],
+            translate: [place.interpolate({ inputRange: [0, Math.max(last(), 1)], outputRange: [0, f.rtl() ? -way() : way()] }), 0],
           }}
         >
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: f.tones().onBrand }} />
         </View>
       </Bar>
+    </View>
+  );
+}
+
+/** The first one ends flush with the bar and so does the last one, those between them share the way evenly. */
+function StepLabels(props: { labels: readonly string[] }) {
+  const f = useFlyme();
+  const room = signal(0);
+  const sizes = signal<readonly { width: number; height: number }[]>([]);
+  return (
+    <View
+      accessibilityElementsHidden
+      style={{ marginVertical: 6, height: Math.max(18, ...props.labels.map((_, i) => sizes()[i]?.height ?? 0)) }}
+      onLayout={({ bounds }) => room.set(bounds.size.width)}
+    >
+      <Each of={props.labels}>
+        {(label, i) => (
+          <Text
+            style={{
+              position: "absolute",
+              top: 0,
+              start: ((room() - (sizes()[i()]?.width ?? 0)) * i()) / Math.max(props.labels.length - 1, 1),
+              maxWidth: room() ? room() / props.labels.length : undefined,
+              color: f.colors().secondaryText,
+              fontSize: 13,
+              lineHeight: 18,
+              fontWeight: "500",
+            }}
+            onLayout={({ bounds: { size } }) => {
+              const next = [...untracked(sizes)];
+              next[i()] = size;
+              sizes.set(next);
+            }}
+          >
+            {label()}
+          </Text>
+        )}
+      </Each>
     </View>
   );
 }

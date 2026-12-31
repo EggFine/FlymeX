@@ -59,7 +59,7 @@ export function FlymeCodeInput(props: FlymeCodeInputProps) {
     else if (e.key === "Backspace") enter(props.value.slice(0, -1));
   };
   const discs = () => (
-    <View style={{ flexDirection: "row", opacity: props.disabled ? 0.4 : 1, pointerEvents: "none" }}>
+    <View style={{ flexDirection: "row", direction: "ltr", opacity: props.disabled ? 0.4 : 1, pointerEvents: "none" }}>
       <Each of={Array.from({ length: length() }, (_, i) => i)}>
         {(i) => (
           <View
@@ -162,7 +162,7 @@ function Pad(props: { disabled: boolean; filled: boolean; onDigit: (digit: strin
     );
   };
   return (
-    <View style={{ width: "100%", maxWidth: 324, marginTop: 21 }}>
+    <View style={{ width: "100%", maxWidth: 324, marginTop: 21, direction: "ltr" }}>
       <Each of={["123", "456", "789", " 0<"]}>
         {(row) => (
           <View style={{ flexDirection: "row", alignItems: "center", height: 115 }}>

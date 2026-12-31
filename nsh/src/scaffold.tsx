@@ -53,21 +53,26 @@ export function FlymeScaffold(props: FlymeScaffoldProps) {
             when={props.titleBar}
             else={
               <View style={{ flexDirection: "row", alignItems: "center", minHeight: 64, paddingHorizontal: 8 }}>
-                <If when={props.onBack} else={<View style={{ width: 10 }} />}>
+                <If when={props.onBack} else={<View style={{ width: 14 }} />}>
                   <BarIcon label={f.texts().back} onPress={() => props.onBack?.()}>
                     <FlymeIcon icon={FlymeIcons.Back} tint={f.colors().primaryText} />
                   </BarIcon>
                 </If>
-                <View style={{ flex: 1, paddingLeft: 2, paddingRight: 12, paddingVertical: 8 }}>
+                <View style={{ flex: 1, paddingStart: 2, paddingEnd: 12, paddingVertical: 8 }}>
                   <FlymeText role="header" text={props.title} color={f.colors().primaryText} size={20} line={26} medium lines={2} />
                 </View>
                 <If when={props.actions?.length}>
-                  <View>
-                    <BarIcon label={f.texts().more} expanded={menu()} onPress={() => menu.set(!menu())}>
-                      <FlymeIcon icon={FlymeIcons.More} tint={menu() ? fade(f.colors().primaryText, 0.2) : f.colors().primaryText} />
-                    </BarIcon>
-                    <FlymeMenu show={menu()} title={f.texts().more} items={props.actions!} onDismiss={() => menu.set(false)} />
-                  </View>
+                  <FlymeMenu
+                    title={f.texts().more}
+                    items={props.actions!}
+                    inset={14}
+                    onOpenChange={menu.set}
+                    trigger={
+                      <BarIcon label={f.texts().more} expanded={menu()}>
+                        <FlymeIcon icon={FlymeIcons.More} tint={menu() ? fade(f.colors().primaryText, 0.2) : f.colors().primaryText} />
+                      </BarIcon>
+                    }
+                  />
                 </If>
               </View>
             }
@@ -93,14 +98,14 @@ export function FlymeScaffold(props: FlymeScaffoldProps) {
 }
 
 /** 48 points to touch around an icon that starts 20 points from the edge. */
-function BarIcon(props: { label: string; expanded?: boolean; onPress: () => void; children?: JSX.Element }) {
+function BarIcon(props: { label: string; expanded?: boolean; onPress?: () => void; children?: JSX.Element }) {
   return (
     <IconTouch
       accessibilityLabel={props.label}
       hasPopup={props.expanded !== undefined}
       expanded={props.expanded}
       style={{ width: 48, height: 48 }}
-      onPress={() => props.onPress()}
+      onPress={() => props.onPress?.()}
     >
       {props.children}
     </IconTouch>

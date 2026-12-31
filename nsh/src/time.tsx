@@ -1,7 +1,10 @@
-import { effect, signal, untracked, View, windowSize } from "nsh";
+import { cleanup, effect, signal, untracked, View, type ViewStyle, windowSize } from "nsh";
 import { FlymeAnswers, FlymeSheet } from "./panel";
 import { useFlyme } from "./theme";
 import { Wheel, wheel } from "./wheel";
+
+/** The same way round in every language. On a low screen the wheels give way, not the buttons. */
+const WheelRow: ViewStyle = { flexDirection: "row", alignSelf: "center", flexShrink: 1, overflow: "hidden", direction: "ltr" };
 
 export interface FlymeTimeSheetProps {
   show: boolean;
@@ -29,7 +32,7 @@ function TimeWheels(props: { sheet: FlymeTimeSheetProps }) {
   const hours = wheel(0, 23, sheet.hour);
   const minutes = wheel(0, 59, sheet.minute);
   return [
-    <View style={{ flexDirection: "row", alignSelf: "center" }}>
+    <View style={WheelRow}>
       <Wheel testID="flyme-hour" wheel={hours} unit={f.texts().hour} onTick={() => sheet.onTick?.()} />
       <Wheel testID="flyme-minute" wheel={minutes} unit={f.texts().minute} onTick={() => sheet.onTick?.()} />
     </View>,
@@ -110,6 +113,8 @@ function DateWheels(props: { sheet: FlymeDateSheetProps; limits: ReturnType<type
   const limits = props.limits;
   const years = [sheet.min?.year ?? 1900, sheet.max?.year ?? 2099] as const;
   let at = props.start;
+  // The next time the panel opens, its title starts with the date it was given
+  cleanup(() => props.onLive(null));
   const year = wheel(years[0], years[1], at.year, years[1] - years[0] >= 4);
   const monthWheel = (y: number, start: number) => {
     const [first, last] = limits.months(y);
@@ -142,7 +147,7 @@ function DateWheels(props: { sheet: FlymeDateSheetProps; limits: ReturnType<type
   const name = (i: number, unit: string) => f.texts().dateNames[i] ?? unit;
   const ticks = () => sheet.onTick?.();
   return [
-    <View style={{ flexDirection: "row", alignSelf: "center" }}>
+    <View style={WheelRow}>
       <Wheel testID="flyme-year" wheel={year} unit={f.texts().year} width={120 * part()} apart={36} name={name(0, f.texts().year)} onTick={ticks} />
       <Each of={[month()]} key={(it) => it}>
         {(it) => <Wheel testID="flyme-month" wheel={it()} unit={f.texts().month} width={90 * part()} name={name(1, f.texts().month)} onTick={ticks} />}

@@ -90,8 +90,18 @@ export function FlymeFoldText(props: FlymeFoldTextProps) {
   const short = computed(() => {
     const lines = all();
     if (lines.length <= count() || !width() || !end()) return null;
-    const before = lines.slice(0, count() - 1).reduce((sum, it) => sum + it.text.length, 0);
+    // The lines come without the breaks between them
+    let at = 0;
+    const next = (line: TextLayoutLine) => {
+      const from = props.text.indexOf(line.text, at);
+      return from < 0 ? at : from;
+    };
+    for (const line of lines.slice(0, count() - 1)) {
+      at = next(line) + line.text.length;
+      if (!line.text.endsWith("\n") && props.text[at] === "\n") at++;
+    }
     const last = lines[count() - 1]!;
+    const before = next(last);
     const letters = [...last.text.trimEnd()];
     // Every letter counts by its share of the line, wide ones of Chinese as two narrow ones
     const wide = (letter: string) => (letter.codePointAt(0)! > 0x2e7f ? 2 : 1);

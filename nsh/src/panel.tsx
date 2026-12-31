@@ -122,7 +122,7 @@ export function FlymePanelInput(props: FlymePanelInputProps) {
         }}
       />
       <If when={props.error !== undefined}>
-        <View accessibilityLiveRegion="polite" style={{ paddingLeft: 12, paddingTop: 3 }}>
+        <View accessibilityLiveRegion="polite" style={{ paddingStart: 12, paddingTop: 3 }}>
           <FlymeText text={error()} color="#FF0000" size={12} line={17} />
         </View>
       </If>

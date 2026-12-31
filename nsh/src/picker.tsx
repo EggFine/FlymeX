@@ -1,4 +1,5 @@
 import {
+  cleanup,
   type Accessor,
   computed,
   context,
@@ -152,8 +153,8 @@ export function FlymeSearchField(props: { query: string; onQueryChange: (query: 
   const f = useFlyme();
   return (
     <View style={{ minHeight: 64, justifyContent: "center", paddingHorizontal: 20 }}>
-      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 38, paddingLeft: 8, borderRadius: 8, backgroundColor: f.tones().track }}>
-        <FlymeIcon icon={FlymeIcons.Search} tint={f.tones().strong} size={16} style={{ marginRight: 7 }} />
+      <View style={{ flexDirection: "row", alignItems: "center", minHeight: 38, paddingStart: 8, borderRadius: 8, backgroundColor: f.tones().track }}>
+        <FlymeIcon icon={FlymeIcons.Search} tint={f.tones().strong} size={16} style={{ marginEnd: 7 }} />
         <Input
           testID="flyme-search"
           value={props.query}
@@ -285,6 +286,8 @@ export function FlymePicker(props: FlymePickerProps) {
     });
     return at;
   };
+  let jumping: ReturnType<typeof setTimeout> | undefined;
+  cleanup(() => clearTimeout(jumping));
   const search = (text: string) => {
     query.set(text);
     asked.set(-1);
@@ -317,6 +320,8 @@ export function FlymePicker(props: FlymePickerProps) {
           contentStyle={{ paddingBottom: 64 }}
           onScroll={({ offset }) => {
             if (top) top.atTop = offset.y <= 0.5;
+            // The letter that was asked for only counts until the list is moved in another way, as by a mouse wheel
+            if (!jumping) asked.set(-1);
           }}
           onScrollDragStart={() => asked.set(-1)}
           onViewableItemsChange={({ viewableItems }) => {
@@ -332,7 +337,7 @@ export function FlymePicker(props: FlymePickerProps) {
                     style={{
                       width: 18,
                       height: 18,
-                      marginLeft: 16,
+                      marginStart: 16,
                       marginVertical: 16,
                       borderRadius: 9,
                       alignItems: "center",
@@ -351,7 +356,7 @@ export function FlymePicker(props: FlymePickerProps) {
                     <ToneTouch
                       role={props.multiple ? "checkbox" : "radio"}
                       accessibilityState={{ checked: on() }}
-                      style={{ flexDirection: "row", alignItems: "center", minHeight: 74, paddingLeft: 16, paddingRight: 28, paddingVertical: 16 }}
+                      style={{ flexDirection: "row", alignItems: "center", minHeight: 74, paddingStart: 16, paddingEnd: 28, paddingVertical: 16 }}
                       onPress={() => choose(item().key)}
                     >
                       <Each of={props.icon ? [item().key] : []}>{(key) => props.icon!(key())}</Each>
@@ -396,6 +401,8 @@ export function FlymePicker(props: FlymePickerProps) {
             names={filtered().map((it) => it.name)}
             active={active()}
             onJump={(index) => {
+              clearTimeout(jumping);
+              jumping = setTimeout(() => (jumping = undefined), 150);
               asked.set(index);
               list?.scrollToIndex({ index: starts()[index] ?? 0, animated: false });
             }}
@@ -484,7 +491,7 @@ function AlphabetRail(props: { names: readonly string[]; active: number; onJump:
         <View
           style={{
             position: "absolute",
-            right: 69,
+            end: 69,
             top: (room() - height()) / 2 + Math.min(Math.max(finger() - 29.5, 0), Math.max(height() - 59, 0)),
             width: 59,
             height: 59,

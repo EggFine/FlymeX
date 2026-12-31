@@ -1,4 +1,4 @@
-import { createAnimatedValue, List, type ListRef, signal, Text, View } from "nsh";
+import { cleanup, createAnimatedValue, List, type ListRef, signal, Text, View } from "nsh";
 import { FlymeText } from "./basics";
 import { tick } from "./haptics";
 import { focusRing } from "./press";
@@ -82,9 +82,17 @@ export function Wheel(props: WheelProps) {
   const indexes = Array.from({ length: state.rows }, (_, i) => i);
   const pale = () => (f.colors().isDark ? "#FFFFFF1A" : "#0000001A");
   let goal = state.start;
+  // A mouse wheel says neither when it begins nor when it ends: it has ended once nothing moves for a moment
+  let loose: ReturnType<typeof setTimeout> | undefined;
+  const hold = () => {
+    clearTimeout(loose);
+    loose = undefined;
+  };
+  cleanup(hold);
   const go = (row: number) => {
+    hold();
     const to = Math.min(Math.max(row, 0), state.rows - Rows);
-    if (to === goal) return;
+    if (to === goal && !state.turning()) return;
     goal = to;
     state.turn(true);
     list?.scrollToIndex({ index: goal, animated: true });
@@ -93,6 +101,7 @@ export function Wheel(props: WheelProps) {
   const at = () => `${state.value()}`;
   const width = () => props.width ?? 90;
   const rest = (y: number) => {
+    hold();
     goal = Math.round(y / RowHeight);
     state.scrolled(y);
     state.turn(false);
@@ -125,10 +134,27 @@ export function Wheel(props: WheelProps) {
         scrollValue={offset}
         fadingEdgeLength={RowHeight}
         style={{ flex: 1 }}
-        onScrollDragStart={() => state.turn(true)}
-        onMomentumStart={() => state.turn(true)}
+        onScrollDragStart={() => {
+          hold();
+          state.turn(true);
+        }}
+        onMomentumStart={() => {
+          hold();
+          state.turn(true);
+        }}
         onScroll={({ offset: { y } }) => {
-          if (!state.scrolled(y)) return;
+          const moved = state.scrolled(y);
+          if (loose !== undefined || (moved && !state.turning())) {
+            hold();
+            state.turn(true);
+            loose = setTimeout(() => {
+              const row = Math.round(y / RowHeight);
+              // It may have stopped between two rows
+              if (Math.abs(y - row * RowHeight) > 1) go(row);
+              else rest(y);
+            }, 180);
+          }
+          if (!moved) return;
           tick();
           props.onTick?.();
         }}

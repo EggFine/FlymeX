@@ -126,15 +126,15 @@ export function FlymeNotice(props: FlymeNoticeProps) {
     width: "100%",
     maxWidth: 320,
     minHeight: 50,
-    paddingLeft: 18,
-    paddingRight: props.onClose ? 8 : 0,
+    paddingStart: 18,
+    paddingEnd: props.onClose ? 8 : 0,
     borderRadius: 8,
     backgroundColor: props.warning && !f.colors().isDark ? "#F2F2F2" : f.colors().cardSurface,
     boxShadow: "0 10px 30px #00000014, 0 0 12px #0000000A",
   });
   const content = () => [
     <If when={props.warning}>
-      <FlymeIcon icon={Warning} tint={red} size={16} style={{ marginRight: 8 }} />
+      <FlymeIcon icon={Warning} tint={red} size={16} style={{ marginEnd: 8 }} />
     </If>,
     <FlymeText
       text={props.text}
@@ -145,12 +145,12 @@ export function FlymeNotice(props: FlymeNoticeProps) {
       style={{ flex: 1, marginVertical: 18 }}
     />,
     <If when={props.onAction && props.action}>
-      <IconTouch style={{ paddingLeft: 20, paddingRight: end(), paddingVertical: 12 }} onPress={() => props.onAction?.()}>
+      <IconTouch style={{ paddingStart: 20, paddingEnd: end(), paddingVertical: 12 }} onPress={() => props.onAction?.()}>
         <FlymeText text={props.action!} color={f.colors().accent} size={14} line={19} medium lines={1} />
       </IconTouch>
     </If>,
     <If when={props.onAction && !props.action}>
-      <FlymeIcon icon={FlymeIcons.Next} tint={props.warning ? red : f.tones().strong} style={{ marginLeft: 20, marginRight: end() }} />
+      <FlymeIcon icon={FlymeIcons.Next} tint={props.warning ? red : f.tones().strong} style={{ marginStart: 20, marginEnd: end() }} />
     </If>,
     <If when={!props.onAction && !props.onClose}>
       <View style={{ width: 18 }} />
@@ -210,10 +210,10 @@ export function FlymeBadge(props: FlymeBadgeProps) {
   const rim = (): ViewStyle => (edge ? { padding: edge, borderRadius: 99, backgroundColor: ink() } : {});
   const corner = (dot: boolean): ViewStyle => {
     if (!place) return {};
-    if (dot) return { position: "absolute", right: 0, top: 0 };
+    if (dot) return { position: "absolute", end: 0, top: 0 };
     const { width, height } = size();
     // It lies around the corner without taking up room
-    return { position: "absolute", left: "100%", marginLeft: place.dx - width / 2, top: place.dy - height / 2, opacity: width ? 1 : 0 };
+    return { position: "absolute", start: "100%", marginStart: place.dx - width / 2, top: place.dy - height / 2, opacity: width ? 1 : 0 };
   };
   return (
     <If when={props.count === undefined || props.count > 0}>

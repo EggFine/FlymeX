@@ -1,4 +1,4 @@
-import { type AccessibilityState, createAnimatedValue, effect, type JSX, signal, type StyleProp, View, type ViewStyle } from "nsh";
+import { type AccessibilityState, createAnimatedValue, effect, type JSX, signal, type StyleProp, untracked, View, type ViewStyle } from "nsh";
 import type { AccessibilityRole } from "nsh/base";
 import { FlymeIcon, FlymeIcons, FlymeText } from "./basics";
 import { thud } from "./haptics";
@@ -36,7 +36,7 @@ export function FlymeGroup(props: { style?: StyleProp<ViewStyle>; children?: JSX
 export function FlymeSection(props: { label: string; style?: StyleProp<ViewStyle> }) {
   const f = useFlyme();
   return (
-    <View style={[{ paddingLeft: 32, paddingRight: 20, paddingTop: 18, paddingBottom: 8 }, f.rowStyle(props.label), props.style]}>
+    <View style={[{ paddingStart: 32, paddingEnd: 20, paddingTop: 18, paddingBottom: 8 }, f.rowStyle(props.label), props.style]}>
       <FlymeText role="header" text={props.label} color={f.colors().secondaryText} size={13} line={18} medium />
     </View>
   );
@@ -111,7 +111,9 @@ const Travel = 18;
 /** A row with a switch. The whole row can be tapped, the switch itself can also be dragged. One that is off limits is pale. */
 export function FlymeToggle(props: FlymeToggleProps) {
   const f = useFlyme();
-  const place = () => (props.checked ? Travel : 0);
+  // How far the thumb is from the left, where it rests while it is off or, from right to left, on
+  const end = (on: boolean) => (on !== f.rtl() ? Travel : 0);
+  const place = () => end(props.checked);
   const slide = createAnimatedValue(place());
   const settle = () => void slide.spring(place(), spring(props.checked ? 0.81 : 0.69, 570));
   const change = (next: boolean) => {
@@ -125,8 +127,15 @@ export function FlymeToggle(props: FlymeToggleProps) {
     if (now !== shown) settle();
     shown = now;
   });
+  let rtl = f.rtl();
+  effect(() => {
+    if (f.rtl() === rtl) return;
+    rtl = f.rtl();
+    untracked(() => slide.set(place()));
+  });
   // mz_switch_track_on_color_state and its other half: a quarter of the colour that is there, for the thumb only in the dark
   const part = () => (props.disabled ? 0.25 : 1);
+  const ground = (on: boolean) => paler(on ? f.colors().accent : f.tones().mark, part());
   return (
     <FlymeRow
       title={props.title}
@@ -144,19 +153,21 @@ export function FlymeToggle(props: FlymeToggleProps) {
             height: 22,
             padding: 4,
             borderRadius: 11,
+            direction: "ltr",
             backgroundColor: slide.interpolate({
               inputRange: [0, Travel],
-              outputRange: [paler(f.tones().mark, part()), paler(f.colors().accent, part())],
+              outputRange: f.rtl() ? [ground(true), ground(false)] : [ground(false), ground(true)],
               extrapolate: "clamp",
             }),
           }}
           pan={props.disabled ? undefined : { x: slide }}
           panActivation={{ activeOffsetX: 6, failOffsetY: 10 }}
           onPanEnd={(e) => {
-            const next = Math.abs(e.velocity.x) > 50 ? e.velocity.x > 0 : (e.value?.x ?? 0) > Travel / 2;
+            const right = Math.abs(e.velocity.x) > 50 ? e.velocity.x > 0 : (e.value?.x ?? 0) > Travel / 2;
+            const next = right !== f.rtl();
             // Under a finger it stands at its end at once, only a tap lets it swing
             shown = next;
-            slide.set(next ? Travel : 0);
+            slide.set(end(next));
             if (!e.cancelled) change(next);
             // One whose change is refused goes back
             queueMicrotask(() => {

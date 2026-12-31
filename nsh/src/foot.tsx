@@ -153,7 +153,7 @@ export function FlymeSelectBar(props: FlymeSelectBarProps) {
   };
   const word = (text: () => string, side: 0 | 1, disabled: () => boolean, press: () => void) => (
     <View
-      style={{ paddingLeft: side ? 7 : 12, paddingRight: side ? 12 : 7, maxWidth: "40%" }}
+      style={{ paddingStart: side ? 7 : 12, paddingEnd: side ? 12 : 7, maxWidth: "40%" }}
       onLayout={({ bounds }) => sides.update(([start, end]) => (side ? [start, bounds.size.width] : [bounds.size.width, end]))}
     >
       <IconTouch disabled={disabled()} style={{ paddingHorizontal: 6, paddingVertical: 13 }} onPress={press}>

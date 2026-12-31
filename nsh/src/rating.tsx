@@ -65,7 +65,7 @@ export function FlymeRating(props: FlymeRatingProps) {
   });
   // What was told last, since several moves may come before the next frame
   let told = -1;
-  let left = 0;
+  let left: number | null = null;
   let row: ViewRef | undefined;
   const choose = (to: number) => {
     if (to === told) return;
@@ -73,21 +73,24 @@ export function FlymeRating(props: FlymeRatingProps) {
     tick();
     props.onChange?.(to);
   };
-  const move = (x: number) => choose(Math.min(Math.max(Math.ceil((x - left) / cell()), 0), count()));
+  const move = (x: number) => choose(Math.min(Math.max(Math.ceil((f.rtl() ? cell() * count() - x : x) / cell()), 0), count()));
   const touch = PanResponder.create({
-    onStartShouldSetPanResponder: active,
+    // A page scrolls from here as from anywhere else, only a finger that moves sideways is meant for the stars
+    onMoveShouldSetPanResponder: (_, g) => active() && Math.abs(g.dx) > 4 && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: (_, g) => {
       // What was refused before can be tried again
       told = stars();
-      const from = g.x0;
+      left = null;
+      const to = g.moveX;
       row?.measure().then((m) => {
         if (!m) return;
         left = m.pagePosition.x;
-        move(from);
+        move(to - left);
       });
     },
     onPanResponderMove: (_, g) => {
-      if (Math.abs(g.dx) > 2) move(g.moveX);
+      if (left !== null) move(g.moveX - left);
     },
   });
   const step = (by: number) => {
@@ -107,9 +110,20 @@ export function FlymeRating(props: FlymeRatingProps) {
       accessibilityActions={active() ? [{ name: "increment" }, { name: "decrement" }] : undefined}
       onAccessibilityAction={({ actionName }) => step(actionName === "increment" ? 1 : -1)}
       onKeyDown={({ key }) => {
-        const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[key];
+        const on = f.rtl() ? -1 : 1;
+        const by = { ArrowRight: on, ArrowUp: 1, ArrowLeft: -on, ArrowDown: -1 }[key];
         if (by && active()) step(by);
       }}
+      onPress={
+        active()
+          ? ({ position, clickCount }) => {
+              // The space bar presses no star
+              if (!clickCount) return;
+              told = stars();
+              move(position.x);
+            }
+          : undefined
+      }
       focusVisibleStyle={focusRing(f.colors().accent, 3)}
       {...touch.panHandlers}
       style={[{ width: cell() * count(), height: high(), borderRadius: 6 }, props.style]}
@@ -130,6 +144,10 @@ export function FlymeRating(props: FlymeRatingProps) {
           };
           // Behind the pale colours of a disabled one the grey stars would show through
           const rest = props.disabled ? full : 0;
+          if (f.rtl()) {
+            cx.translate(width, 0);
+            cx.scale(-1, 1);
+          }
           cx.save();
           cx.beginPath();
           cx.rect(rest, 0, width - rest, height);

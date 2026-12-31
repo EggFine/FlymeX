@@ -11,9 +11,9 @@ export interface FlymeTabsProps {
   style?: StyleProp<ViewStyle>;
 }
 
-/** Left and right lead from one tab to the next. */
-export const tabKeys = (props: FlymeTabsProps) => (e: { key: string }) => {
-  const by = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+/** Left and right lead from one tab to the next, as they lie on the screen. */
+export const tabKeys = (props: FlymeTabsProps, rtl: () => boolean) => (e: { key: string }) => {
+  const by = (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0) * (rtl() ? -1 : 1);
   const to = props.selected + by;
   if (by && to >= 0 && to < props.names.length) props.onSelect(to);
 };
@@ -25,7 +25,7 @@ export function FlymeTabs(props: FlymeTabsProps) {
   return (
     <View
       role="tablist"
-      onKeyDown={tabKeys(props)}
+      onKeyDown={tabKeys(props, f.rtl)}
       style={[
         {
           flexDirection: "row",
@@ -156,7 +156,7 @@ export function FlymeSlideTabs(props: FlymeTabsProps) {
       style={[{ flexGrow: 0, flexShrink: 0 }, props.style]}
       onLayout={({ bounds }) => room.set(bounds.size.width)}
     >
-      <View role="tablist" onKeyDown={tabKeys(props)} style={{ flexDirection: "row", justifyContent: "center", minWidth: room() }}>
+      <View role="tablist" onKeyDown={tabKeys(props, f.rtl)} style={{ flexDirection: "row", justifyContent: "center", minWidth: room() }}>
         <Each of={props.names}>
           {(name, index) => {
             const on = () => index() === props.selected;

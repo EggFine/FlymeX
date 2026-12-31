@@ -1,4 +1,4 @@
-import { type Accessor, colorScheme, context, type JSX, type StyleProp, type ViewStyle } from "nsh";
+import { type Accessor, colorScheme, context, type JSX, signal, type StyleProp, View, type ViewStyle } from "nsh";
 
 /** The colours of Flyme 12.7 Settings: its primary blue and the matching surfaces. */
 export interface FlymeColors {
@@ -200,6 +200,8 @@ export interface Flyme {
   tones: Accessor<FlymeTones>;
   texts: Accessor<FlymeTexts>;
   rowStyle: (title: string) => StyleProp<ViewStyle>;
+  /** Whether rows run from the right, where the {@link FlymeTheme} stands. */
+  rtl: Accessor<boolean>;
 }
 
 const LocalFlyme = context<Flyme>({
@@ -207,6 +209,7 @@ const LocalFlyme = context<Flyme>({
   tones: () => (colorScheme() === "dark" ? FlymeTones.Dark : FlymeTones.Light),
   texts: () => English,
   rowStyle: () => undefined,
+  rtl: () => false,
 });
 
 /** The colours, tones and texts of the nearest {@link FlymeTheme}. */
@@ -222,17 +225,29 @@ export interface FlymeThemeProps {
   children?: JSX.Element;
 }
 
-/** Everything below it looks like Flyme. */
+/**
+ * Everything below it looks like Flyme. It also finds out which way rows run there, so a view with a `direction` of its own
+ * goes around it.
+ */
 export function FlymeTheme(props: FlymeThemeProps) {
   const outer = useFlyme();
   const dark = () => props.isDark ?? colorScheme() === "dark";
+  const rtl = signal(false);
   const flyme: Flyme = {
     colors: () => (dark() ? FlymeColors.Dark : FlymeColors.Light),
     tones: () => (dark() ? FlymeTones.Dark : FlymeTones.Light),
     texts: () => (props.texts ? { ...outer.texts(), ...props.texts } : outer.texts()),
     rowStyle: (title) => (props.rowStyle ? props.rowStyle(title) : outer.rowStyle(title)),
+    rtl,
   };
-  return <LocalFlyme.Provider value={flyme}>{props.children}</LocalFlyme.Provider>;
+  return (
+    <LocalFlyme.Provider value={flyme}>
+      <View accessibilityElementsHidden style={{ position: "absolute", flexDirection: "row", width: 2, height: 1, opacity: 0, pointerEvents: "none" }}>
+        <View style={{ width: 1, height: 1 }} onLayout={({ bounds }) => rtl.set(bounds.origin.x > 0.5)} />
+      </View>
+      {props.children}
+    </LocalFlyme.Provider>
+  );
 }
 
 const two = (value: number) => Math.round(Math.min(Math.max(value, 0), 255)).toString(16).padStart(2, "0").toUpperCase();

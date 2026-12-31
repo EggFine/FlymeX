@@ -321,9 +321,10 @@ export function FlymeColorBar(props: FlymeColorBarProps) {
   const f = useFlyme();
   const height = () => props.height ?? 40;
   const width = signal(0);
-  const amount = () => Math.round((props.fallsOff ? 1 - props.value : props.value) * 100);
+  // How much there is of what the name says, which is what the slider and a screen reader go by
+  const much = (value: number) => (props.fallsOff ? 1 - value : value);
   return (
-    <View style={[{ height: height() }, props.style]} onLayout={({ bounds }) => width.set(bounds.size.width)}>
+    <View style={[{ height: height(), direction: "ltr" }, props.style]} onLayout={({ bounds }) => width.set(bounds.size.width)}>
       <Canvas
         style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0, pointerEvents: "none" }}
         draw={(cx, { width: wide, height: high }) => {
@@ -348,19 +349,22 @@ export function FlymeColorBar(props: FlymeColorBarProps) {
           cx.stroke();
         }}
       />
-      <Slider
-        value={props.value}
-        min={0}
-        max={1}
-        step={0}
-        accessibilityLabel={`${props.name}, ${amount()}%`}
-        onChange={({ value }) => props.onValueChange(value as number)}
-        onChangeEnd={({ value }) => props.onFinish?.(value as number)}
-        trackStyle={{ height: height(), justifyContent: "center", paddingHorizontal: width() * Cap }}
-        indicatorStyle={{ height: 28 }}
-        thumbClass="focus-visible:outline-2 focus-visible:outline-offset-2"
-        thumbStyle={{ width: 32, height: 32, borderRadius: 16, outlineColor: f.colors().accent }}
-      />
+      {/* One that falls off has its most on the left, as a slider that runs from the right */}
+      <View style={{ direction: props.fallsOff ? "rtl" : "ltr" }}>
+        <Slider
+          value={much(props.value)}
+          min={0}
+          max={1}
+          step={0}
+          accessibilityLabel={`${props.name}, ${Math.round(much(props.value) * 100)}%`}
+          onChange={({ value }) => props.onValueChange(much(value as number))}
+          onChangeEnd={({ value }) => props.onFinish?.(much(value as number))}
+          trackStyle={{ height: height(), justifyContent: "center", paddingHorizontal: width() * Cap }}
+          indicatorStyle={{ height: 28 }}
+          thumbClass="focus-visible:outline-2 focus-visible:outline-offset-2"
+          thumbStyle={{ width: 32, height: 32, borderRadius: 16, outlineColor: f.colors().accent }}
+        />
+      </View>
     </View>
   );
 }

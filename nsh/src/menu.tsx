@@ -1,7 +1,7 @@
-import { type JSX, View } from "nsh";
+import { createAnimatedValue, effect, type JSX, untracked, View } from "nsh";
 import { Menu, MenuItem } from "nsh/base";
 import { FlymeText } from "./basics";
-import { focusRing } from "./press";
+import { focusRing, SineInOut } from "./press";
 import { useFlyme } from "./theme";
 
 /** A line of a menu or of a FlymeActionSheet. The sheet warns with the colour of one that is `destructive`. */
@@ -17,6 +17,8 @@ export interface FlymeMenuProps {
   items: readonly FlymeMenuItem[];
   /** What opens the menu. Without one it hangs from the view it is put in, and `show` opens it. */
   trigger?: JSX.Element;
+  /** How far its outer edge stays inside that of the `trigger`. */
+  inset?: number;
   show?: boolean;
   onDismiss?: () => void;
   /** It has opened or closed, for a trigger that shows it. */
@@ -24,13 +26,27 @@ export interface FlymeMenuProps {
 }
 
 // FlymeSpringInterpolator of the firmware swings a little past the end: 2^(-10 t) of a wave 1.04 times as long as its 430 ms
-const Swing = "spring(457, 32.2, 1)";
+const Swing = { stiffness: 457, damping: 32.2, mass: 1 };
 
 /** The overflow menu of the title bar. It grows out of its upper outer corner. */
 export function FlymeMenu(props: FlymeMenuProps) {
   const f = useFlyme();
   const own = props.trigger;
+  const grow = createAnimatedValue(0.8);
+  const swing = (open: boolean) => {
+    if (!open) return void grow.timing(0.6, { duration: 200, easing: SineInOut });
+    grow.set(0.8);
+    grow.spring(1, Swing);
+  };
+  let before = false;
+  effect(() => {
+    const now = !!props.show;
+    if (own !== undefined || now === before) return;
+    before = now;
+    untracked(() => swing(now));
+  });
   const change = (open: boolean) => {
+    if (own !== undefined) swing(open);
     props.onOpenChange?.(open);
     if (!open) props.onDismiss?.();
   };
@@ -42,11 +58,11 @@ export function FlymeMenu(props: FlymeMenuProps) {
       align="end"
       offset={16}
       margin={8}
-      style={own === undefined ? { position: "absolute", left: 0, right: 14, top: 0, bottom: 0, pointerEvents: "none" } : undefined}
+      style={own === undefined ? { position: "absolute", start: 0, end: 14, top: 0, bottom: 0, pointerEvents: "none" } : undefined}
       onOpenChange={({ open }) => change(open)}
       trigger={own ?? <View focusable={false} accessibilityElementsHidden style={{ width: "100%", height: "100%" }} />}
-      popupStartingStyle={{ opacity: 0, scale: 0.8 }}
-      popupEndingStyle={{ opacity: 0, scale: 0.6 }}
+      popupStartingStyle={{ opacity: 0 }}
+      popupEndingStyle={{ opacity: 0 }}
       popupStyle={{
         minWidth: 168,
         maxWidth: 280,
@@ -56,8 +72,10 @@ export function FlymeMenu(props: FlymeMenuProps) {
         borderColor: f.colors().divider,
         backgroundColor: f.colors().cardSurface,
         boxShadow: "0 20px 60px #00000029, 0 0 24px #0000000F",
-        transformOrigin: "top right",
-        transitionProperty: "opacity, transform",
+        scale: grow,
+        translate: [(own === undefined ? 0 : (props.inset ?? 0)) * (f.rtl() ? 1 : -1), 0],
+        transformOrigin: f.rtl() ? "top left" : "top right",
+        transitionProperty: "opacity",
         transitionDuration: 200,
         transitionTimingFunction: "cubic-bezier(0.65, 0, 0.35, 1)",
       }}

@@ -83,6 +83,10 @@ export function FlymeProgressBar(props: FlymeProgressProps) {
       accessibilityValue={told(props.progress)}
       style={[{ height: 2.4 }, props.style]}
       draw={(cx, { width, height }) => {
+        if (f.rtl()) {
+          cx.translate(width, 0);
+          cx.scale(-1, 1);
+        }
         cx.fillStyle = groove(f.colors().isDark);
         cx.fillRect(0, 0, width, height);
         cx.fillStyle = f.colors().accent;
@@ -195,7 +199,7 @@ function WideProgress(props: Inner) {
   const width = signal(0);
   const color = () => (props.button.state === "failed" ? f.tones().error : f.colors().accent);
   // How far the filled part is drawn back to the start
-  const back = (sign: number) => (props.running ? props.filled.interpolate({ inputRange: [0, 1], outputRange: [sign * width(), 0], extrapolate: "clamp" }) : 0);
+  const back = (sign: number) => (props.running ? props.filled.interpolate({ inputRange: [0, 1], outputRange: [(f.rtl() ? -sign : sign) * width(), 0], extrapolate: "clamp" }) : 0);
   const label = (ink: () => string) => (
     <FlymeText text={props.button.text} color={ink()} size={16} line={22} medium lines={1} align="center" />
   );
