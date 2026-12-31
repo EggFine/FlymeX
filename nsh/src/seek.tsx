@@ -106,7 +106,7 @@ export function FlymeSeekBar(props: FlymeSeekBarProps) {
             borderRadius: 11,
             backgroundColor: props.disabled ? paler(f.colors().accent, 0.2) : f.colors().accent,
           }}
-          thumbClass="focus-visible:outline-2 focus-visible:outline-offset-2"
+          thumbClass="focus-visible:outline-2 focus-visible:outline-offset-6"
           thumbStyle={{ width: 14, height: 14, borderRadius: 7, backgroundColor: f.tones().onBrand, outlineColor: f.colors().accent }}
         />
       </Bar>

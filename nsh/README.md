@@ -87,7 +87,7 @@ mount(() => (
 | `rowModifier` | `rowStyle` |
 | `Color(0x993C3C43)` | `"#3C3C4399"`，透明度在最后 |
 | `ImageVector` | `{ path: "M4 12h16", stroke: 2 }`，画在 24 × 24 里 |
-| `FlymeButtonLook.Outline` 等枚举 | 字符串，例如 `"outline"` |
+| `FlymeButtonLook.OUTLINE` 等枚举 | 字符串，例如 `"outline"` |
 | `LocalFlymeColors.current` | `useFlyme().colors()` |
 
 - `FlymeScaffold` 的内容自己会滚动。想自己安排时，把内容写成函数，它会收到四周要留的距离。

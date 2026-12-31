@@ -85,7 +85,7 @@ The [main README](../docs/README.en.md) lists all components. Everything is here
 | `rowModifier` | `rowStyle` |
 | `Color(0x993C3C43)` | `"#3C3C4399"`, with the alpha at the end |
 | `ImageVector` | `{ path: "M4 12h16", stroke: 2 }`, drawn in 24 × 24 |
-| Enums such as `FlymeButtonLook.Outline` | Strings, such as `"outline"` |
+| Enums such as `FlymeButtonLook.OUTLINE` | Strings, such as `"outline"` |
 | `LocalFlymeColors.current` | `useFlyme().colors()` |
 
 - The content of `FlymeScaffold` scrolls by itself. To lay it out yourself, pass a function. It receives the space to leave on each side.

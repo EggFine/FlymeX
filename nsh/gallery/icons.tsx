@@ -16,7 +16,7 @@ export const Share = icon("M12 15V4M7.5 8L12 3.7L16.5 8M4 13V20H20V13");
 export const Rename = icon("M4 20V15.5L15.5 4L20 8.5L8.5 20Z");
 export const Bin = icon(`M3 6H21M9 5V3H15V5${box(5.5, 6, 18.5, 20.5)}`);
 
-export function Icon(props: { icon: FlymeGlyph; size?: number }) {
+export function Icon(props: { icon: FlymeGlyph; size?: number; color?: string }) {
   const f = useFlyme();
   const size = props.size ?? 24;
   return (
@@ -24,7 +24,7 @@ export function Icon(props: { icon: FlymeGlyph; size?: number }) {
       style={{ width: size, height: size, pointerEvents: "none" }}
       draw={(cx) => {
         cx.scale(size / 24, size / 24);
-        cx.strokeStyle = f.colors().primaryText;
+        cx.strokeStyle = props.color ?? f.colors().primaryText;
         cx.lineWidth = props.icon.stroke ?? 2;
         cx.stroke(new Path2D(props.icon.path));
       }}
