@@ -86,9 +86,12 @@ export function ring(x: number, y: number, outer: number, inner = 0): string {
   return circle(outer, 1) + (inner > 0 ? circle(inner, 0) : "");
 }
 
-export interface Icon {
-  /** The path data, on a field `width` by 24. */
+/** An icon in one colour, as the path data of an SVG on a field of 24 by 24. */
+export interface FlymeGlyph {
   path: string;
+  /** The path is a line of this width instead of an area. */
+  stroke?: number;
+  /** The width of the field, 24 if it is left out. */
   width?: number;
 }
 
@@ -110,7 +113,7 @@ export const FlymeIcons = {
   More: { path: ring(6, 5, 2) + ring(6, 12, 2) + ring(6, 19, 2), width: 12 },
   /** Inside a round mark that takes up the whole area. */
   Tick: { path: line(2.1, 6.9, 11.9, 10.3, 15.3, 17.1, 8.5) },
-} satisfies Record<string, Icon>;
+} satisfies Record<string, FlymeGlyph>;
 
 const paths = new Map<string, Path2D>();
 
@@ -122,7 +125,7 @@ export function path(data: string): Path2D {
 }
 
 /** An icon in one colour. It says nothing by itself, the control around it does. */
-export function FlymeIcon(props: { icon: Icon; tint: string; size?: number; style?: StyleProp<ViewStyle> }) {
+export function FlymeIcon(props: { icon: FlymeGlyph; tint: string; size?: number; style?: StyleProp<ViewStyle> }) {
   return (
     <Canvas
       accessibilityElementsHidden
@@ -130,8 +133,15 @@ export function FlymeIcon(props: { icon: Icon; tint: string; size?: number; styl
       draw={(cx, { height }) => {
         const unit = height / 24;
         cx.scale(unit, unit);
-        cx.fillStyle = props.tint;
-        cx.fill(path(props.icon.path));
+        const { path: data, stroke } = props.icon;
+        if (stroke) {
+          cx.strokeStyle = props.tint;
+          cx.lineWidth = stroke;
+          cx.stroke(path(data));
+        } else {
+          cx.fillStyle = props.tint;
+          cx.fill(path(data));
+        }
       }}
     />
   );
