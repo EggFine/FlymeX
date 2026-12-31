@@ -149,6 +149,8 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
             val side = ShadowEnd.toPx() / size.width
             transformOrigin = TransformOrigin(if (rtl) side else 1f - side, ShadowEnd.toPx() / size.height)
             compositingStrategy = CompositingStrategy.Offscreen
+            // The shadow reaches further than this layer
+            clip = true
         }.drawWithContent {
             drawContent()
             // The shadow reaches further than its room, so it fades before the window cuts it off
