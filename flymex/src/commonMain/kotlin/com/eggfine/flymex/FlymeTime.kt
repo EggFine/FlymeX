@@ -9,7 +9,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.requiredHeight
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
@@ -25,6 +26,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
@@ -63,7 +65,8 @@ fun FlymeTimeSheet(
         val texts = LocalFlymeTexts.current
         // Hours come before minutes in every language.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Row(Modifier.align(Alignment.CenterHorizontally)) {
+            // On a low screen the wheels are cut at both ends, so that the buttons stay
+            Row(Modifier.weight(1f, fill = false).align(Alignment.CenterHorizontally).clipToBounds()) {
                 Wheel(hours, 24, texts.hour, onTick)
                 Wheel(minutes, 60, texts.minute, onTick)
             }
@@ -101,7 +104,7 @@ private fun Wheel(state: LazyListState, count: Int, unit: String, onTick: () -> 
             last = it
         }
     }
-    Box(Modifier.size(90.dp, WheelRow * ROWS).clearAndSetSemantics {
+    Box(Modifier.width(90.dp).requiredHeight(WheelRow * ROWS).clearAndSetSemantics {
         contentDescription = unit
         stateDescription = "$now"
         progressBarRangeInfo = ProgressBarRangeInfo(now.toFloat(), 0f..count - 1f, count - 2)

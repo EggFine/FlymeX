@@ -1,23 +1,34 @@
 package com.eggfine.flymex
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.v2.runComposeUiTest
+import androidx.compose.ui.test.v2.runSkikoComposeUiTest
+import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class FlymePickerTest {
@@ -98,6 +109,66 @@ class FlymePickerTest {
         onNodeWithText("Nothing found").assertExists()
         onNodeWithContentDescription("Clear").performClick()
         onNodeWithText("Browser").assertExists()
+    }
+
+    @Test
+    fun mouseWheelLeavesTheWindowInPlace() = runComposeUiTest {
+        val items = List(60) { FlymePickerItem("key$it", "${'A' + it % 26}$it") }
+        setContent { FlymeTheme(isDark = false) { FlymePickerWindow(true, {}) { FlymePicker("Apps", items, emptyList(), onCancel = {}, onConfirm = {}) } } }
+        waitUntil { onAllNodes(hasText("A0")).fetchSemanticsNodes().isNotEmpty() }
+        val title = onNodeWithText("Apps").fetchSemanticsNode().positionInRoot
+        val list = onNode(hasScrollToIndexAction())
+        fun scrolled() = list.fetchSemanticsNode().config[SemanticsProperties.VerticalScrollAxisRange].value()
+        list.performMouseInput { moveTo(center); scroll(3f) }
+        assertTrue(scrolled() > 0f)
+        list.performMouseInput { scroll(-9f) }
+        assertEquals(0f, scrolled())
+        assertEquals(title, onNodeWithText("Apps").fetchSemanticsNode().positionInRoot)
+    }
+
+    @Test
+    fun fingerPullsTheWindowAway() = runComposeUiTest {
+        var closed = 0
+        val items = List(60) { FlymePickerItem("key$it", "${'A' + it % 26}$it") }
+        setContent { FlymeTheme(isDark = false) { FlymePickerWindow(true, { closed++ }) { FlymePicker("Apps", items, emptyList(), onCancel = {}, onConfirm = {}) } } }
+        waitUntil { onAllNodes(hasText("A0")).fetchSemanticsNodes().isNotEmpty() }
+        val title = onNodeWithText("Apps").fetchSemanticsNode().positionInRoot
+        fun pull(by: Int) = onNode(hasScrollToIndexAction()).performTouchInput {
+            down(center)
+            repeat(10) { moveBy(Offset(0f, by * density / 10), 50) }
+            advanceEventTime(500)
+            up()
+        }
+        pull(50)
+        assertEquals(0, closed)
+        assertEquals(title, onNodeWithText("Apps").fetchSemanticsNode().positionInRoot)
+        pull(150)
+        assertEquals(1, closed)
+    }
+
+    @Test
+    fun timeWheelRestsOnARowAfterAMouse() = runComposeUiTest {
+        setContent { FlymeTheme(isDark = false) { FlymeTimeSheet(true, "Alarm", 12, 30, {}) { _, _ -> } } }
+        val wheel = onNodeWithContentDescription("h")
+        fun look() = wheel.captureToImage().toPixelMap().buffer
+        val start = look()
+        wheel.performMouseInput { moveTo(center); scroll(3.3f) }
+        mainClock.advanceTimeBy(2000)
+        val rested = look()
+        assertFalse(start.contentEquals(rested))
+        // Set to the same hour it stands exactly on its row, and nothing may move by that
+        val hour = wheel.fetchSemanticsNode().config[SemanticsProperties.StateDescription].toFloat()
+        wheel.performSemanticsAction(SemanticsActions.SetProgress) { it(hour) }
+        waitForIdle()
+        assertTrue(rested.contentEquals(look()))
+    }
+
+    @Test
+    fun buttonsStayOnALowScreen() = runSkikoComposeUiTest(Size(800f, 360f)) {
+        var time: Pair<Int, Int>? = null
+        setContent { FlymeTheme(isDark = false) { FlymeTimeSheet(true, "Alarm", 7, 30, {}) { hour, minute -> time = hour to minute } } }
+        onNodeWithText("OK").assertIsDisplayed().assertHeightIsAtLeast(48.dp).performClick()
+        assertEquals(7 to 30, time)
     }
 
     @Test

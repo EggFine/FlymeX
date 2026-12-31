@@ -21,13 +21,27 @@ fun rememberFlymeTick(file: File?): () -> Unit {
     return remember(sound) { sound::play }
 }
 
-private class WheelSound(context: Context, file: File?) {
-    private val pool = if (file?.isFile != true || context.getSystemService(AudioManager::class.java).ringerMode != AudioManager.RINGER_MODE_NORMAL) null
-        else SoundPool.Builder().setMaxStreams(3).setAudioAttributes(
-            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
-        ).build()
-    private val id = if (file == null) 0 else pool?.load(file.path, 1) ?: 0
+/** Looks at the phone and the file with each step, as both may change while the page is open. */
+private class WheelSound(context: Context, private val file: File?) {
+    private val audio = context.getSystemService(AudioManager::class.java)
+    private var pool: SoundPool? = null
+    private var id = 0
 
-    fun play() { pool?.play(id, .8f, .8f, 0, 0, 1f) }
-    fun release() { pool?.release() }
+    fun play() {
+        if (audio.ringerMode != AudioManager.RINGER_MODE_NORMAL) return
+        pool?.run { play(id, .8f, .8f, 0, 0, 1f); return }
+        if (file?.isFile != true) return
+        pool = SoundPool.Builder().setMaxStreams(3).setAudioAttributes(
+            AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()
+        ).build().also {
+            // Loading takes a moment. The step that asked for it is heard right after.
+            it.setOnLoadCompleteListener { ready, sound, _ -> ready.play(sound, .8f, .8f, 0, 0, 1f) }
+            id = it.load(file.path, 1)
+        }
+    }
+
+    fun release() {
+        pool?.release()
+        pool = null
+    }
 }

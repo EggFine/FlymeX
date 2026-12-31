@@ -24,7 +24,7 @@ Flyme 风格的 Compose 组件库，定位与 [miuix](https://github.com/compose
 | 自己做窗口时用 | `FlymeWindow`、`FlymeScrim` |
 | 只有 Android 有 | `FlymeAppIcon`（应用图标）、`rememberFlymeTick`（拨轮的声音） |
 
-桌面上有三处不同：没有触感，页面外的提示条不显示，选择窗口里的罕用汉字归到「#」。
+桌面上有三处不同：没有触感，页面外的提示条不显示，选择窗口里的罕用汉字和 Ø、Ł 这类字母归到「#」。
 
 ## 接入
 
@@ -65,7 +65,7 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 
 ```
 flymex/            组件库。组件在 commonMain，只依赖 Compose Foundation；平台不同的部分在 androidMain 和 desktopMain
-example/shared/    示例页，列出每个组件；也能在桌面运行
+example/shared/    示例页，列出两个平台都有的组件；也能在桌面运行
 example/android/   把示例页装进 Android 应用
 ```
 

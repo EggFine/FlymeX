@@ -138,6 +138,7 @@ fun FlymeDialogText(
 /**
  * The alert of Flyme: a floating panel at the foot of the screen. Tall panels take a little longer to arrive.
  * [gap] lies between the title and the content, [foot] below the content. With [toasts], messages of the page show above it.
+ * What may outgrow a low screen should scroll and take `Modifier.weight(1f, fill = false)`, so that the buttons below it stay.
  */
 @Composable
 fun FlymeSheet(

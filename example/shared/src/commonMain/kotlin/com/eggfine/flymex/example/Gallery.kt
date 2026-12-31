@@ -60,7 +60,7 @@ private val Texts = FlymeTexts(
 private val Cities = listOf("北京", "重庆", "成都", "大连", "福州", "广州", "杭州", "合肥", "济南", "昆明", "兰州", "南京", "青岛", "上海",
     "深圳", "天津", "武汉", "西安", "厦门", "银川", "郑州", "珠海", "Berlin", "Paris", "Tokyo").map { FlymePickerItem(it, it) }
 
-/** Every component of the library on one page. A new one gets its place here together with its code. */
+/** Every component that both platforms have, on one page. A new one gets its place here together with its code. */
 @Composable
 fun Gallery(isDark: Boolean, onDarkChange: (Boolean) -> Unit, back: () -> Unit) {
     var taps by remember { mutableIntStateOf(0) }

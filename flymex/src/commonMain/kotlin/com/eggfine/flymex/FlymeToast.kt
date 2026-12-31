@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -101,7 +102,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts) {
         }
     } else {
         var single by remember(note) { mutableStateOf(true) }
-        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 54.dp).then(panel)
+        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 54.dp).then(panel)
             .widthIn(min = 128.dp).padding(horizontal = 18.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
             FlymeText(note.text, if (c.isDark) Color.White else Color.Black, 14.sp, 20.sp, Modifier.widthIn(max = 284.dp),
                 FontWeight.Medium, maxLines = 3, align = if (single) TextAlign.Center else TextAlign.Start) { single = it.lineCount <= 1 }

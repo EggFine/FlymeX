@@ -76,6 +76,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -114,6 +115,8 @@ fun FlymePickerWindow(show: Boolean, onDismiss: () -> Unit, content: @Composable
     var height by remember { mutableIntStateOf(1) }
     val limit = with(LocalDensity.current) { 60.dp.toPx() }
     val close by rememberUpdatedState(onDismiss)
+    // Only a finger takes the window along. After the wheel of a mouse nothing would bring it back.
+    val held = remember { booleanArrayOf(false) }
     val pull = remember(limit) {
         object : NestedScrollConnection {
             fun move(y: Float) { scope.launch { away.snapTo((away.value + y / height).coerceAtLeast(0f)) } }
@@ -122,13 +125,13 @@ fun FlymePickerWindow(show: Boolean, onDismiss: () -> Unit, content: @Composable
                 else scope.launch { away.animateTo(0f, spring(.88f, 340f), -speed / height) }
             }
             override fun onPreScroll(available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || available.y >= 0f || away.value <= 0f) return Offset.Zero
+                if (!held[0] || source != NestedScrollSource.UserInput || available.y >= 0f || away.value <= 0f) return Offset.Zero
                 val back = available.y.coerceAtLeast(-away.value * height)
                 move(back)
                 return Offset(0f, back)
             }
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                if (source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
+                if (!held[0] || source != NestedScrollSource.UserInput || available.y <= 0f) return Offset.Zero
                 move(available.y)
                 return Offset(0f, available.y)
             }
@@ -162,7 +165,11 @@ fun FlymePickerWindow(show: Boolean, onDismiss: () -> Unit, content: @Composable
                     .background(tones.picker, RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
                     .nestedScroll(pull)
                     .draggable(rememberDraggableState { pull.move(it) }, Orientation.Vertical, onDragStopped = { pull.settle(it) })
-                    .pointerInput(Unit) {}.navigationBarsPadding().imePadding(),
+                    .pointerInput(Unit) {
+                        awaitPointerEventScope {
+                            while (true) held[0] = awaitPointerEvent(PointerEventPass.Initial).changes.any { it.pressed || it.previousPressed }
+                        }
+                    }.navigationBarsPadding().imePadding(),
                 content = content
             )
         }

@@ -19,6 +19,15 @@ class FlymePopupPositionTest {
         assertEquals(IntOffset(16, 142), at(100, LayoutDirection.Rtl))
     }
 
+    /** As the menu of the title bar hangs: 14 px in from the end of its button and 16 px below it. */
+    @Test
+    fun menuStandsOffItsButton() {
+        val menu = FlymePopupPosition(0, 24, 48, 14, 16)
+        val button = IntRect(324, 32, 372, 80)
+        assertEquals(IntOffset(190, 96), menu.calculatePosition(button, IntSize(380, 820), LayoutDirection.Ltr, IntSize(168, 120)))
+        assertEquals(IntOffset(22, 96), menu.calculatePosition(IntRect(8, 32, 56, 80), IntSize(380, 820), LayoutDirection.Rtl, IntSize(168, 120)))
+    }
+
     @Test
     fun aboveWhenNearNavigationBar() = assertEquals(IntOffset(104, 317), at(680))
 

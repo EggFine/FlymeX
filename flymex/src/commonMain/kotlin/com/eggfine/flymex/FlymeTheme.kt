@@ -2,6 +2,8 @@ package com.eggfine.flymex
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -109,6 +111,7 @@ fun FlymeTheme(
     CompositionLocalProvider(
         LocalFlymeColors provides colors, LocalFlymeTones provides tones, LocalFlymeTexts provides texts,
         LocalFlymeRowModifier provides rowModifier,
-        LocalIndication provides remember(tones) { FlymePress(tones.pressed) }, content = content
+        LocalIndication provides remember(tones) { FlymePress(tones.pressed) },
+        LocalTextSelectionColors provides remember(colors) { TextSelectionColors(colors.accent, colors.accent.copy(.4f)) }, content = content
     )
 }
