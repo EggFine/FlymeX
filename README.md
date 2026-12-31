@@ -229,7 +229,7 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 ./gradlew :example:shared:run              # 在桌面打开示例应用
 ./gradlew :example:android:installDebug    # 装到手机
 ./gradlew desktopTest                      # 测试，并把每一页画到 example/shared/build/screenshots
-./gradlew :example:shared:readmeImages     # 重新画这份说明里的图，需要 Roboto 和 Noto Sans CJK SC 字体
+./gradlew :example:shared:readmeImages     # 重新画这份说明里的图和示例应用的图标，需要 Roboto 和 Noto Sans CJK SC 字体
 ```
 
 自己构建的版本和发布版签名不同，不能互相覆盖安装。

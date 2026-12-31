@@ -229,7 +229,7 @@ You need JDK 21 and Android SDK 37.2.
 ./gradlew :example:shared:run              # open the example app on the desktop
 ./gradlew :example:android:installDebug    # install it on a phone
 ./gradlew desktopTest                      # run the tests and draw every page into example/shared/build/screenshots
-./gradlew :example:shared:readmeImages     # draw the pictures of this page again, needs the fonts Roboto and Noto Sans CJK SC
+./gradlew :example:shared:readmeImages     # draw the pictures of this page and the launcher icon again, needs the fonts Roboto and Noto Sans CJK SC
 ```
 
 An app that you build yourself has another signature than the released one. Neither can be installed over the other.
