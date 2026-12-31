@@ -122,14 +122,16 @@ internal val Shots: List<Shot> = listOf(
     Shot("date-limits", "FlymeDateSheet", Opens.WINDOW) { say -> touch(say("取件日期", "Pickup date")) }
 )
 
+/** The name of one may begin like that of another. */
+internal val Shot.component: Component? get() =
+    page?.let { Components.find { one -> it in one.api.split(", ") } ?: Components.single { one -> it in one.api } }
+
 /** Finds the page in the list, goes there as a reader would, and hands over what is on the screen then. */
 internal fun Shot.take(isDark: Boolean, isChinese: Boolean, use: (ImageBitmap) -> Unit) =
     runSkikoComposeUiTest(Size(SHOT_WIDTH.toFloat(), SHOT_HEIGHT.toFloat()), Density(3f)) {
         val state = GalleryState(isDark, isChinese)
         setContent { Gallery(state, back = {}) }
-        if (page != null) {
-            // The name of one may begin like that of another
-            val component = Components.find { it.api == page } ?: Components.single { page in it.api }
+        component?.let { component ->
             onNodeWithText(component.api).performScrollTo()
             if (turns) mainClock.autoAdvance = false
             onNodeWithText(component.api).touch()

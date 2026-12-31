@@ -44,30 +44,46 @@
 **页面**
 
 - **页面和标题栏菜单**：带标题栏的整页，内容延伸到底部栏和导航栏后面，右上角的三个点打开菜单
-- **标签页、底部按钮**：并列的分类，和页面的主要操作
+- **标签页、滑动标签、底部导航**：并列的分类，和应用的几个主要页面
+- **底部按钮、按钮**：页面的主要操作，和四种样式、两种大小的按钮
 - **提示条、加载提示**：一句话出现在底部，表示完成的提示出现在屏幕中间，带一个对勾
+- **进度、空状态、通知**：进度条、环形进度和下载按钮，没有内容时的页面，页面顶部的一条说明
+- **数字密码**：每输入一位填满一个圆点，自带数字键盘
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/pages-dark.webp">
   <img src="docs/images/pages-light.webp" alt="四个页面：打开的标题栏菜单，标签页，底部按钮，以及表示已保存的提示" width="100%">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/status-dark.webp">
+  <img src="docs/images/status-light.webp" alt="另外四个页面：底部导航，滑动标签，下载按钮，以及数字密码" width="100%">
+</picture>
+
 **列表**
 
 - **卡片和分组标题**：相关的几行放进一张圆角卡片
 - **开关、列表行、滑块、勾选标记**：开关可以点整行，也可以拖动。滑块可以带重置按钮
-- **单选**：点一下，从底部升起的面板里选一个
+- **单选**：点一下，从底部升起的面板里选一个，也可以直接在列表里选
+- **分档滑块、星期、标签、评分**：只停在固定几档的滑块，闹钟在哪几天重复，会自动换行的标签，和星星
+- **批量选择、展开和收起、角标**：标题栏显示已选几项，底部是可以执行的操作
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/lists-dark.webp">
   <img src="docs/images/lists-light.webp" alt="四个页面：列表行，单选面板，滑块，以及带勾选标记的星期列表" width="100%">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/controls-dark.webp">
+  <img src="docs/images/controls-light.webp" alt="另外四个页面：分档滑块，星期选择，批量选择，以及角标" width="100%">
+</picture>
+
 **面板**
 
 - **对话、输入、操作列表**：从屏幕底部升起，危险的操作显示为红色，输入框下面可以显示错误
 - **排序**：拖动手柄调整顺序
-- **时间**：两个可以循环滚动的拨轮
+- **时间、日期**：可以循环滚动的拨轮，日期可以限定范围
+- **加载面板**：应用正在处理时挡住页面
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/panels-dark.webp">
@@ -79,6 +95,7 @@
 - **选择窗口**：可以搜索的长列表，单选和多选都可以。按首字母分组，中文按拼音
 - **选颜色**：常用颜色直接点，其他颜色用色轮或颜色代码
 - **应用图标**：把已安装应用的图标裁成 Flyme 桌面的圆角形状，只有 Android 有
+- **气泡提示**：带箭头，指着页面上的一个地方作说明
 - **自己做的窗口**：遮罩、动画和内容都由你决定
 
 <picture>
@@ -93,29 +110,39 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/rest-dark.webp">
-  <img src="docs/images/rest-light.webp" alt="其余四个页面：卡片和分组标题，加载提示，底部的提示条，以及主题里的颜色" width="100%">
+  <img src="docs/images/rest-light.webp" alt="另外四个页面：卡片和分组标题，加载提示，底部的提示条，以及主题里的颜色" width="100%">
 </picture>
 
 | 分类 | 组件 | 名称 |
 | :-- | :-- | :-- |
 | **主题** | 主题、颜色、文字 | `FlymeTheme`、`FlymeColors`、`FlymeTones`、`FlymeTexts` |
 | **页面** | 页面、标题栏菜单 | `FlymeScaffold`、`FlymeMenu` |
-| | 标签页 | `FlymeTabs` |
-| | 底部按钮 | `FlymeFootButton` |
+| | 标签页、滑动标签 | `FlymeTabs`、`FlymeSlideTabs` |
+| | 底部导航 | `FlymeBottomBar` |
+| | 按钮、底部按钮 | `FlymeButton`、`FlymeFootButton` |
 | | 提示条 | `rememberFlymeToast` |
 | | 加载提示 | `FlymeLoading` |
+| | 进度条、环形进度、下载按钮 | `FlymeProgressBar`、`FlymeProgressRing`、`FlymeProgressButton` |
+| | 空状态、页码圆点、页内通知 | `FlymeEmpty`、`FlymePageDots`、`FlymeNotice` |
+| | 数字密码 | `FlymeCodeInput` |
 | **列表** | 卡片、分组标题 | `FlymeGroup`、`FlymeSection` |
 | | 开关 | `FlymeToggle` |
 | | 列表行、行尾箭头 | `FlymeAction`、`FlymeCommand`、`FlymeArrow` |
-| | 单选 | `FlymeChoice`、`FlymeChoiceSheet` |
-| | 滑块 | `FlymeSeekBar` |
+| | 单选 | `FlymeChoice`、`FlymeChoiceSheet`、`FlymeRadio`、`FlymeRadioRow` |
+| | 滑块、分档滑块 | `FlymeSeekBar`、`FlymeStepBar` |
 | | 勾选标记 | `FlymeCheck` |
+| | 星期选择、标签、评分 | `FlymeWeekdays`、`FlymeChips`、`FlymeRating` |
+| | 批量选择 | `FlymeSelectBar`、`FlymeSelectActions` |
+| | 展开和收起 | `FlymeFold`、`FlymeFoldText` |
+| | 角标 | `FlymeBadge`、`FlymeBadgeBox` |
 | **面板** | 面板和其中的文字、按钮 | `FlymeSheet`、`FlymeDialogText`、`FlymePanelButton`、`FlymeFootAction` |
 | | 输入框 | `FlymePanelInput` |
 | | 操作列表 | `FlymeActionSheet` |
 | | 排序 | `FlymeOrderSheet` |
-| | 时间 | `FlymeTimeSheet` |
+| | 时间、日期 | `FlymeTimeSheet`、`FlymeDateSheet` |
+| | 加载面板 | `FlymeLoadingSheet` |
 | **窗口** | 选择窗口 | `FlymePickerWindow`、`FlymePicker`、`FlymePickerBar`、`FlymeSearchField` |
+| | 气泡提示 | `FlymeTip` |
 | | 自己做的窗口 | `FlymeWindow`、`FlymeScrim` |
 | **颜色和图标** | 选颜色 | `FlymeColorItem`、`FlymeColorWindow`、`FlymeColorBar` |
 | | 图标形状 | `FlymeIconShape` |

@@ -62,7 +62,7 @@ abstract class ReadmeImages(private val isDark: Boolean, private val isChinese: 
                 val shot = Shots.single { it.name == wanted }
                 var screen: ImageBitmap? = null
                 shot.take(isDark, isChinese) { screen = it }
-                val component = shot.page?.let { page -> Components.first { page in it.api } }
+                val component = shot.component
                 Phone(checkNotNull(screen), when {
                     component == null -> if (isChinese) "组件列表" else "Component list"
                     isChinese -> component.zh
@@ -88,7 +88,9 @@ class EnglishDarkReadmeImages : ReadmeImages(isDark = true, isChinese = false)
 private val Pictures = mapOf(
     "app" to listOf("list", "toggle", "pick-one", "color-wheel"),
     "pages" to listOf("menu", "tabs", "foot-button", "toast-done"),
+    "status" to listOf("bottom-bar", "slide-tabs", "progress-button", "code"),
     "lists" to listOf("rows", "choice", "seek-bar", "check"),
+    "controls" to listOf("step-bar", "weekdays", "select", "badge"),
     "panels" to listOf("dialog", "input", "actions", "order"),
     "more" to listOf("time", "pick-several", "color", "window"),
     "rest" to listOf("group", "loading", "toast", "theme")
