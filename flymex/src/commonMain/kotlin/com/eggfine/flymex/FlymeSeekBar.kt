@@ -128,5 +128,5 @@ fun FlymeSeekBar(
 private fun SeekLabel(text: String, color: Color, modifier: Modifier) = FlymeText(text, color, 13.sp, 18.sp, modifier, FontWeight.Medium)
 
 @Composable
-private fun Modifier.seekButton(enabled: Boolean, onClick: () -> Unit) = clickable(remember { MutableInteractionSource() }, FlymeIconPress,
+private fun Modifier.seekButton(enabled: Boolean, onClick: () -> Unit) = flymeIconLayer().clickable(remember { MutableInteractionSource() }, FlymeIconPress,
     enabled = enabled, role = Role.Button, onClick = onClick).padding(vertical = 10.dp)

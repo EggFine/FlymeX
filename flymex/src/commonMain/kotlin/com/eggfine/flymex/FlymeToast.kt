@@ -2,6 +2,7 @@ package com.eggfine.flymex
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -68,6 +69,9 @@ fun rememberFlymeToast(): (text: String, done: Boolean) -> Unit {
 }
 
 private val Fade = CubicBezierEasing(.65f, 0f, .35f, 1f)
+/** The two halves of the motion of CompleteToast, toast_enter and toast_exit. */
+private val Rise = Easing { 1f - (1f - it) * (1f - it) }
+private val Fall = Easing { it * it }
 private val Grow = CubicBezierEasing(.3f, 1.15f, .3f, 1f)
 private val Shadow = 60.dp
 
@@ -81,11 +85,11 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
     LaunchedEffect(note) {
         val fading = if (note.done) 500 else 150
         coroutineScope {
-            launch { fade.animateTo(1f, tween(fading, easing = Fade)) }
+            launch { fade.animateTo(1f, tween(fading, easing = if (note.done) Rise else Fade)) }
             launch { grow.animateTo(1f, tween(if (note.done) 0 else 200, easing = Grow)) }
         }
         delay(if (note.text.length > 24) 3500 else 2000)
-        fade.animateTo(0f, tween(fading, easing = Fade))
+        fade.animateTo(0f, tween(fading, easing = if (note.done) Fall else Fade))
         if (toasts.note === note) toasts.note = null
     }
     val shape = RoundedCornerShape(if (note.done) 16.dp else 8.dp)
@@ -100,7 +104,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
         scaleY = grow.value
         clip = false
     }.padding(Shadow).shadow(Shadow, shape, ambientColor = Color.Black, spotColor = Color(0xC8000000))
-        .background(c.cardSurface, shape).border(.5.dp, c.divider, shape).semantics { liveRegion = LiveRegionMode.Polite }
+        .background(c.cardSurface, shape).then(if (note.done) Modifier else Modifier.border(.5.dp, c.divider, shape)).semantics { liveRegion = LiveRegionMode.Polite }
     if (note.done) {
         val brand = LocalFlymeTones.current.onBrand
         Column(Modifier.align(Alignment.Center).then(panel).widthIn(min = 144.dp).padding(horizontal = 16.dp, vertical = 24.dp),
@@ -109,7 +113,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
                 drawCircle(c.accent)
                 drawTick(brand)
             }
-            FlymeText(note.text, c.primaryText, 14.sp, 19.sp, Modifier.widthIn(max = 142.dp), FontWeight.Medium, align = TextAlign.Center)
+            FlymeText(note.text, c.primaryText, 14.sp, 19.sp, Modifier.widthIn(max = 142.dp), FontWeight.Medium, maxLines = 2, align = TextAlign.Center)
         }
     } else {
         var single by remember(note) { mutableStateOf(true) }

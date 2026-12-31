@@ -322,7 +322,7 @@ fun FlymeSearchField(query: String, onQueryChange: (String) -> Unit, onSearch: (
                     }
                 })
             if (query.isEmpty()) Spacer(Modifier.width(31.dp))
-            else Box(Modifier.size(34.dp, 38.dp).clickable(remember { MutableInteractionSource() }, null, role = Role.Button) { onQueryChange("") },
+            else Box(Modifier.size(34.dp, 38.dp).flymeIconLayer().clickable(remember { MutableInteractionSource() }, FlymeHalfPress, role = Role.Button) { onQueryChange("") },
                 contentAlignment = Alignment.Center) {
                 FlymeIcon(FlymeIcons.Clear, LocalFlymeTexts.current.clear, Color.White,
                     Modifier.size(14.7.dp).background(Color(0x594D4D4D), CircleShape).padding(2.2.dp))
