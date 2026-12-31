@@ -5,27 +5,37 @@ package com.eggfine.flymex
 import androidx.compose.foundation.ComposeFoundationFlags
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.OverscrollEffect
+import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.FocusInteraction
 import androidx.compose.foundation.interaction.HoverInteraction
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
-import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberOverscrollEffect
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.contextmenu.data.TextContextMenuComponent
 import androidx.compose.foundation.text.contextmenu.data.TextContextMenuSession
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asSkiaBitmap
@@ -39,6 +49,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.longClick
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -48,14 +59,21 @@ import androidx.compose.ui.test.rightClick
 import androidx.compose.ui.test.runSkikoComposeUiTest
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import kotlinx.coroutines.runBlocking
 import java.awt.Toolkit
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /** What a component shows while it is selected, pressed, pulled or not available. */
 class FlymeStatesTest {
@@ -127,6 +145,61 @@ class FlymeStatesTest {
         }
     }
 
+    /** Opens the bar for [what] at the top of a long page, moves the page and says how far the bar came along. It is null when it has gone. */
+    private fun SkikoComposeUiTest.moved(what: @Composable () -> Unit, vararg by: Float): List<Float?> {
+        val page = ScrollState(0)
+        setContent {
+            FlymeTheme(isDark = false) {
+                FlymeTextMenus(::read) {
+                    Column(Modifier.fillMaxSize().verticalScroll(page)) { Spacer(Modifier.height(300.dp)); what(); Spacer(Modifier.height(2000.dp)) }
+                }
+            }
+        }
+        waitForIdle()
+        // The bar looks at its text in every frame, which a clock that runs on by itself would not allow
+        mainClock.autoAdvance = false
+        onNodeWithTag("text").performTouchInput { longClick(Offset(52f, height / 2f)) }
+        mainClock.advanceTimeBy(1000)
+        fun bar() = onAllNodesWithText("Copy").fetchSemanticsNodes().singleOrNull()?.boundsInWindow?.top
+        val first = bar()!!
+        return by.map { way ->
+            runOnUiThread { page.dispatchRawDelta(way) }
+            mainClock.advanceTimeBy(100)
+            bar()?.minus(first)
+        }
+    }
+
+    @Test
+    fun theBarGoesAlongWithAFieldAndHidesWhenThatIsOutOfSight() {
+        ComposeFoundationFlags.isNewContextMenuEnabled = true
+        runSkikoComposeUiTest(Size(400f, 600f)) {
+            assertEquals(listOf(-100f, null, -100f), moved({ BasicTextField(text, { text = it }, Modifier.testTag("text")) }, 100f, 700f, -700f))
+        }
+    }
+
+    @Test
+    fun theBarGoesAlongWithATextAndHidesWhenThatIsOutOfSight() {
+        ComposeFoundationFlags.isNewContextMenuEnabled = true
+        runSkikoComposeUiTest(Size(400f, 600f)) {
+            assertEquals(listOf(-100f, null, -100f), moved({ SelectionContainer { BasicText("Some text", Modifier.testTag("text")) } }, 100f, 700f, -700f))
+        }
+    }
+
+    @Test
+    fun theBarKnowsHowMuchRoomTheKeyboardLeaves() {
+        // A screen of 800 with 24 of status bar and a keyboard of 300, of which a popup hears that 476 are left
+        fun place(top: Float, bottom: Float) = BesideText(24, 20) { Rect(50f, top, 90f, bottom) }.run {
+            calculatePosition(IntRect.Zero, IntSize(400, 476), LayoutDirection.Ltr, IntSize(200, 72)).y to outside
+        }
+        assertEquals(128 to false, place(200f, 220f))
+        // Right below the status bar only the other side has room
+        assertEquals(60 to false, place(30f, 60f))
+        // And where neither has, it covers the text
+        assertEquals(4 to false, place(30f, 460f))
+        assertTrue(place(510f, 530f).second)
+        assertTrue(place(-30f, 10f).second)
+    }
+
     @Test
     fun theRightButtonOpensAListInTheLookOfFlyme() = runSkikoComposeUiTest {
         text = TextFieldValue("My phone", TextRange(3, 8))
@@ -176,6 +249,34 @@ class FlymeStatesTest {
         repeat(3) { list.performMouseInput { scroll(-400f) } }
         waitForIdle()
         assertEquals(0f, (pull as FlymeOverscroll).shift.y)
+    }
+
+    @Test
+    fun aListComesBackAlsoWhenTheAppMovesItMeanwhile() = runSkikoComposeUiTest {
+        lateinit var pull: OverscrollEffect
+        val list = LazyListState()
+        setContent {
+            FlymeTheme(isDark = false) {
+                pull = rememberOverscrollEffect()!!
+                LazyColumn(Modifier.size(200.dp, 300.dp).testTag("list"), list, overscrollEffect = pull) { items(30) { Box(Modifier.size(200.dp, 50.dp)) } }
+            }
+        }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        fun shift() = (pull as FlymeOverscroll).shift.y
+        // Thrown back towards the list, whose fling is still on its way when the app takes over
+        fun pullAndThrow() = onNodeWithTag("list").performTouchInput {
+            down(Offset(100f, 20f)); repeat(10) { moveBy(Offset(0f, 20f)) }; repeat(2) { moveBy(Offset(0f, -30f), 8) }; up()
+        }
+        pullAndThrow()
+        mainClock.advanceTimeBy(32)
+        assertTrue(list.isScrollInProgress && shift() != 0f, "${shift()}")
+        val scope = CoroutineScope(Dispatchers.Unconfined)
+        runOnUiThread { scope.launch { list.scrollToItem(10) } }
+        mainClock.advanceTimeBy(2000)
+        assertEquals(0f, shift())
+        assertEquals(10, list.firstVisibleItemIndex)
+        scope.cancel()
     }
 
     @Test
