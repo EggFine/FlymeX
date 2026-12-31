@@ -21,8 +21,8 @@ android {
         minSdk = 26
         targetSdk = 37
         // The version of the library, see flymex/build.gradle.kts. The code goes up with every release.
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
     }
 
     signingConfigs {

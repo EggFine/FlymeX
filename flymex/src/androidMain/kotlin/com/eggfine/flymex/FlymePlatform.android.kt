@@ -92,3 +92,5 @@ internal actual fun letterIndex(): (String) -> Char? {
     val alphabet = AlphabeticIndex<Any>(Locale.SIMPLIFIED_CHINESE).addLabels(Locale.ENGLISH).buildImmutableIndex()
     return { name -> alphabet.getBucket(alphabet.getBucketIndex(name))?.label?.singleOrNull()?.takeIf { it in 'A'..'Z' } }
 }
+
+internal actual val shadowsHaveColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P

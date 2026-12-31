@@ -173,7 +173,7 @@ includeBuild("../FlymeX")
 
 // 应用模块的 build.gradle.kts
 dependencies {
-    implementation("com.eggfine.flymex:flymex:0.1.0")
+    implementation("com.eggfine.flymex:flymex:0.2.0")
 }
 ```
 

@@ -21,12 +21,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.input.pointer.pointerInput
@@ -75,7 +73,6 @@ fun FlymeRating(
     val empty = LocalFlymeTones.current.mark
     val texts = LocalFlymeTexts.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val star = remember { Star.toPath() }
     val scope = rememberCoroutineScope()
     // No stars out of no votes is not a number, and shows none
     val stars = if (rating.isNaN()) 0f else rating.coerceIn(0f, count.toFloat())
@@ -126,8 +123,10 @@ fun FlymeRating(
     ) {
         width = size.width.roundToInt()
         val cell = size.width / count
+        val far = (if (small) 5.25f else 10f).dp.toPx()
+        val whole = Star.toPath().grown(far)
         fun DrawScope.star(i: Int, color: Color, much: Float) = translate(cell * ((if (rtl) count - 1 - i else i) + .5f), size.height * .53f) {
-            scale((if (small) 5.25f else 10f).dp.toPx() * much, Offset.Zero) { drawPath(star, color) }
+            drawPath(if (much == 1f) whole else Star.toPath().grown(far * much), color)
         }
         val full = cell * stars
         // Behind the pale colours of a disabled one the grey stars would show through

@@ -33,3 +33,6 @@ internal expect fun placeInWindow(window: Any?, from: LayoutCoordinates, rect: R
 
 /** Finds the letter from A to Z that a name stands at, for Chinese by its pinyin. Making one takes a while. */
 internal expect fun letterIndex(): (String) -> Char?
+
+/** Android 8 draws every shadow in black and leaves out how faint it was asked to be. */
+internal expect val shadowsHaveColor: Boolean

@@ -39,7 +39,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.toPath
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.InterceptPlatformTextInput
@@ -136,11 +135,8 @@ private fun Pad(modifier: Modifier, enabled: Boolean, filled: Boolean, onDigit: 
                     role = Role.Button, onLongClick = onClear, onClick = onDelete).semantics { contentDescription = delete }
                     .size(74.dp, 56.dp)) {
                     val at = center - Offset(17.dp.toPx(), 12.dp.toPx())
-                    scale(density, Offset.Zero) {
-                        drawContext.transform.translate(at.x / density, at.y / density)
-                        drawPath(KeyGround.toPath(), tones.track)
-                        drawPath(KeyCross.toPath(), if (enabled) c.secondaryText else tones.hint)
-                    }
+                    drawPath(KeyGround.toPath().grown(density, at), tones.track)
+                    drawPath(KeyCross.toPath().grown(density, at), if (enabled) c.secondaryText else tones.hint)
                 } else if (key != ' ') Box(Modifier.size(72.dp).clip(CircleShape).background(tones.track)
                     .clickable(enabled, role = Role.Button) {
                         haptics.performHapticFeedback(HapticFeedbackType.VirtualKey)

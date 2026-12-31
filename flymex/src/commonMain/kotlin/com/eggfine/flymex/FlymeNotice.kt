@@ -47,8 +47,10 @@ fun FlymeNotice(
     val strong = LocalFlymeTones.current.strong
     val red = Color(0xFFDB594C)
     val shape = RoundedCornerShape(8.dp)
+    // In full black the wide shadow of the firmware would be a dark cloud
+    val high = if (shadowsHaveColor) 30.dp else 6.dp
     Row(modifier.fillMaxWidth().padding(20.dp).wrapContentWidth().widthIn(max = 320.dp).fillMaxWidth()
-        .shadow(30.dp, shape, ambientColor = Color.Black.copy(.2f), spotColor = Color.Black.copy(.2f))
+        .shadow(high, shape, ambientColor = Color.Black.copy(.2f), spotColor = Color.Black.copy(.2f))
         .background(if (warning && !c.isDark) Color(0xFFF2F2F2) else c.cardSurface, shape).heightIn(min = 50.dp)
         .then(if (onAction != null && action == null) Modifier.clickable(role = Role.Button, onClick = onAction) else Modifier)
         .semantics { liveRegion = LiveRegionMode.Polite }.padding(start = 18.dp, end = if (onClose != null) 8.dp else 0.dp),

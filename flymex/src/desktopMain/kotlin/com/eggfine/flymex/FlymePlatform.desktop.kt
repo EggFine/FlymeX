@@ -82,3 +82,5 @@ internal actual fun letterIndex(): (String) -> Char? {
         else code(c).takeIf { it != 0 && it in firsts[0]..last }?.let { LETTERS[firsts.indexOfLast { first -> first <= it }] }
     }
 }
+
+internal actual val shadowsHaveColor = true

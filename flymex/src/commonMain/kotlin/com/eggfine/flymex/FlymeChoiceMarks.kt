@@ -38,7 +38,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.input.pointer.pointerInput
@@ -80,9 +79,8 @@ fun FlymeRadio(selected: Boolean, enabled: Boolean = true, modifier: Modifier = 
         }
     }
     Canvas(modifier.size(24.dp)) {
-        if (ink.value > 0f && length.value > .02f) scale(size.minDimension / 24f, Offset.Zero) {
-            drawPath(tick(length.value), if (enabled) accent else accent.copy(.2f), ink.value)
-        }
+        if (ink.value > 0f && length.value > .02f)
+            drawPath(tick(length.value).grown(size.minDimension / 24f), if (enabled) accent else accent.copy(.2f), ink.value)
     }
 }
 
