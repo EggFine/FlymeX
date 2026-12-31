@@ -80,8 +80,8 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
             setColor(colors.cardSurface.toArgb())
             if (!done) setStroke(dp(.5f).coerceAtLeast(1), colors.divider.toArgb())
         }
-        elevation = dp(60f).toFloat()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) outlineSpotShadowColor = 0xC8000000.toInt()
+        elevation = dp(if (done) 60f else 24f).toFloat()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) outlineSpotShadowColor = if (done) 0xC8000000.toInt() else 0x59000000
         minimumWidth = dp(if (done) 144f else 128f)
         if (done) {
             setPadding(dp(16f), dp(24f), dp(16f), dp(24f))
