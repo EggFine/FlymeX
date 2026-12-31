@@ -36,4 +36,16 @@ class FlymePopupPositionTest {
         val result = popup.calculatePosition(IntRect(5, 110, 221, 167), IntSize(226, 280), LayoutDirection.Ltr, IntSize(222, 222))
         assertEquals(IntOffset(0, 32), result)
     }
+
+    /** The room for the shadow does not move the menu, also where it hangs above its button. */
+    @Test
+    fun roomForTheShadowKeepsTheMenuInPlace() {
+        val roomy = FlymePopupPosition(22, 32, 20, 14, 16, 60)
+        val panel = IntSize(168, 120)
+        val whole = IntSize(168 + 60 + 22, 120 + 22 + 60)
+        val top = roomy.calculatePosition(IntRect(324, 32, 372, 80), IntSize(380, 820), LayoutDirection.Ltr, whole)
+        assertEquals(IntOffset(190, 96), IntOffset(top.x + 60, top.y + 22))
+        val low = roomy.calculatePosition(IntRect(324, 700, 372, 748), IntSize(380, 820), LayoutDirection.Ltr, whole)
+        assertEquals(700 - 16, low.y + 22 + panel.height)
+    }
 }
