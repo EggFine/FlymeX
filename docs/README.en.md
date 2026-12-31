@@ -190,6 +190,12 @@ dependencies {
 > [!IMPORTANT]
 > In a composite build both sides need the same version of the Android Gradle plugin, and should use the same version of Kotlin. Here these are 9.5.2 and 2.4.21, see [`gradle/libs.versions.toml`](../gradle/libs.versions.toml).
 
+Apps without Compose can use another version. The components, sizes and colors are those of the Compose version, and each one describes how to add it.
+
+| Framework | Language | Directory |
+| :-- | :-- | :-- |
+| [GPUI Kit](https://github.com/longbridge/gpui-kit) | Rust | [`gpui/`](../gpui/README.en.md) |
+
 ## Usage
 
 All components belong inside a `FlymeTheme`.
@@ -296,6 +302,7 @@ flymex/            The library. Components are in commonMain, what all platforms
 example/shared/    The pages of the example app, which also run on the desktop, on a Mac and in a browser
 example/android/   Puts these pages into an Android app
 example/ios/       Puts these pages into an app for iPhone and iPad
+gpui/              The components and an example app for GPUI Kit
 ```
 
 A few rules:
