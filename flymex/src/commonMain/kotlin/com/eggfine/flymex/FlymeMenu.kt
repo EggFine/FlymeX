@@ -149,7 +149,7 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
             val side = ShadowEnd.toPx() / size.width
             transformOrigin = TransformOrigin(if (rtl) side else 1f - side, ShadowEnd.toPx() / size.height)
             compositingStrategy = CompositingStrategy.Offscreen
-            // Otherwise the shadow just outside of the layer shines through as a thin line
+            // The shadow reaches further than this layer
             clip = true
         }.drawWithContent {
             drawContent()
@@ -158,7 +158,8 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
             val far = Shadow.toPx() / 2
             fun ends(first: Float, last: Float, length: Float) =
                 arrayOf(0f to Color.Transparent, first / length to Color.Black, 1f - last / length to Color.Black, 1f to Color.Transparent)
-            drawRect(Brush.verticalGradient(*ends(near, far, size.height)), blendMode = BlendMode.DstIn)
+            // Newer Android versions leave out the last line of pixels where this ends at the very edge
+            drawRect(Brush.verticalGradient(*ends(near, far, size.height), endY = size.height - 3f), blendMode = BlendMode.DstIn)
             drawRect(Brush.horizontalGradient(*if (rtl) ends(near, far, size.width) else ends(far, near, size.width)), blendMode = BlendMode.DstIn)
         }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(
             Modifier.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).shadow(Shadow, shape).clip(shape).background(colors.cardSurface)
