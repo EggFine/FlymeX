@@ -2,6 +2,7 @@ package com.eggfine.flymex
 
 import android.content.Context
 import android.graphics.Canvas
+import android.graphics.Outline
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
@@ -9,6 +10,7 @@ import android.os.Build
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.view.ViewOutlineProvider
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -75,10 +77,15 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
     val panel = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         gravity = Gravity.CENTER
+        val round = dp(if (done) 16f else 8f).toFloat()
         background = GradientDrawable().apply {
-            cornerRadius = dp(if (done) 16f else 8f).toFloat()
+            cornerRadius = round
             setColor(colors.cardSurface.toArgb())
             if (!done) setStroke(dp(.5f).coerceAtLeast(1), colors.divider.toArgb())
+        }
+        // The background itself asks for no shadow, as its border lets something through
+        outlineProvider = object : ViewOutlineProvider() {
+            override fun getOutline(view: View, outline: Outline) = outline.setRoundRect(0, 0, view.width, view.height, round)
         }
         // The wide shadow of FlymeToastHost would be cut off where the window of a toast ends
         elevation = dp(12f).toFloat()
