@@ -19,6 +19,8 @@ import androidx.compose.ui.graphics.asAndroidPath
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.platform.LocalView
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.findViewTreeLifecycleOwner
 import kotlin.math.roundToInt
 
 /**
@@ -34,7 +36,8 @@ internal actual fun rememberSystemToast(): (String, Boolean) -> Unit {
         { text, done ->
             val context = view.context.applicationContext
             val length = if (text.length > 24) Toast.LENGTH_LONG else Toast.LENGTH_SHORT
-            if (view.windowVisibility == View.VISIBLE) Toast(context).run {
+            // Below a question for a permission the page can still be seen, but is not in front
+            if (view.findViewTreeLifecycleOwner()?.lifecycle?.currentState == Lifecycle.State.RESUMED) Toast(context).run {
                 // The colours are those of the page, but the size of the text follows the phone
                 @Suppress("DEPRECATION")
                 this.view = toastView(view.context, text, done, colors, tones)
@@ -47,7 +50,8 @@ internal actual fun rememberSystemToast(): (String, Boolean) -> Unit {
     }
 }
 
-private const val ROOM = 24f
+/** For the shadow, as nothing shows outside of the window of a toast. At the sides only what a long text leaves of the screen. */
+private const val ROOM = 60f
 
 private fun Context.dp(value: Float) = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, value, resources.displayMetrics).roundToInt()
 
@@ -59,7 +63,6 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
         setTextColor((if (done || !colors.isDark) colors.primaryText else androidx.compose.ui.graphics.Color.White).toArgb())
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        letterSpacing = .5f / 14
         maxLines = 2
         maxWidth = dp(if (done) 142f else 284f)
         textAlignment = View.TEXT_ALIGNMENT_CENTER
@@ -77,7 +80,7 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
             setColor(colors.cardSurface.toArgb())
             if (!done) setStroke(dp(.5f).coerceAtLeast(1), colors.divider.toArgb())
         }
-        elevation = dp(12f).toFloat()
+        elevation = dp(60f).toFloat()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) outlineSpotShadowColor = 0xC8000000.toInt()
         minimumWidth = dp(if (done) 144f else 128f)
         if (done) {
@@ -89,7 +92,9 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
     return FrameLayout(context).apply {
         clipToPadding = false
         clipChildren = false
-        dp(ROOM).let { setPadding(it, it, it, it) }
+        panel.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+        val side = ((resources.displayMetrics.widthPixels - panel.measuredWidth) / 2).coerceIn(0, dp(ROOM))
+        setPadding(side, dp(ROOM), side, dp(ROOM))
         addView(panel, FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER))
     }
 }
