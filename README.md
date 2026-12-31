@@ -190,6 +190,12 @@ dependencies {
 > [!IMPORTANT]
 > 组合构建要求两边的 Android Gradle 插件版本相同，Kotlin 版本也应保持一致。这里是 9.5.2 和 2.4.21，见 [`gradle/libs.versions.toml`](gradle/libs.versions.toml)。
 
+不用 Compose 的应用可以用另外的版本，组件、尺寸和颜色与 Compose 版相同，接入方法见各自的说明。
+
+| 框架 | 语言 | 目录 |
+| :-- | :-- | :-- |
+| [GPUI Kit](https://github.com/longbridge/gpui-kit) | Rust | [`gpui/`](gpui/README.md) |
+
 ## 用法
 
 所有组件都要放在 `FlymeTheme` 里。
@@ -296,6 +302,7 @@ flymex/            组件库。组件在 commonMain，除 Android 外共用的�
 example/shared/    示例应用的页面，也能在桌面、Mac 和浏览器运行
 example/android/   把这些页面装进 Android 应用
 example/ios/       把这些页面装进 iPhone 和 iPad 应用
+gpui/              GPUI Kit 版的组件和示例应用
 ```
 
 几条约定：

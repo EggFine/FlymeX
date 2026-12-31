@@ -1,0 +1,23 @@
+[package]
+name = "flymex-gallery"
+description = "Every FlymeX component for GPUI Kit, one page each"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish.workspace = true
+
+[features]
+default = ["gpui-pre", "x11"]
+gpui-pre = ["gpui-kit/gpui-pre", "flymex-gpui/gpui-pre"]
+gpui-fast = ["gpui-kit/gpui-fast", "flymex-gpui/gpui-fast"]
+x11 = ["gpui-kit/x11"]
+# Draws the pages to PNG files without a window.
+screenshots = ["gpui-kit/test-support", "dep:image"]
+
+[dependencies]
+flymex-gpui = { path = "../flymex-gpui", default-features = false }
+gpui-kit.workspace = true
+image = { version = "0.25", default-features = false, features = ["png"], optional = true }
