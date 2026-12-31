@@ -28,22 +28,29 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.SubcomposeLayout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
 /**
  * A page with its title bar. [actions] are in the menu behind the three dots, [bottomBar] stays above the keyboard.
- * [content] fills the space between them and gets the padding that keeps it clear of the system bars.
+ * [content] fills all of the page below the title, also behind [bottomBar] and the navigation bar, and gets the padding
+ * that keeps it clear of both.
  */
 @Composable
 fun FlymeScaffold(
@@ -57,8 +64,18 @@ fun FlymeScaffold(
     val c = LocalFlymeColors.current
     // What the app around this page already keeps clear of the system bars
     var consumed by remember { mutableStateOf(WindowInsets(0)) }
+    var barHeight by remember { mutableIntStateOf(0) }
     var menu by remember { mutableStateOf(false) }
     val toasts = remember { FlymeToasts() }
+    val foot = remember { FootInsets() }
+    val bar: @Composable () -> Unit = {
+        if (bottomBar != null) Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().onSizeChanged { barHeight = it.height }) { bottomBar() }
+    }
+    val page: @Composable () -> Unit = {
+        val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+        val insets = if (bottomBar == null) sides.union(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else sides
+        Box(Modifier.fillMaxSize()) { content(insets.exclude(consumed).union(foot).asPaddingValues()) }
+    }
     // Without the empty pointerInput a touch would reach a page that lies below this one
     Box(modifier.fillMaxSize().background(c.pageBackground).pointerInput(Unit) {}.onConsumedWindowInsetsChanged { consumed = it }) {
         CompositionLocalProvider(LocalFlymeToasts provides toasts) {
@@ -81,16 +98,32 @@ fun FlymeScaffold(
                         FlymeMenu(menu, LocalFlymeTexts.current.more, actions) { menu = false }
                     }
                 }
-                Box(Modifier.weight(1f).fillMaxWidth()) {
-                    val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
-                    val insets = if (bottomBar == null) sides.union(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else sides
-                    content(insets.exclude(consumed).asPaddingValues())
+                SubcomposeLayout(Modifier.weight(1f).fillMaxWidth()) { room ->
+                    val barPart = subcompose(Slot.BAR, bar).firstOrNull()?.measure(room.copy(minHeight = 0))
+                    // Has to be known before the content is measured. Only its layout reads this, so a moving bar composes nothing anew.
+                    foot.height = barPart?.height ?: 0
+                    val pagePart = subcompose(Slot.PAGE, page).first().measure(room)
+                    layout(room.maxWidth, room.maxHeight) {
+                        pagePart.place(0, 0)
+                        barPart?.place(0, room.maxHeight - barPart.height)
+                    }
                 }
-                if (bottomBar != null) Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) { bottomBar() }
             }
         }
-        FlymeToastHost(toasts)
+        FlymeToastHost(toasts, if (bottomBar == null) 0.dp else with(LocalDensity.current) { barHeight.toDp() })
     }
+}
+
+private enum class Slot { BAR, PAGE }
+
+/** What the bottom bar covers. */
+private class FootInsets : WindowInsets {
+    var height by mutableIntStateOf(0)
+
+    override fun getLeft(density: Density, layoutDirection: LayoutDirection) = 0
+    override fun getTop(density: Density) = 0
+    override fun getRight(density: Density, layoutDirection: LayoutDirection) = 0
+    override fun getBottom(density: Density) = height
 }
 
 /** 48 dp to touch around an icon that starts 20 dp from the edge. */

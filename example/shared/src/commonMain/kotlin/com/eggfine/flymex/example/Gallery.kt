@@ -18,6 +18,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
@@ -47,6 +49,7 @@ import com.eggfine.flymex.FlymeTexts
 import com.eggfine.flymex.FlymeTheme
 import com.eggfine.flymex.FlymeTimeSheet
 import com.eggfine.flymex.FlymeToggle
+import com.eggfine.flymex.LocalFlymeColors
 import com.eggfine.flymex.rememberFlymeToast
 import kotlin.math.roundToInt
 
@@ -68,7 +71,10 @@ fun Gallery(isDark: Boolean, onDarkChange: (Boolean) -> Unit, back: () -> Unit) 
         FlymeScaffold("FlymeX", back,
             actions = listOf(FlymeMenuItem("切换深色模式") { onDarkChange(!isDark) }, FlymeMenuItem("次数清零") { taps = 0 }),
             bottomBar = {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 12.dp), Alignment.Center) {
+                // The page runs on behind the bar. Its ground reaches below the navigation bar, to the edge of the screen.
+                val ground = LocalFlymeColors.current.pageBackground
+                Box(Modifier.fillMaxWidth().drawBehind { drawRect(ground, size = Size(size.width, size.height * 3)) }
+                    .padding(horizontal = 24.dp, vertical = 12.dp), Alignment.Center) {
                     FlymeFootButton("底部按钮") { taps++ }
                 }
             }

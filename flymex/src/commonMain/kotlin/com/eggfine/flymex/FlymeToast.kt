@@ -34,7 +34,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -66,8 +68,9 @@ fun rememberFlymeToast(): (text: String, done: Boolean) -> Unit {
 private val Fade = CubicBezierEasing(.65f, 0f, .35f, 1f)
 private val Grow = CubicBezierEasing(.3f, 1.15f, .3f, 1f)
 
+/** [bar] is the height of what stays at the bottom of the page. A message shows above it. */
 @Composable
-internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts) {
+internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
     val note = toasts.note ?: return
     val c = LocalFlymeColors.current
     val fade = remember(note) { Animatable(0f) }
@@ -102,7 +105,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts) {
         }
     } else {
         var single by remember(note) { mutableStateOf(true) }
-        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = 54.dp).then(panel)
+        Box(Modifier.align(Alignment.BottomCenter).navigationBarsPadding().imePadding().padding(bottom = max(54.dp, bar + 12.dp)).then(panel)
             .widthIn(min = 128.dp).padding(horizontal = 18.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
             FlymeText(note.text, if (c.isDark) Color.White else Color.Black, 14.sp, 20.sp, Modifier.widthIn(max = 284.dp),
                 FontWeight.Medium, maxLines = 3, align = if (single) TextAlign.Center else TextAlign.Start) { single = it.lineCount <= 1 }
