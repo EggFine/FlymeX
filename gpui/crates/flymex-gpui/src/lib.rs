@@ -8,26 +8,37 @@ compile_error!("flymex-gpui needs a GPUI engine: enable `gpui-pre` (the default)
 mod anim;
 mod badge;
 mod basics;
+mod bits;
 mod button;
 mod color;
 mod controls;
+mod entry;
 mod glyph;
 mod marks;
 mod menu;
 mod panel;
+mod picker;
+mod progress;
 mod scaffold;
+mod seek;
 mod slide;
 mod tabs;
 mod theme;
 mod toast;
 mod touch;
+mod wheel;
 mod window;
 
 pub use badge::{FlymeBadge, FlymeBadgeBox};
+pub use bits::{
+    FlymeEmpty, FlymeIconShape, FlymeLoadingSheet, FlymeNotice, FlymePageDots, FlymeRating,
+};
 pub use button::{FlymeButton, FlymeButtonLook, FlymeFootButton, FlymePanelButton};
+pub use color::{FlymeColorBar, FlymeColorItem, FlymeColorWindow, FlymeHues};
 pub use controls::{
     FlymeAction, FlymeArrow, FlymeChoice, FlymeCommand, FlymeGroup, FlymeSection, FlymeToggle,
 };
+pub use entry::{FlymeCodeInput, FlymeFold, FlymeFoldText};
 pub use glyph::{FlymeGlyph, FlymePen};
 pub use marks::{FlymeCheck, FlymeChips, FlymeRadio, FlymeRadioRow, FlymeWeekdays};
 pub use menu::{FlymeMenu, FlymeMenuItem, FlymeTip};
@@ -35,13 +46,21 @@ pub use panel::{
     FlymeActionSheet, FlymeChoiceSheet, FlymeDialogText, FlymeFootAction, FlymeOrderSheet,
     FlymePanelInput, FlymeSheet,
 };
+pub use picker::{
+    FlymePicker, FlymePickerBar, FlymePickerItem, FlymePickerWindow, FlymeSearchField,
+};
+pub use progress::{
+    FlymeLoading, FlymeProgressBar, FlymeProgressButton, FlymeProgressRing, FlymeProgressState,
+};
 pub use scaffold::{
     FlymeBottomBar, FlymeBottomItem, FlymeScaffold, FlymeSelectAction, FlymeSelectActions,
     FlymeSelectBar,
 };
+pub use seek::{FlymeSeekBar, FlymeStepBar};
 pub use tabs::{FlymeSlideTabs, FlymeTabs};
 pub use theme::{FlymeColors, FlymeLook, FlymeMode, FlymeTexts, FlymeTheme, FlymeTones};
 pub use toast::FlymeToast;
+pub use wheel::{FlymeDate, FlymeDateSheet, FlymeTimeSheet};
 pub use window::{FlymeScrim, FlymeWindow};
 
 /// Sets up GPUI Kit and the theme. Call it once, before the first window opens.

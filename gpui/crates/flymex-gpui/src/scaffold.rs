@@ -11,7 +11,6 @@ use crate::{
     anim::{How, Motion, bezier, ms, now, sub, sub_n},
     basics::{Change, Click, icon_button, medium, parent, text_button},
     glyph::icons,
-    menu::anchor,
     theme::{FlymeLook, FlymeTheme},
     toast::toast_host,
     touch::Touch,
@@ -693,9 +692,4 @@ impl RenderOnce for FlymeSelectBar {
                     .child(every),
             )
     }
-}
-
-/// Tells where `el` lies.
-pub(crate) fn watched(el: Div, place: Place) -> Div {
-    el.relative().child(anchor(place))
 }
