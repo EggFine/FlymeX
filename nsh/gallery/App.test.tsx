@@ -144,3 +144,68 @@ test("a choice row changes the language", async () => {
   await app.wait(600);
   expect(app.shows("text:深色模式")).toBe(true);
 });
+
+test("a wheel turns by the keys and by a press on a row, and the panel hands over the time", async () => {
+  const app = await at("FlymeTimeSheet", { platform: "macos" });
+  expect(app.shows("text:07:30")).toBe(true);
+  await app.press("text:Time");
+  await app.wait(600);
+  await app.press("text:08");
+  await app.wait(800);
+  expect(find(app, "h")?.value).toBe("8");
+  await app.keyboard.press("tab");
+  for (let i = 0; i < 8 && find(app, "h")?.value === "8"; i++) {
+    await app.keyboard.press("down");
+    await app.wait(800);
+    if (find(app, "h")?.value === "8") await app.keyboard.press("tab");
+  }
+  expect(find(app, "h")?.value).toBe("9");
+  await app.press("text:OK");
+  await app.wait(600);
+  expect(app.texts().some((it) => it.startsWith("09:"))).toBe(true);
+});
+
+test("the days follow the month", async () => {
+  const app = await at("FlymeDateSheet");
+  await app.press("text:Birthday");
+  await app.wait(600);
+  // From a leap year to the one after it: February 29 becomes the 28th.
+  await app.press("text:1997");
+  await app.wait(1000);
+  expect(app.shows("text:OK")).toBe(true);
+  await app.press("text:OK");
+  await app.wait(600);
+  expect(app.shows("text:Feb 28, 1997")).toBe(true);
+});
+
+test("a row is dragged to another place", async () => {
+  const app = await at("FlymeOrderSheet");
+  const before = app.texts().find((it) => it.startsWith("Wi-Fi, "));
+  expect(before).toBe("Wi-Fi, Bluetooth, Flashlight, Airplane mode");
+  await app.press(`text:${before}`);
+  await app.wait(600);
+  await app.drag("id:flyme-handle-wifi", { x: 0, y: 62 });
+  await app.wait(600);
+  await app.press("text:OK");
+  await app.wait(600);
+  expect(app.shows("text:Bluetooth, Wi-Fi, Flashlight, Airplane mode")).toBe(true);
+});
+
+test("a toast comes and goes by itself", async () => {
+  const app = await at("rememberFlymeToast");
+  await app.press("text:Done");
+  await app.wait(400);
+  expect(app.shows("id:flyme-toast")).toBe(true);
+  await app.wait(5000);
+  expect(app.shows("id:flyme-toast")).toBe(false);
+});
+
+test("an empty name can not be confirmed", async () => {
+  const app = await at("FlymePanelInput");
+  await app.press("text:Phone name");
+  await app.wait(600);
+  await app.clear("My phone");
+  await app.wait(100);
+  expect(app.shows("text:Enter a name")).toBe(true);
+  expect(app.enabled("text:OK")).toBe(false);
+});
