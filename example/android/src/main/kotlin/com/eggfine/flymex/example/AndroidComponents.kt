@@ -60,7 +60,10 @@ private fun AppIconPage(component: Component, back: () -> Unit) = Page(component
 @Composable
 private fun TickPage(component: Component, back: () -> Unit) = Page(component, back) {
     val context = LocalContext.current
-    val file by produceState<File?>(null) { value = withContext(Dispatchers.IO) { File(context.cacheDir, "tick.wav").apply { writeBytes(click()) } } }
+    // Without room for the file the page stays silent
+    val file by produceState<File?>(null) {
+        value = withContext(Dispatchers.IO) { runCatching { File(context.cacheDir, "tick.wav").apply { writeBytes(click()) } }.getOrNull() }
+    }
     val tick = rememberFlymeTick(file)
     var open by remember { mutableStateOf(false) }
     var time by remember { mutableStateOf(22 to 0) }

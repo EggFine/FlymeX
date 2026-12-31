@@ -217,7 +217,7 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 
 <br>
 
-可以，FlymeX 只依赖 Compose Foundation，不会带来 Material。`FlymeTheme` 会换掉里面的点按效果和文字选择颜色，所以 Material 组件放在它外面，或者在里面再套一层 `MaterialTheme`。
+可以，FlymeX 只依赖 Compose Foundation，不会带来 Material。`FlymeTheme` 会换掉里面的点按效果和文字选择颜色，所以请把 Material 组件放在它外面，或者在里面再套一层 `MaterialTheme`。
 
 </details>
 
