@@ -193,7 +193,7 @@ class FlymeStatesTest {
         }
         assertEquals(128 to false, place(200f, 220f))
         // Right below the status bar only the other side has room
-        assertEquals(60 to false, place(30f, 60f))
+        assertEquals(200 to false, place(30f, 200f))
         // And where neither has, it covers the text
         assertEquals(4 to false, place(30f, 460f))
         assertTrue(place(510f, 530f).second)
