@@ -31,6 +31,9 @@ import androidx.compose.ui.text.intl.Locale
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import com.eggfine.flymex.FlymeAction
 import com.eggfine.flymex.FlymeChoice
 import com.eggfine.flymex.FlymeGroup
@@ -66,9 +69,12 @@ internal val LocalChinese = staticCompositionLocalOf { false }
 @ReadOnlyComposable
 fun say(zh: String, en: String): String = if (LocalChinese.current) zh else en
 
-/** A list of all components. Each leads to a page on which it can be tried. [more] are those of the platform. */
+/**
+ * A list of all components. Each leads to a page on which it can be tried. [more] are those of the platform.
+ * Without [back] the list has no arrow, for a system on which apps do not close themselves.
+ */
 @Composable
-fun Gallery(state: GalleryState, back: () -> Unit, version: String? = null, more: List<Component> = emptyList()) {
+fun Gallery(state: GalleryState, back: (() -> Unit)?, version: String? = null, more: List<Component> = emptyList()) {
     val components = Components + more
     val scroll = rememberScrollState()
     CompositionLocalProvider(LocalChinese provides state.isChinese) {
@@ -81,7 +87,7 @@ fun Gallery(state: GalleryState, back: () -> Unit, version: String? = null, more
             }, label = "page") { open ->
                 if (open != null) open.page(open) { state.page = null }
                 // A second touch on the arrow of a page may land here while the list still moves in. It should not leave the app.
-                else FlymeScaffold("FlymeX", { if (!transition.isRunning) back() }, actions = listOf(
+                else FlymeScaffold("FlymeX", back?.let { leave -> { if (!transition.isRunning) leave() } }, actions = listOf(
                     FlymeMenuItem(say("切换深色模式", "Switch dark mode")) { state.isDark = !state.isDark },
                     FlymeMenuItem(say("English", "简体中文")) { state.isChinese = !state.isChinese }
                 )) { padding ->
@@ -91,6 +97,11 @@ fun Gallery(state: GalleryState, back: () -> Unit, version: String? = null, more
         }
     }
 }
+
+/** The gesture or the key of the system that leads from a page back to the list. */
+@Composable
+internal fun SystemBack(state: GalleryState) = NavigationBackHandler(rememberNavigationEventState(NavigationEventInfo.None),
+    isBackEnabled = state.page != null) { state.page = null }
 
 @Composable
 private fun Catalog(state: GalleryState, components: List<Component>, version: String?) {

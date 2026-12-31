@@ -10,7 +10,9 @@
 
 <a href="https://github.com/EggFine/FlymeX/releases"><img src="https://img.shields.io/github/v/release/EggFine/FlymeX?include_prereleases&display_name=release&style=flat-square&labelColor=0B1B38&color=206CFF&label=latest" alt="latest"></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-206CFF?style=flat-square&labelColor=0B1B38" alt="Android 8.0+">
-<img src="https://img.shields.io/badge/desktop-JVM%2017-3D86FF?style=flat-square&labelColor=0B1B38" alt="Desktop JVM 17">
+<img src="https://img.shields.io/badge/iOS%20%7C%20iPadOS%20%7C%20macOS-3D86FF?style=flat-square&labelColor=0B1B38" alt="iOS, iPadOS, macOS">
+<img src="https://img.shields.io/badge/Windows%20%7C%20Linux-JVM%2017-3D86FF?style=flat-square&labelColor=0B1B38" alt="Windows, Linux, JVM 17">
+<img src="https://img.shields.io/badge/web-Wasm%20%7C%20JS-3D86FF?style=flat-square&labelColor=0B1B38" alt="Web, Wasm or JS">
 <img src="https://img.shields.io/badge/Compose%20Multiplatform-1.13-3D86FF?style=flat-square&labelColor=0B1B38" alt="Compose Multiplatform 1.13">
 <a href="../LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-2BA8D8?style=flat-square&labelColor=0B1B38" alt="Apache-2.0"></a>
 
@@ -165,13 +167,21 @@ Every release comes with the SHA-256 of its APK, so that you can check the file.
 
 ## Setup
 
-FlymeX runs on **Android 8.0 (API 26)** or later and on the **desktop (JVM 17)**. It is not on Maven yet. Use it as a composite build: put this repository beside the one of your app and add
+| Platform | Kotlin target | Needs |
+| :-- | :-- | :-- |
+| Android | `android` | Android 8.0 (API 26) or later |
+| iOS, iPadOS | `iosArm64`, `iosSimulatorArm64` | A Mac with Xcode to build |
+| macOS | `macosArm64`, or `jvm` | Apple silicon and a Mac with Xcode to build for `macosArm64` |
+| Windows, Linux | `jvm` | JVM 17 |
+| Web | `wasmJs`, `js` | A browser with WasmGC for `wasmJs`, `js` for older ones |
+
+FlymeX is not on Maven yet. Use it as a composite build: put this repository beside the one of your app and add
 
 ```kotlin
 // settings.gradle.kts
 includeBuild("../FlymeX")
 
-// build.gradle.kts of the app module
+// build.gradle.kts of the app module. For several platforms this goes into the dependencies of commonMain
 dependencies {
     implementation("com.eggfine.flymex:flymex:0.2.0")
 }
@@ -222,11 +232,25 @@ What the components say by themselves, such as OK, Search and Loading, is in Eng
 </details>
 
 <details>
-<summary><b>What is different on the desktop</b></summary>
+<summary><b>What differs between the platforms</b></summary>
 
 <br>
 
-There is no haptic feedback, messages outside of a page are not shown, and app icons and the sound of the wheels are missing. In pickers, rare Chinese characters and letters like Ø and Ł are listed under #.
+- **App icons and the sound of the wheels** are there on Android only.
+- **Haptic feedback** is there on phones, but not on the desktop and the web.
+- **Messages outside of a page** are shown on Android only. Show them from within a `FlymeScaffold`.
+- **The menu for selected text** has the look of Flyme on Android and on the desktop (JVM). iOS, macOS (`macosArm64`) and the web keep the menu of Compose, which on iOS is that of the system.
+- **Initial letters in pickers**: on the desktop (JVM) and the web, rare Chinese characters and letters like Ø and Ł are listed under #.
+- **Chinese on the web**: a browser does not give its fonts to a web app. Compose downloads the Noto fonts it needs, so such text takes a moment to appear for the first time.
+
+</details>
+
+<details>
+<summary><b>My first page has nothing to go back to</b></summary>
+
+<br>
+
+Pass `null` as `back` of the `FlymeScaffold`, and the title bar has no arrow. This is what the first page of an app on iOS or the web needs, since such apps do not close themselves.
 
 </details>
 
@@ -254,17 +278,24 @@ You need JDK 21 and Android SDK 37.2.
 
 ```shell
 ./gradlew :example:shared:run              # open the example app on the desktop
-./gradlew :example:android:installDebug    # install it on a phone
+./gradlew :example:android:installDebug    # install it on an Android phone
+./gradlew :example:shared:wasmJsBrowserDevelopmentRun             # open it in a browser
+./gradlew :example:shared:runDebugExecutableMacosArm64            # open it on a Mac without a JVM
 ./gradlew desktopTest                      # run the tests and draw every page into example/shared/build/screenshots
+./gradlew :flymex:wasmJsBrowserTest        # run the same tests again in Chrome
+./gradlew :flymex:iosSimulatorArm64Test    # and in the simulator of an iPhone, needs a Mac
 ./gradlew :example:shared:readmeImages     # draw the pictures of this page and the launcher icon again, needs the fonts Roboto and Noto Sans CJK SC
 ```
+
+For an iPhone or iPad, open `example/ios/FlymeX.xcodeproj` in Xcode, choose your team and run it.
 
 An app that you build yourself has another signature than the released one. Neither can be installed over the other.
 
 ```
-flymex/            The library. Components are in commonMain, what differs by platform in androidMain and desktopMain
-example/shared/    The pages of the example app, which also run on the desktop
+flymex/            The library. Components are in commonMain, what all platforms but Android share is in skikoMain, the rest in a directory per platform
+example/shared/    The pages of the example app, which also run on the desktop, on a Mac and in a browser
 example/android/   Puts these pages into an Android app
+example/ios/       Puts these pages into an app for iPhone and iPad
 ```
 
 A few rules:

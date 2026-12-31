@@ -13,7 +13,7 @@ pluginManagement {
 }
 
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    // Projects may add their own: Kotlin does so for the tools that build for the web
     repositories {
         google()
         mavenCentral()
