@@ -61,7 +61,7 @@ fun FlymeSection(label: String, modifier: Modifier = Modifier) = FlymeText(label
     FontWeight.Medium)
 
 @Composable
-private fun FlymeRow(title: String, summary: String?, modifier: Modifier, interaction: Modifier, trailing: @Composable () -> Unit) {
+internal fun FlymeRow(title: String, summary: String?, modifier: Modifier, interaction: Modifier, trailing: @Composable () -> Unit) {
     val c = LocalFlymeColors.current
     Row(modifier.fillMaxWidth()
         .then(LocalFlymeRowModifier.current(title))
