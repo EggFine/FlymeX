@@ -48,4 +48,12 @@ class FlymePopupPositionTest {
         val low = roomy.calculatePosition(IntRect(324, 700, 372, 748), IntSize(380, 820), LayoutDirection.Ltr, whole)
         assertEquals(700 - 16, low.y + 22 + panel.height)
     }
+
+    /** A phone on its side: the menu fits below its button, only its shadow does not. */
+    @Test
+    fun aLowWindowCutsTheShadowNotTheMenu() {
+        val roomy = FlymePopupPosition(22, 24, 24, 14, 16, 60)
+        val menu = roomy.calculatePosition(IntRect(780, 24, 828, 72), IntSize(852, 393), LayoutDirection.Ltr, IntSize(168 + 82, 192 + 82))
+        assertEquals(72 + 16, menu.y + 22)
+    }
 }

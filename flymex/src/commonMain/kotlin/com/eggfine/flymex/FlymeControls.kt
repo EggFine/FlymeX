@@ -25,6 +25,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -101,6 +102,8 @@ fun FlymeToggle(
     val slide = remember { Animatable(if (checked) 1f else 0f) }
     // Counts the drags, so that a switch whose change is refused goes back
     var drags by remember { mutableIntStateOf(0) }
+    // Where the finger has it, the thumb may be a frame behind
+    var pulled by remember { mutableFloatStateOf(0f) }
     LaunchedEffect(checked, drags) {
         slide.animateTo(if (checked) 1f else 0f, spring(dampingRatio = if (checked) .81f else .69f, stiffness = 570f))
     }
@@ -117,14 +120,18 @@ fun FlymeToggle(
         Box(
             Modifier.size(40.dp, 22.dp).background(track, CircleShape)
                 .draggable(
-                    state = rememberDraggableState { delta -> scope.launch { slide.snapTo((slide.value + delta / travel).coerceIn(0f, 1f)) } },
+                    state = rememberDraggableState { delta ->
+                        pulled = (pulled + delta / travel).coerceIn(0f, 1f)
+                        scope.launch { slide.snapTo(pulled) }
+                    },
                     orientation = Orientation.Horizontal, enabled = enabled, reverseDirection = rtl,
+                    onDragStarted = { pulled = slide.value.coerceIn(0f, 1f) },
                     onDragStopped = { speed ->
-                        val next = if (abs(speed) > fling) speed > 0 else slide.value > .5f
-                        // Under a finger it stands at its end at once, only a tap lets it swing
-                        slide.snapTo(if (next) 1f else 0f)
+                        val next = if (abs(speed) > fling) speed > 0 else pulled > .5f
                         change(next)
                         drags++
+                        // Under a finger it stands at its end at once, only a tap lets it swing
+                        slide.snapTo(if (next) 1f else 0f)
                     }
                 ).padding(4.dp),
             contentAlignment = Alignment.CenterStart

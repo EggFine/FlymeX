@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -67,6 +69,7 @@ fun rememberFlymeToast(): (text: String, done: Boolean) -> Unit {
 
 private val Fade = CubicBezierEasing(.65f, 0f, .35f, 1f)
 private val Grow = CubicBezierEasing(.3f, 1.15f, .3f, 1f)
+private val Shadow = 60.dp
 
 /** [bar] is the height of what stays at the bottom of the page. A message shows above it. */
 @Composable
@@ -86,12 +89,17 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
         if (toasts.note === note) toasts.note = null
     }
     val shape = RoundedCornerShape(if (note.done) 16.dp else 8.dp)
-    val panel = Modifier.graphicsLayer {
+    val panel = Modifier.layout { inner, room ->
+        // The shadow fades with the panel, so it needs room in the same layer, but none on the page
+        val edge = Shadow.roundToPx()
+        val whole = inner.measure(room.offset(2 * edge, 2 * edge))
+        layout(whole.width - 2 * edge, whole.height - 2 * edge) { whole.place(-edge, -edge) }
+    }.graphicsLayer {
         alpha = fade.value
         scaleX = grow.value
         scaleY = grow.value
         clip = false
-    }.shadow(60.dp, shape, ambientColor = Color.Black, spotColor = Color(0xC8000000))
+    }.padding(Shadow).shadow(Shadow, shape, ambientColor = Color.Black, spotColor = Color(0xC8000000))
         .background(c.cardSurface, shape).border(.5.dp, c.divider, shape).semantics { liveRegion = LiveRegionMode.Polite }
     if (note.done) {
         val brand = LocalFlymeTones.current.onBrand
