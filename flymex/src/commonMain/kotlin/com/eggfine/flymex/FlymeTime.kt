@@ -94,7 +94,7 @@ private fun Wheel(state: LazyListState, count: Int, unit: String, onTick: () -> 
     val feel = rememberClockTick()
     val tick by rememberUpdatedState { feel(); onTick() }
     val scope = rememberCoroutineScope()
-    val pale = c.primaryText.copy(.1f)
+    val pale = if (c.isDark) Color(0x1AFFFFFF) else Color(0x1A000000)
     val pixels = with(LocalDensity.current) { WheelRow.toPx() }
     val now by remember(state) { derivedStateOf { state.middle.mod(count) } }
     LaunchedEffect(state) {
@@ -126,6 +126,6 @@ private fun Wheel(state: LazyListState, count: Int, unit: String, onTick: () -> 
                 }
             }
         }
-        FlymeText(unit, c.primaryText, 12.sp, 14.sp, Modifier.align(Alignment.CenterStart).padding(start = 66.dp, top = 9.dp), FontWeight.Bold, maxLines = 1)
+        FlymeText(unit, c.primaryText, 12.dp.asText(), 14.dp.asText(), Modifier.align(Alignment.CenterStart).padding(start = 66.dp, top = 9.dp), FontWeight.Bold, maxLines = 1)
     }
 }
