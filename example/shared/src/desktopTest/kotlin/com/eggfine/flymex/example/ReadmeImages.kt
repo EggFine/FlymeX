@@ -89,7 +89,8 @@ private val Pictures = mapOf(
     "pages" to listOf("menu", "tabs", "foot-button", "toast-done"),
     "lists" to listOf("rows", "choice", "seek-bar", "check"),
     "panels" to listOf("dialog", "input", "actions", "order"),
-    "more" to listOf("time", "pick-several", "color", "theme")
+    "more" to listOf("time", "pick-several", "color", "window"),
+    "rest" to listOf("group", "loading", "toast", "theme")
 )
 
 private class Phone(val screen: ImageBitmap, val name: String, val api: String)

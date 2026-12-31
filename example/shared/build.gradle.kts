@@ -35,7 +35,7 @@ kotlin {
 val desktopTest = tasks.named<Test>("desktopTest") {
     outputs.dir(layout.buildDirectory.dir("screenshots"))
     // ComponentsTest reads the library
-    inputs.dir(rootProject.file("flymex/src/commonMain")).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(rootProject.file("flymex/src"), rootProject.file("example/android/src/main/kotlin")).withPathSensitivity(PathSensitivity.RELATIVE)
     exclude("**/*ReadmeImages*")
     maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(3, 6)
 }

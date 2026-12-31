@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import com.eggfine.flymex.FlymeAction
 import com.eggfine.flymex.FlymeColorBar
@@ -47,7 +48,7 @@ import com.eggfine.flymex.LocalFlymeTones
 private val Cities = listOf("北京" to "Beijing", "Berlin" to "Berlin", "沧州" to "Cangzhou", "成都" to "Chengdu", "大连" to "Dalian",
     "福州" to "Fuzhou", "广州" to "Guangzhou", "杭州" to "Hangzhou", "合肥" to "Hefei", "济南" to "Jinan", "昆明" to "Kunming",
     "兰州" to "Lanzhou", "南京" to "Nanjing", "Paris" to "Paris", "青岛" to "Qingdao", "上海" to "Shanghai", "深圳" to "Shenzhen",
-    "天津" to "Tianjin", "Tokyo" to "Tokyo", "武汉" to "Wuhan", "西安" to "Xi’an", "厦门" to "Xiamen", "银川" to "Yinchuan",
+    "天津" to "Tianjin", "Tokyo" to "Tokyo", "武汉" to "Wuhan", "西安" to "Xi'an", "厦门" to "Xiamen", "银川" to "Yinchuan",
     "郑州" to "Zhengzhou", "珠海" to "Zhuhai")
 
 @Composable
@@ -81,12 +82,13 @@ internal fun WindowPage(component: Component, back: () -> Unit) = Page(component
     FlymeWindow(open, { open = false }, enter = { shown.animateTo(1f, tween(250)) }, leave = { shown.animateTo(0f, tween(180)) }) {
         FlymeScrim(LocalFlymeTones.current.dim, { shown.value }) { open = false }
         Box(Modifier.fillMaxSize().padding(horizontal = 48.dp), Alignment.Center) {
+            // Without the empty pointerInput a touch on the card would reach the shade and close the window
             Column(Modifier.widthIn(max = 320.dp).graphicsLayer {
                 alpha = shown.value
                 scaleX = .9f + .1f * shown.value
                 scaleY = scaleX
-            }.background(LocalFlymeTones.current.picker, RoundedCornerShape(20.dp)).padding(24.dp), Arrangement.spacedBy(20.dp)) {
-                FlymeDialogText(say("遮罩、圆角和缩放动画都写在示例里，不属于组件库。", "The shade, the corners and the motion come from this example, not from the library."))
+            }.background(LocalFlymeTones.current.picker, RoundedCornerShape(20.dp)).pointerInput(Unit) {}.padding(24.dp), Arrangement.spacedBy(20.dp)) {
+                FlymeDialogText(say("圆角、动画和内容写在示例里，组件库只提供窗口和遮罩。", "The corners, the motion and the content come from this example. The library brings the window and the shade."))
                 FlymePanelButton(say("关闭", "Close"), { open = false }, Modifier.fillMaxWidth(), primary = true)
             }
         }
@@ -102,7 +104,7 @@ internal fun ColorPage(component: Component, back: () -> Unit) = Page(component,
     FlymeGroup { FlymeColorItem(say("强调色", "Accent color"), color) { color = it } }
     FlymeSection(say("色轮", "Color wheel"))
     FlymeGroup {
-        FlymeAction(say("直接打开色轮", "Open the wheel"), "#" + color.toArgb().toUInt().toString(16).drop(2).uppercase(), {
+        FlymeAction(say("直接打开色轮", "Open the wheel"), code(color), {
             Box(Modifier.size(24.dp).background(color, CircleShape))
         }) { open = true }
     }
@@ -135,7 +137,13 @@ internal fun ThemePage(component: Component, back: () -> Unit) = Page(component,
     }
 }
 
+/** As the color window writes it: with the alpha only where there is one. */
+private fun code(color: Color): String {
+    val argb = color.toArgb().toUInt().toString(16).padStart(8, '0').uppercase()
+    return "#" + argb.removePrefix("FF").takeIf { it.length == 6 }.let { it ?: argb }
+}
+
 @Composable
-private fun Tone(name: String, color: Color) = FlymeAction(name, "#" + color.toArgb().toUInt().toString(16).padStart(8, '0').uppercase(), {
+private fun Tone(name: String, color: Color) = FlymeAction(name, code(color), {
     Box(Modifier.size(32.dp).background(color, CircleShape).border(1.dp, LocalFlymeColors.current.divider, CircleShape))
 })

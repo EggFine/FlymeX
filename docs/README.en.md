@@ -39,7 +39,7 @@ A theme and a set of controls in the style of Flyme, ready to use in Compose app
 
 ## Components
 
-Sizes, colors and motion follow the system settings of Flyme 12.7, written anew in Kotlin. Every component has a light and a dark look.
+Sizes, colors and motion follow the system settings of Flyme 12.7, reimplemented in Kotlin. Every component has a light and a dark look.
 
 **Pages**
 
@@ -65,9 +65,9 @@ Sizes, colors and motion follow the system settings of Flyme 12.7, written anew 
 
 **Panels**
 
-- **Dialogs, text input, actions**: they rise from the bottom of the screen. Dangerous actions are red, and a text field can say below what is wrong
+- **Dialogs, text input, actions**: they rise from the bottom of the screen. Dangerous actions are red, and a text field can show an error below
 - **Reordering**: drag the handles to change the order
-- **Time**: two wheels that go round and round
+- **Time**: two endlessly scrolling wheels
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/panels-en-dark.webp">
@@ -83,13 +83,18 @@ Sizes, colors and motion follow the system settings of Flyme 12.7, written anew 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/more-en-dark.webp">
-  <img src="images/more-en-light.webp" alt="Four more pages: the wheels for the time, a picker with several cities chosen, the color picker, and the colors of the theme" width="100%">
+  <img src="images/more-en-light.webp" alt="Four more pages: the wheels for the time, a picker with several cities chosen, the color picker, and a window made by the example" width="100%">
 </picture>
 
 <details>
 <summary><b>All components and their names</b></summary>
 
 <br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/rest-en-dark.webp">
+  <img src="images/rest-en-light.webp" alt="The other four pages: cards with headers, loading, a message at the bottom, and the colors of the theme" width="100%">
+</picture>
 
 | Group | Component | Name |
 | :-- | :-- | :-- |
@@ -212,7 +217,7 @@ The content of a `FlymeScaffold` runs on behind the bottom bar and the navigatio
 
 <br>
 
-Yes. FlymeX depends on Compose Foundation only. It does not bring Material along and leaves the Material components of your app alone.
+Yes. FlymeX depends on Compose Foundation only and does not bring Material along. `FlymeTheme` replaces the look of touches and the colors of selected text for everything inside it, so keep Material components outside of it or put another `MaterialTheme` around them.
 
 </details>
 

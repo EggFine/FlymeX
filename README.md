@@ -67,7 +67,7 @@
 
 - **对话、输入、操作列表**：从屏幕底部升起，危险的操作显示为红色，输入框下面可以显示错误
 - **排序**：拖动手柄调整顺序
-- **时间**：两个可以一直转的拨轮
+- **时间**：两个可以循环滚动的拨轮
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/panels-dark.webp">
@@ -83,13 +83,18 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/more-dark.webp">
-  <img src="docs/images/more-light.webp" alt="另外四个页面：时间拨轮，多选城市，选颜色，以及主题里的颜色" width="100%">
+  <img src="docs/images/more-light.webp" alt="另外四个页面：时间拨轮，多选城市，选颜色，以及一个自己做的窗口" width="100%">
 </picture>
 
 <details>
 <summary><b>全部组件和名称</b></summary>
 
 <br>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/rest-dark.webp">
+  <img src="docs/images/rest-light.webp" alt="其余四个页面：卡片和分组标题，加载提示，底部的提示条，以及主题里的颜色" width="100%">
+</picture>
 
 | 分类 | 组件 | 名称 |
 | :-- | :-- | :-- |
@@ -176,7 +181,7 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 
 <br>
 
-组件自己要说的话，例如「确定」「搜索」「正在加载」，默认是英文。把翻译好的文字放进 `FlymeTexts`，传给 `FlymeTheme` 就可以了。
+组件自带的文字，例如「确定」「搜索」「正在加载」，默认是英文。把翻译好的文字放进 `FlymeTexts`，传给 `FlymeTheme` 就可以了。
 
 </details>
 
@@ -212,7 +217,7 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 
 <br>
 
-可以。FlymeX 只依赖 Compose Foundation，不会带来 Material，也不影响应用里已有的 Material 组件。
+可以，FlymeX 只依赖 Compose Foundation，不会带来 Material。`FlymeTheme` 会换掉里面的点按效果和文字选择颜色，所以 Material 组件放在它外面，或者在里面再套一层 `MaterialTheme`。
 
 </details>
 

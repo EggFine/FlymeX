@@ -31,9 +31,13 @@ internal const val SHOT_HEIGHT = 2280
 /** How a shot opens what lies above its page, and how to tell that it did. */
 internal enum class Opens { NOTHING, WINDOW, MESSAGE }
 
-/** One picture of the gallery. [page] is a part of the [Component.api] of its page, null stands for the list. */
+/**
+ * One picture of the gallery. [page] is a part of the [Component.api] of its page, null stands for the list. What never
+ * stops to move, as on a page that [turns], would otherwise be left out by the test and stay as it starts.
+ */
 internal class Shot(
-    val name: String, val page: String?, val opens: Opens = Opens.NOTHING, val steps: SkikoComposeUiTest.(say: (String, String) -> String) -> Unit = {}
+    val name: String, val page: String?, val opens: Opens = Opens.NOTHING, val turns: Boolean = false,
+    val steps: SkikoComposeUiTest.(say: (String, String) -> String) -> Unit = {}
 )
 
 /** With a finger. A mouse would stay there and leave the row marked. */
@@ -51,7 +55,7 @@ internal val Shots: List<Shot> = listOf(
     Shot("foot-button", "FlymeFootButton"),
     Shot("toast", "rememberFlymeToast", Opens.MESSAGE) { say -> touch(say("一句话", "A few words")) },
     Shot("toast-done", "rememberFlymeToast", Opens.MESSAGE) { say -> touch(say("完成", "Done")) },
-    Shot("loading", "FlymeLoading"),
+    Shot("loading", "FlymeLoading", turns = true),
     Shot("group", "FlymeGroup"),
     Shot("toggle", "FlymeToggle"),
     Shot("rows", "FlymeAction,"),
@@ -87,8 +91,10 @@ internal fun Shot.take(isDark: Boolean, isChinese: Boolean, use: (ImageBitmap) -
         setContent { Gallery(state, back = {}) }
         if (page != null) {
             val component = Components.single { page in it.api }
-            onNodeWithText(component.api).performScrollTo().touch()
-            waitForIdle()
+            onNodeWithText(component.api).performScrollTo()
+            if (turns) mainClock.autoAdvance = false
+            onNodeWithText(component.api).touch()
+            if (turns) mainClock.advanceTimeBy(1000) else waitForIdle()
             onNodeWithText(if (isChinese) component.aboutZh else component.aboutEn).assertIsDisplayed()
         }
         // A message goes again by itself
@@ -96,7 +102,7 @@ internal fun Shot.take(isDark: Boolean, isChinese: Boolean, use: (ImageBitmap) -
         steps { zh, en -> if (isChinese) zh else en }
         // A touch that missed its row would still give a picture
         when (opens) {
-            Opens.NOTHING -> waitForIdle()
+            Opens.NOTHING -> if (!turns) waitForIdle()
             Opens.WINDOW -> {
                 waitForIdle()
                 assertTrue(onAllNodes(isRoot()).fetchSemanticsNodes().size > 1, "$name did not open")

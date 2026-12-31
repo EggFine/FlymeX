@@ -61,6 +61,8 @@ internal fun BottomBar(content: @Composable () -> Unit) {
 internal fun TabsPage(component: Component, back: () -> Unit) = Page(component, back) {
     var two by remember { mutableIntStateOf(0) }
     var three by remember { mutableIntStateOf(1) }
+    var calls by remember { mutableStateOf(true) }
+    var keys by remember { mutableStateOf(false) }
     FlymeTabs(listOf(say("铃声", "Sound"), say("振动", "Vibration")), two) { two = it }
     if (two == 0) {
         FlymeSection(say("铃声", "Sound"))
@@ -71,8 +73,6 @@ internal fun TabsPage(component: Component, back: () -> Unit) = Page(component, 
     } else {
         FlymeSection(say("振动", "Vibration"))
         FlymeGroup {
-            var calls by remember { mutableStateOf(true) }
-            var keys by remember { mutableStateOf(false) }
             FlymeToggle(say("来电时振动", "Vibrate for calls"), checked = calls) { calls = it }
             FlymeToggle(say("触摸时振动", "Vibrate on touch"), checked = keys) { keys = it }
         }
@@ -108,7 +108,7 @@ private fun ToastRows() {
     val toast = rememberFlymeToast()
     val copied = say("已复制到剪贴板", "Copied")
     val saved = say("已保存", "Saved")
-    val long = say("没有连接网络，稍后会自动重试。你也可以在设置里手动刷新。", "There is no network. It tries again by itself later, or you can refresh it in the settings.")
+    val long = say("没有连接网络，稍后会自动重试。你也可以在设置里手动刷新。", "No network connection. It will retry automatically, or you can refresh in Settings.")
     FlymeSection(say("在底部", "At the bottom"))
     FlymeGroup {
         FlymeAction(say("一句话", "A few words")) { toast(copied, false) }

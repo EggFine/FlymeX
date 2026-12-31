@@ -80,7 +80,8 @@ fun Gallery(state: GalleryState, back: () -> Unit, version: String? = null, more
                     .apply { targetContentZIndex = if (leaves) 0f else 1f }
             }, label = "page") { open ->
                 if (open != null) open.page(open) { state.page = null }
-                else FlymeScaffold("FlymeX", back, actions = listOf(
+                // A second touch on the arrow of a page may land here while the list still moves in. It should not leave the app.
+                else FlymeScaffold("FlymeX", { if (!transition.isRunning) back() }, actions = listOf(
                     FlymeMenuItem(say("切换深色模式", "Switch dark mode")) { state.isDark = !state.isDark },
                     FlymeMenuItem(say("English", "简体中文")) { state.isChinese = !state.isChinese }
                 )) { padding ->
