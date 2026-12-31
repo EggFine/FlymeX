@@ -34,7 +34,7 @@ export interface FlymeTones {
   readonly spot: string;
 }
 
-// Colours are written as #RRGGBBAA, in Kotlin the alpha comes first. scripts/check-colors.ts compares both.
+// Colours are written as #RRGGBBAA, in Kotlin the alpha comes first. scripts/check-colors.mjs compares both.
 export const FlymeColors: { readonly Light: FlymeColors; readonly Dark: FlymeColors } = {
   Light: {
     isDark: false,

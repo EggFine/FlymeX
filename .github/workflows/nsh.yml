@@ -1,0 +1,55 @@
+name: NSH
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'nsh/**'
+      - 'flymex/src/commonMain/kotlin/com/eggfine/flymex/FlymeTheme.kt'
+      - '.github/workflows/nsh.yml'
+  pull_request:
+    paths:
+      - 'nsh/**'
+      - 'flymex/src/commonMain/kotlin/com/eggfine/flymex/FlymeTheme.kt'
+      - '.github/workflows/nsh.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: nsh-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NSH_RELEASE: v0.12.0
+
+jobs:
+  nsh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      # The sums stand here too, so a release changed later does not get in
+      - name: Install NSH
+        working-directory: ${{ runner.temp }}
+        run: |
+          for name in nsh-linux-x86_64 nsh-web; do
+            curl -fsSLO --retry 3 "https://github.com/longbridge/nsh/releases/download/$NSH_RELEASE/$name.tar.gz"
+            curl -fsSLO --retry 3 "https://github.com/longbridge/nsh/releases/download/$NSH_RELEASE/$name.tar.gz.sha256"
+            sha256sum --check "$name.tar.gz.sha256"
+          done
+          sha256sum --check <<'SUMS'
+          51bfac1ad4a0cda659142aa786fb90de2f141ef26c8c93571348c13a9a693cb0  nsh-linux-x86_64.tar.gz
+          40ea13cb20c3de7aa9c103f639432f640dee311004269d7ddad4e6844d29136a  nsh-web.tar.gz
+          SUMS
+          for name in nsh-linux-x86_64 nsh-web; do tar -xzf "$name.tar.gz"; done
+          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+      - name: Compare the colors with the Kotlin library
+        run: node nsh/scripts/check-colors.mjs
+      - run: nsh check
+        working-directory: nsh/gallery
+      - run: nsh test
+        working-directory: nsh/gallery
+      - run: nsh package --target web
+        working-directory: nsh/gallery
