@@ -192,7 +192,7 @@ fun FlymeOrderSheet(
                                 }
                             }
                         }) {
-                            for (i in -1..1) drawRoundRect(strong, center + Offset(-8.dp.toPx(), (i * 5 - .9f).dp.toPx()), Size(16.dp.toPx(), 1.8.dp.toPx()),
+                            for (i in -1..1) drawRoundRect(strong, center + Offset(-8.9.dp.toPx(), (i * 5 - .9f).dp.toPx()), Size(17.8.dp.toPx(), 1.8.dp.toPx()),
                                 CornerRadius(.5.dp.toPx()))
                         }
                     }
