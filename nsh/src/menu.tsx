@@ -12,7 +12,7 @@ export interface FlymeMenuItem {
 }
 
 export interface FlymeMenuProps {
-  /** A screen reader announces the menu as this. */
+  /** What the menu is called. NSH cannot name a menu for a screen reader yet, so for now it only hears the lines. */
   title: string;
   items: readonly FlymeMenuItem[];
   /** What opens the menu. Without one it hangs from the view it is put in, and `show` opens it. */
