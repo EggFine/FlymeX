@@ -54,7 +54,7 @@ internal fun ScaffoldPage(component: Component, back: () -> Unit) {
 internal fun BottomBar(content: @Composable () -> Unit) {
     val ground = LocalFlymeColors.current.pageBackground
     Box(Modifier.fillMaxWidth().drawBehind { drawRect(ground, size = Size(size.width, size.height * 3)) }
-        .padding(horizontal = 24.dp, vertical = 12.dp), Alignment.Center) { content() }
+        .padding(horizontal = 52.dp, vertical = 12.dp), Alignment.Center) { content() }
 }
 
 @Composable
