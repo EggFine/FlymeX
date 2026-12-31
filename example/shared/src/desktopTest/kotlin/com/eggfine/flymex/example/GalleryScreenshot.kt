@@ -4,13 +4,17 @@ package com.eggfine.flymex.example
 
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.asSkiaBitmap
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.compose.ui.test.v2.runSkikoComposeUiTest
 import androidx.compose.ui.unit.Density
 import java.io.File
@@ -50,11 +54,14 @@ class WindowScreenshot {
 private fun popup(name: String, row: String?, then: Steps = {}) = draw(name) {
     onNodeWithText("弹出").performClick()
     if (row != null) onNodeWithText(row).performScrollTo()
+    // The last rows would be left behind the button
+    if (name.startsWith("toast")) onNodeWithText(row!!).performTouchInput { swipeUp(endY = -800f) }
     waitForIdle()
     // A message goes again by itself
     if (name.startsWith("toast")) mainClock.autoAdvance = false
     if (row != null) onNodeWithText(row).performClick()
     then()
+    if (name.startsWith("toast")) onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)).assertExists()
 }
 
 private fun draw(name: String, open: Steps) = listOf("light" to false, "dark" to true).forEach { (mode, dark) ->

@@ -3,6 +3,9 @@ package com.eggfine.flymex
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +30,7 @@ import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOn
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -172,5 +176,45 @@ class FlymeControlsTest {
         setContent { FlymeTheme(isDark = false, texts = FlymeTexts(back = "返回")) { FlymeScaffold("Page", { left++ }) {} } }
         onNodeWithContentDescription("返回").performClick()
         assertEquals(1, left)
+    }
+
+    @Test
+    fun pageRunsOnBehindTheBottomBar() = runComposeUiTest {
+        var tall by mutableStateOf(false)
+        var foot = 0.dp
+        setContent {
+            FlymeTheme(isDark = false) {
+                Box(Modifier.size(400.dp, 600.dp).testTag("window")) {
+                    FlymeScaffold("Page", {}, bottomBar = { Box(Modifier.fillMaxWidth().height(if (tall) 90.dp else 50.dp)) }) { padding ->
+                        foot = padding.calculateBottomPadding()
+                        Box(Modifier.fillMaxSize().testTag("content"))
+                    }
+                }
+            }
+        }
+        val window = onNodeWithTag("window").getUnclippedBoundsInRoot()
+        assertEquals(window.bottom, onNodeWithTag("content").getUnclippedBoundsInRoot().bottom)
+        assertEquals(50.dp, foot)
+        tall = true
+        waitForIdle()
+        assertEquals(90.dp, foot)
+    }
+
+    @Test
+    fun messageShowsAboveATallBottomBar() = runComposeUiTest {
+        mainClock.autoAdvance = false
+        setContent {
+            FlymeTheme(isDark = false) {
+                Box(Modifier.size(400.dp, 600.dp)) {
+                    FlymeScaffold("Page", {}, bottomBar = { Box(Modifier.fillMaxWidth().height(120.dp).testTag("bar")) }) {
+                        val toast = rememberFlymeToast()
+                        FlymeCommand("Show") { toast("Message", false) }
+                    }
+                }
+            }
+        }
+        onNodeWithText("Show").performClick()
+        mainClock.advanceTimeBy(1000)
+        assertTrue(onNodeWithText("Message").getUnclippedBoundsInRoot().bottom < onNodeWithTag("bar").getUnclippedBoundsInRoot().top)
     }
 }
