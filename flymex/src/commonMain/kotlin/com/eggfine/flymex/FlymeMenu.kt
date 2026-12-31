@@ -3,11 +3,12 @@ package com.eggfine.flymex
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Easing
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.WindowInsets
@@ -26,11 +27,14 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
@@ -54,10 +58,11 @@ import kotlinx.coroutines.launch
 
 /**
  * Hangs a panel from its button. [inset] is empty room around the panel, [margin] the distance of the panel
- * itself from the end of the button, [gap] the distance below it.
+ * itself from the end of the button, [gap] the distance below it. Below the panel the empty room is [foot] high.
  */
 internal class FlymePopupPosition(
-    private val inset: Int, private val top: Int, private val bottom: Int, private val margin: Int = inset, private val gap: Int = 0
+    private val inset: Int, private val top: Int, private val bottom: Int, private val margin: Int = inset, private val gap: Int = 0,
+    private val foot: Int = inset
 ) : PopupPositionProvider {
     override fun calculatePosition(
         anchorBounds: IntRect, windowSize: IntSize, layoutDirection: LayoutDirection, popupContentSize: IntSize
@@ -71,7 +76,7 @@ internal class FlymePopupPosition(
         val below = anchorBounds.bottom + gap - inset
         val y = when {
             below <= high -> below
-            anchorBounds.top - gap - h + inset >= low -> anchorBounds.top - gap - h + inset
+            anchorBounds.top - gap - h + foot >= low -> anchorBounds.top - gap - h + foot
             else -> anchorBounds.center.y - h / 2
         }
         return IntOffset(x.coerceIn(0, (windowSize.width - w).coerceAtLeast(0)), y.coerceIn(low, high))
@@ -88,6 +93,10 @@ private val Swing = Easing { t ->
     else (1.0 + 2.0.pow(-10.0 * t) * sin((t - SWING / 4) * 2 * PI / SWING)).toFloat()
 }
 private const val SWING = 1.04
+
+/** The elevation of the menu and the room for its shadow. On the outer side it ends at the edge of the screen. */
+private val Shadow = 60.dp
+private val ShadowEnd = 22.dp
 private val Fade = CubicBezierEasing(.65f, 0f, .35f, 1f)
 
 /**
@@ -105,8 +114,9 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
     val bottom = safe.getBottom(density)
     // The button is 48 dp wide here and 36 dp in the firmware.
     val position = remember(density, top, bottom) {
-        with(density) { FlymePopupPosition(0, top, bottom, 14.dp.roundToPx(), 16.dp.roundToPx()) }
+        with(density) { FlymePopupPosition(ShadowEnd.roundToPx(), top, bottom, 14.dp.roundToPx(), 16.dp.roundToPx(), Shadow.roundToPx()) }
     }
+    val close by rememberUpdatedState(onDismiss)
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val colors = LocalFlymeColors.current
     val shape = RoundedCornerShape(16.dp)
@@ -118,20 +128,21 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
                 launch { fade.animateTo(1f, tween(200, easing = Fade)) }
                 launch { grow.animateTo(1f, tween(430, easing = Swing)) }
             } else {
-                launch { fade.animateTo(0f, tween(200, easing = FastOutSlowInEasing)) }
-                launch { grow.animateTo(.6f, tween(200, easing = FastOutSlowInEasing)) }
+                launch { fade.animateTo(0f, tween(200, easing = SineInOut)) }
+                launch { grow.animateTo(.6f, tween(200, easing = SineInOut)) }
             }
         }
         if (!show) open = false
     }
     Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
-        Column(
+        // The shadow needs room, a touch there still counts as one beside the menu
+        Box(Modifier.pointerInput(Unit) { detectTapGestures { close() } }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(
             Modifier.graphicsLayer {
                 alpha = fade.value
                 scaleX = grow.value
                 scaleY = grow.value
                 transformOrigin = TransformOrigin(if (rtl) 0f else 1f, 0f)
-            }.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).clip(shape).background(colors.cardSurface)
+            }.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).shadow(Shadow, shape).clip(shape).background(colors.cardSurface)
                 .border(.5.dp, colors.divider, shape).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)
                 .semantics { paneTitle = title }
         ) {
@@ -141,6 +152,6 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
                     item.onClick()
                 }.padding(horizontal = 18.dp, vertical = 12.dp), FontWeight.Medium)
             }
-        }
+        } }
     }
 }

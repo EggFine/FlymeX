@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -68,20 +69,22 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.first
 
-/** Dialog buttons carry their weight in the text. The fill stays a faint tone, also for the main one, which is [primary]. They shrink a little while held. */
+/** Dialog buttons carry their weight in the text. The fill stays a faint tone, also for the main one, which is [primary]. */
 @Composable
 fun FlymePanelButton(
     text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     primary: Boolean = false, destructive: Boolean = false, enabled: Boolean = true
 ) {
     val accent = LocalFlymeColors.current.accent
-    val ink = if (destructive) LocalFlymeTones.current.error else accent
+    // Stays as bright in the dark, unlike the error tone
+    val ink = if (destructive) Color.Red else accent
     val background = if (destructive) Color(0x08FF0000) else if (primary) accent.copy(.05f) else LocalFlymeTones.current.button
     val source = remember { MutableInteractionSource() }
     val hold by rememberFlymeHold(source)
-    Box(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = 1f - .05f * hold; scaleY = scaleX }.clip(RoundedCornerShape(8.dp)).background(background)
+    Box(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = 1f - .05f * hold; scaleY = scaleX }
+        .clip(RoundedCornerShape(8.dp)).background(background)
         .clickable(source, LocalIndication.current, enabled, role = Role.Button, onClick = onClick)
-        .padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
+        .padding(horizontal = 18.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
         FlymeText(text, if (enabled) ink else ink.copy(.25f), 17.sp, 22.sp, weight = FontWeight.Medium, align = TextAlign.Center)
     }
 }
@@ -120,7 +123,7 @@ fun FlymePanelInput(
             }
         )
         AnimatedVisibility(error != null, enter = fadeIn(tween(300)), exit = fadeOut(tween(300))) {
-            FlymeText(error.orEmpty(), tones.error, 12.sp, 17.sp, Modifier.padding(start = 12.dp, top = 3.dp))
+            FlymeText(error.orEmpty(), Color.Red, 12.sp, 17.sp, Modifier.padding(start = 12.dp, top = 3.dp))
         }
     }
 }
@@ -148,7 +151,15 @@ fun FlymeDialogText(
 fun FlymeSheet(
     show: Boolean, title: String, onDismiss: () -> Unit, gap: Dp = 24.dp, foot: Dp = 24.dp, toasts: Boolean = false,
     content: @Composable ColumnScope.() -> Unit
-) {
+) = FlymePanel(show, onDismiss, foot, toasts) {
+    FlymeDialogText(title, Modifier.padding(start = 24.dp, end = 24.dp, top = 38.dp, bottom = gap).semantics { heading() },
+        LocalFlymeColors.current.primaryText, 19.sp, 25.sp, FontWeight.Medium)
+    content()
+}
+
+/** The panel alone, for a title of another kind. */
+@Composable
+private fun FlymePanel(show: Boolean, onDismiss: () -> Unit, foot: Dp, toasts: Boolean, content: @Composable ColumnScope.() -> Unit) {
     val c = LocalFlymeColors.current
     val dim = LocalFlymeTones.current.dim
     val away = remember { Animatable(1f) }
@@ -170,12 +181,8 @@ fun FlymeSheet(
                     .graphicsLayer { translationY = (size.height + rest) * away.value }
                     .padding(horizontal = 18.dp).padding(bottom = 18.dp)
                     .onSizeChanged { height = it.height }
-                    .clip(RoundedCornerShape(16.dp)).background(c.cardSurface).pointerInput(Unit) {}.padding(bottom = foot)
-            ) {
-                FlymeDialogText(title, Modifier.padding(start = 24.dp, end = 24.dp, top = 38.dp, bottom = gap).semantics { heading() },
-                    c.primaryText, 19.sp, 25.sp, FontWeight.Medium)
-                content()
-            }
+                    .clip(RoundedCornerShape(16.dp)).background(c.cardSurface).pointerInput(Unit) {}.padding(bottom = foot), content = content
+            )
         }
     }
 }
@@ -189,7 +196,8 @@ fun FlymeChoiceSheet(
     show: Boolean, title: String, options: List<String>, selected: Int, onDismiss: () -> Unit, again: Boolean = false, onSelect: (Int) -> Unit
 ) = FlymeSheet(show, title, onDismiss, gap = 22.dp, foot = 0.dp) {
     val c = LocalFlymeColors.current
-    LazyColumn(Modifier.weight(1f, fill = false).selectableGroup(), rememberLazyListState((selected - 3).coerceAtLeast(0))) {
+    LazyColumn(Modifier.weight(1f, fill = false).selectableGroup(), rememberLazyListState((selected - 3).coerceAtLeast(0)),
+        PaddingValues(horizontal = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         items(options.size) { i ->
             val checked = i == selected
             val ink = if (checked) c.accent else c.primaryText
@@ -198,10 +206,10 @@ fun FlymeChoiceSheet(
                 .selectable(checked, role = Role.RadioButton) {
                     if (!checked || again) onSelect(i)
                     onDismiss()
-                }.padding(horizontal = 21.dp, vertical = 10.dp),
+                }.padding(horizontal = 21.dp),
                 verticalAlignment = Alignment.CenterVertically) {
                 FlymeText(options[i], ink, 17.sp, 23.sp, Modifier.weight(1f))
-                if (checked) FlymeIcon(FlymeIcons.Chosen, null, ink, Modifier.padding(start = 12.dp).size(24.dp))
+                Box(Modifier.size(24.dp)) { if (checked) FlymeIcon(FlymeIcons.Chosen, null, ink) }
             }
         }
     }
@@ -209,27 +217,29 @@ fun FlymeChoiceSheet(
     FlymeFootAction(LocalFlymeTexts.current.cancel, onDismiss)
 }
 
-/** Lines that act at a touch, with the same foot as a choice. */
+/** ShowAtBottomAlertDialog: lines that act at a touch, all in the middle below a small title, with the same foot as a choice. */
 @Composable
 fun FlymeActionSheet(show: Boolean, title: String, actions: List<FlymeMenuItem>, onDismiss: () -> Unit) =
-    FlymeSheet(show, title, onDismiss, gap = 22.dp, foot = 0.dp) {
+    FlymePanel(show, onDismiss, foot = 0.dp, toasts = false) {
+        FlymeDialogText(title, Modifier.padding(start = 24.dp, end = 24.dp, top = 24.dp, bottom = 12.dp).semantics { heading() })
         LazyColumn(Modifier.weight(1f, fill = false)) {
             items(actions.size) { i ->
                 val action = actions[i]
                 Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button) { onDismiss(); action.onClick() }
-                    .padding(horizontal = 21.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
-                    FlymeText(action.text, if (action.destructive) LocalFlymeTones.current.error else LocalFlymeColors.current.primaryText,
-                        17.sp, 23.sp, weight = FontWeight.Medium)
+                    .padding(horizontal = 24.dp), contentAlignment = Alignment.Center) {
+                    FlymeText(action.text, if (action.destructive) LocalFlymeTones.current.error else LocalFlymeColors.current.accent,
+                        17.sp, 23.sp, weight = FontWeight.Medium, align = TextAlign.Center)
                 }
             }
         }
-        Spacer(Modifier.height(12.dp))
+        if (actions.size > 1) Spacer(Modifier.height(12.dp))
         FlymeFootAction(LocalFlymeTexts.current.cancel, onDismiss)
     }
 
-/** Below a list the button spans the whole foot of the panel. */
+/** Below a list the button spans the whole foot of the panel, under a line. */
 @Composable
-fun FlymeFootAction(text: String, onClick: () -> Unit) {
+fun FlymeFootAction(text: String, onClick: () -> Unit) = Column {
+    Spacer(Modifier.fillMaxWidth().padding(horizontal = 24.dp).height(1.dp).background(LocalFlymeColors.current.divider))
     Box(Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 18.dp),
         contentAlignment = Alignment.Center) {
         FlymeText(text, LocalFlymeColors.current.accent, 17.sp, 22.sp, weight = FontWeight.Medium, align = TextAlign.Center)

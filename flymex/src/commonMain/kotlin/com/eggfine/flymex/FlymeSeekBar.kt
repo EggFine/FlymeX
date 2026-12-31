@@ -83,14 +83,14 @@ fun FlymeSeekBar(
         onValueChange(range.start + span * at)
     }
     val tap by rememberUpdatedState<(Float) -> Unit> { move(it); onFinish() }
-    Column(Modifier.fillMaxWidth().then(modifier).padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
+    Column(Modifier.fillMaxWidth().then(modifier).padding(horizontal = 16.dp).padding(bottom = 20.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SeekLabel(title, c.secondaryText, Modifier.weight(1f))
-            if (onReset != null) SeekLabel(LocalFlymeTexts.current.reset, c.secondaryText, Modifier.seekButton(true, onReset))
+            if (onReset != null) SeekLabel(LocalFlymeTexts.current.reset, c.accent, Modifier.seekButton(true, onReset))
             SeekLabel(label, c.accent, if (onLabelClick != null) Modifier.seekButton(enabled, onLabelClick) else Modifier.padding(vertical = 10.dp))
         }
-        Canvas(Modifier.fillMaxWidth().height(46.dp).onSizeChanged { width = it.width }
+        Canvas(Modifier.fillMaxWidth().height(30.dp).onSizeChanged { width = it.width }
             .graphicsLayer { scaleX = swell; scaleY = swell }
             .semantics {
                 contentDescription = title

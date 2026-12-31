@@ -1,5 +1,6 @@
 package com.eggfine.flymex
 
+import androidx.compose.animation.core.Easing
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -20,9 +21,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlin.math.PI
+import kotlin.math.cos
 
+/** AccelerateDecelerateInterpolator, which Android takes where Flyme names no curve. */
+internal val SineInOut = Easing { .5f - cos(it * PI.toFloat()) / 2 }
+
+/** The type scale of Flyme has no letter spacing at all. */
 private val Base = TextStyle(
-    letterSpacing = .5.sp,
     lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None)
 )
 
