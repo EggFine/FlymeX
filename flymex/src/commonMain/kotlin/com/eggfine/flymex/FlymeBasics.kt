@@ -4,11 +4,10 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.SolidColor
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathBuilder
 import androidx.compose.ui.graphics.vector.path
@@ -39,32 +38,69 @@ internal fun FlymeText(
 internal fun FlymeIcon(icon: ImageVector, description: String?, tint: Color, modifier: Modifier = Modifier) =
     Image(icon, description, modifier, colorFilter = ColorFilter.tint(tint))
 
-/** Drawn for this library, none of them comes from the firmware. The arrows turn around where text runs from right to left. */
+/**
+ * Drawn for this library in the manner of Flyme, none of them comes from the firmware: even lines of about 2 dp, cut off flat,
+ * with corners that are only slightly round. The arrows turn around where text runs from right to left.
+ */
 internal object FlymeIcons {
-    val Back = stroked("Back", 1.8f, mirror = true) { moveTo(15f, 4.2f); lineTo(7.2f, 12f); lineTo(15f, 19.8f) }
+    val Back = icon("Back", mirror = true) { line(2f, 15.2f, 3.7f, 7f, 12f, 15.2f, 20.3f) }
     /** Behind a row that leads on. */
-    val Next = stroked("Next", 1.6f, mirror = true) { moveTo(12.7f, 6.5f); lineTo(17.8f, 12f); lineTo(12.7f, 17.5f) }
+    val Next = icon("Next", mirror = true) { line(1.6f, 12.4f, 6f, 18f, 12f, 12.4f, 18f) }
     /** Behind a row that opens a choice. */
-    val Choice = ImageVector.Builder("Choice", 24.dp, 24.dp, 24f, 24f).path(
-        fill = SolidColor(Color.Black), stroke = SolidColor(Color.Black), strokeLineWidth = .7f, strokeLineJoin = StrokeJoin.Round
-    ) { moveTo(10.95f, 9.7f); horizontalLineTo(18.35f); lineTo(14.65f, 13.95f); close() }.build()
+    val Choice = icon("Choice") { area(.6f, 10.2f, 9.3f, 18.8f, 9.3f, 14.5f, 14.5f) }
     /** Behind the chosen line. */
-    val Chosen = stroked("Chosen", 2.2f) { moveTo(5.7f, 12.1f); lineTo(9.8f, 16.2f); lineTo(18.8f, 7.2f) }
-    val Search = stroked("Search", 2f) {
-        moveTo(17.4f, 10f); arcToRelative(7f, 7f, 0f, true, true, -14f, 0f); arcToRelative(7f, 7f, 0f, true, true, 14f, 0f)
-        moveTo(15.4f, 15f); lineTo(20.4f, 20.2f)
+    val Chosen = icon("Chosen") { line(2.3f, 5.4f, 11.4f, 9.7f, 15.7f, 18.9f, 6.5f) }
+    val Search = icon("Search") {
+        ring(10.4f, 10.4f, 7.9f, 5.9f)
+        line(2.2f, 15.2f, 15.2f, 20.6f, 20.6f)
     }
-    val Clear = stroked("Clear", 2f) { moveTo(5.6f, 5.6f); lineTo(18.4f, 18.4f); moveTo(18.4f, 5.6f); lineTo(5.6f, 18.4f) }
+    val Clear = icon("Clear") { line(2.2f, 5f, 5f, 19f, 19f); line(2.2f, 19f, 5f, 5f, 19f) }
     /** Three dots above each other, half as wide as the others. */
-    val More = ImageVector.Builder("More", 12.dp, 24.dp, 12f, 24f).path(fill = SolidColor(Color.Black)) {
-        for (y in listOf(5f, 12f, 19f)) {
-            moveTo(8f, y); arcToRelative(2f, 2f, 0f, true, true, -4f, 0f); arcToRelative(2f, 2f, 0f, true, true, 4f, 0f); close()
-        }
-    }.build()
+    val More = icon("More", 12f) { for (y in listOf(5f, 12f, 19f)) ring(6f, y, 2f) }
+    /** Inside a round mark that takes up the whole area. */
+    val Tick = PathBuilder().apply { line(2.1f, 6.9f, 11.9f, 10.3f, 15.3f, 17.1f, 8.5f) }.nodes
 
-    private fun stroked(name: String, width: Float, mirror: Boolean = false, draw: PathBuilder.() -> Unit) =
-        ImageVector.Builder(name, 24.dp, 24.dp, 24f, 24f, autoMirror = mirror).path(
-            stroke = SolidColor(Color.Black), strokeLineWidth = width, strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round, pathBuilder = draw
-        ).build()
+    private fun icon(name: String, width: Float = 24f, mirror: Boolean = false, draw: PathBuilder.() -> Unit) =
+        ImageVector.Builder(name, width.dp, 24.dp, width, 24f, autoMirror = mirror).path(fill = SolidColor(Color.Black), pathBuilder = draw).build()
+}
+
+/** A line [width] wide through two or three points, given as x and y in turn. Lines may cross, all of them run the same way around. */
+private fun PathBuilder.line(width: Float, vararg xy: Float) {
+    val points = xy.toList().chunked(2) { (x, y) -> Offset(x, y) }
+    val ways = points.zipWithNext { a, b -> (b - a) / (b - a).getDistance() }
+    val sides = ways.map { Offset(it.y, -it.x) * (width / 2) }
+    // Where the line bends, its edges meet in a point
+    val edge = points.indices.map { i ->
+        val before = sides[maxOf(i - 1, 0)]
+        val after = sides[minOf(i, sides.lastIndex)]
+        val both = before + after
+        both * (width * width / 2 / both.getDistanceSquared())
+    }
+    val outline = points.indices.map { points[it] + edge[it] } + points.indices.reversed().map { points[it] - edge[it] }
+    area(width * .28f, *outline.flatMap { listOf(it.x, it.y) }.toFloatArray())
+}
+
+/** The area between the points, given as x and y in turn, with every corner rounded over the length [round]. */
+private fun PathBuilder.area(round: Float, vararg xy: Float) {
+    val points = xy.toList().chunked(2) { (x, y) -> Offset(x, y) }
+    points.forEachIndexed { i, at ->
+        fun towards(other: Offset) = at + (other - at) * (round / (other - at).getDistance())
+        val start = towards(points[(i + points.lastIndex) % points.size])
+        val end = towards(points[(i + 1) % points.size])
+        if (i == 0) moveTo(start.x, start.y) else lineTo(start.x, start.y)
+        quadTo(at.x, at.y, end.x, end.y)
+    }
+    close()
+}
+
+/** A disc, or a ring where there is an [inner] radius. */
+private fun PathBuilder.ring(x: Float, y: Float, outer: Float, inner: Float = 0f) {
+    fun circle(radius: Float, clockwise: Boolean) {
+        moveTo(x + radius, y)
+        arcToRelative(radius, radius, 0f, true, clockwise, -2 * radius, 0f)
+        arcToRelative(radius, radius, 0f, true, clockwise, 2 * radius, 0f)
+        close()
+    }
+    circle(outer, true)
+    if (inner > 0f) circle(inner, false)
 }
