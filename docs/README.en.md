@@ -195,6 +195,7 @@ Apps without Compose can use another version. The components, sizes and colors a
 | Framework | Language | Directory |
 | :-- | :-- | :-- |
 | [GPUI Kit](https://github.com/longbridge/gpui-kit) | Rust | [`gpui/`](../gpui/README.en.md) |
+| [NSH](https://github.com/longbridge/nsh) | TSX | [`nsh/`](../nsh/README.en.md) |
 
 ## Usage
 
@@ -303,6 +304,7 @@ example/shared/    The pages of the example app, which also run on the desktop, 
 example/android/   Puts these pages into an Android app
 example/ios/       Puts these pages into an app for iPhone and iPad
 gpui/              The components and an example app for GPUI Kit
+nsh/               The components and an example app for NSH
 ```
 
 A few rules:

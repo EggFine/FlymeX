@@ -195,6 +195,7 @@ dependencies {
 | 框架 | 语言 | 目录 |
 | :-- | :-- | :-- |
 | [GPUI Kit](https://github.com/longbridge/gpui-kit) | Rust | [`gpui/`](gpui/README.md) |
+| [NSH](https://github.com/longbridge/nsh) | TSX | [`nsh/`](nsh/README.md) |
 
 ## 用法
 
@@ -303,6 +304,7 @@ example/shared/    示例应用的页面，也能在桌面、Mac 和浏览器运
 example/android/   把这些页面装进 Android 应用
 example/ios/       把这些页面装进 iPhone 和 iPad 应用
 gpui/              GPUI Kit 版的组件和示例应用
+nsh/               NSH 版的组件和示例应用
 ```
 
 几条约定：
