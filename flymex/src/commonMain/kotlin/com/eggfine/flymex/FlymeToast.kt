@@ -74,6 +74,8 @@ private val Rise = Easing { 1f - (1f - it) * (1f - it) }
 private val Fall = Easing { it * it }
 private val Grow = CubicBezierEasing(.3f, 1.15f, .3f, 1f)
 private val Shadow = 60.dp
+/** As far as the shadow can be seen. */
+private val ShadowRoom = 160.dp
 
 /** [bar] is the height of what stays at the bottom of the page. A message shows above it. */
 @Composable
@@ -98,7 +100,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
     val shade = Color.Black.copy(if (note.done) .78f else .35f)
     val panel = Modifier.layout { inner, room ->
         // The shadow fades with the panel, so it needs room in the same layer, but none on the page
-        val edge = Shadow.roundToPx()
+        val edge = ShadowRoom.roundToPx()
         val whole = inner.measure(room.offset(2 * edge, 2 * edge))
         layout(whole.width - 2 * edge, whole.height - 2 * edge) { whole.place(-edge, -edge) }
     }.graphicsLayer {
@@ -106,7 +108,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
         scaleX = grow.value
         scaleY = grow.value
         clip = false
-    }.padding(Shadow).shadow(high, shape, ambientColor = if (note.done) Color.Black else shade, spotColor = shade)
+    }.padding(ShadowRoom).shadow(high, shape, ambientColor = if (note.done) Color.Black else shade, spotColor = shade)
         .background(c.cardSurface, shape).then(if (note.done) Modifier else Modifier.border(.5.dp, c.divider, shape)).semantics { liveRegion = LiveRegionMode.Polite }
     if (note.done) {
         val brand = LocalFlymeTones.current.onBrand

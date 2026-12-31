@@ -189,12 +189,21 @@ private fun TextBar(actions: List<FlymeTextAction>, alpha: () -> Float, active: 
     val c = LocalFlymeColors.current
     val texts = LocalFlymeTexts.current
     val density = LocalDensity.current
-    val top = WindowInsets.safeDrawing.getTop(density)
+    val safe by rememberUpdatedState(WindowInsets.safeDrawing)
+    val top = safe.getTop(density)
     // Not every text tells when it has moved, for example with the page around it
     var seen by remember { mutableStateOf<Rect?>(null) }
     val where by rememberUpdatedState(text)
     LaunchedEffect(Unit) { while (true) withInfiniteAnimationFrameNanos { seen = where() } }
-    val place = remember(density, top) { BesideText(top, with(density) { BarRoom.roundToPx() }) { seen; where() } }
+    val stays by rememberUpdatedState(active)
+    val place = remember(density, top) {
+        BesideText(top, with(density) { BarRoom.roundToPx() }) {
+            // Looks again when the text has moved or the keyboard comes. While the bar fades out it stays where it was.
+            seen
+            safe.getBottom(density)
+            if (stays) where() else null
+        }
+    }
     var fit by remember { mutableIntStateOf(Int.MAX_VALUE) }
     var more by remember(actions.size) { mutableStateOf(false) }
     // Neither takes the focus from the field nor closes at a touch beside it. The field decides about both.
