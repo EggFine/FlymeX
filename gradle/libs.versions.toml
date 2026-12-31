@@ -5,10 +5,13 @@ agp = "9.5.2"
 kotlin = "2.4.21"
 compose = "1.13.0"
 activity = "1.13.0"
+# The one that Compose brings along itself
+core = "1.16.0"
 
 [libraries]
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose" }
 compose-ui-test = { module = "org.jetbrains.compose.ui:ui-test", version.ref = "compose" }
+androidx-core = { module = "androidx.core:core", version.ref = "core" }
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity" }
 
 [plugins]

@@ -132,5 +132,27 @@ fun FlymeAction(
     }
 }
 
+/**
+ * One of several. The current value stands below the title, as on every list preference, or what is [shown] instead.
+ * With [again], a touch on the option that is chosen already counts as well.
+ */
+@Composable
+fun FlymeChoice(
+    title: String,
+    options: List<String>,
+    selectedIndex: Int,
+    shown: String? = options.getOrNull(selectedIndex),
+    again: Boolean = false,
+    modifier: Modifier = Modifier,
+    onSelectedIndexChange: (Int) -> Unit
+) {
+    var open by remember { mutableStateOf(false) }
+    FlymeRow(title, shown, modifier, Modifier.clickable { open = true }) {
+        FlymeIcon(FlymeIcons.Choice, null, LocalFlymeTones.current.strong, Modifier.size(24.dp))
+    }
+    FlymeChoiceSheet(open, title, options, selectedIndex, { open = false }, again, onSelectedIndexChange)
+}
+
+/** What a [FlymeAction] shows by itself, for one with other content of its own. */
 @Composable
 fun FlymeArrow() = FlymeIcon(FlymeIcons.Next, null, LocalFlymeTones.current.strong, Modifier.size(24.dp))

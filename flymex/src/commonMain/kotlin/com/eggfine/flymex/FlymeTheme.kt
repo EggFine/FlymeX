@@ -2,6 +2,8 @@ package com.eggfine.flymex
 
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.text.selection.LocalTextSelectionColors
+import androidx.compose.foundation.text.selection.TextSelectionColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -63,7 +65,30 @@ class FlymeTones internal constructor(
 /** What the components say by themselves, in the language of the app. */
 @Immutable
 class FlymeTexts(
-    val back: String = "Back"
+    val back: String = "Back",
+    /** The menu behind the three dots. */
+    val more: String = "More options",
+    val ok: String = "OK",
+    val cancel: String = "Cancel",
+    val reset: String = "Reset",
+    val clear: String = "Clear",
+    val search: String = "Search",
+    val loading: String = "Loading…",
+    val nothingFound: String = "Nothing found",
+    /** The title of a picker once [Int] things are chosen. */
+    val selected: (Int) -> String = { "$it selected" },
+    val moveUp: String = "Move up",
+    val moveDown: String = "Move down",
+    /** Short, as they stand beside the wheels. */
+    val hour: String = "h",
+    val minute: String = "min",
+    val customColor: String = "Custom",
+    val hue: String = "Hue",
+    val saturation: String = "Saturation",
+    val brightness: String = "Brightness",
+    val colorCode: String = "Color code",
+    /** Below a code that is none, with one that is. */
+    val invalidColorCode: (String) -> String = { "Enter 6 or 8 digits, for example $it" }
 )
 
 val LocalFlymeColors = staticCompositionLocalOf { FlymeColors.Light }
@@ -86,6 +111,7 @@ fun FlymeTheme(
     CompositionLocalProvider(
         LocalFlymeColors provides colors, LocalFlymeTones provides tones, LocalFlymeTexts provides texts,
         LocalFlymeRowModifier provides rowModifier,
-        LocalIndication provides remember(tones) { FlymePress(tones.pressed) }, content = content
+        LocalIndication provides remember(tones) { FlymePress(tones.pressed) },
+        LocalTextSelectionColors provides remember(colors) { TextSelectionColors(colors.accent, colors.accent.copy(.4f)) }, content = content
     )
 }
