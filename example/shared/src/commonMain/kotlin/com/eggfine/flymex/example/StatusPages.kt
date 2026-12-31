@@ -134,7 +134,7 @@ internal fun ProgressButtonPage(component: Component, back: () -> Unit) = Page(c
         val state = if (done == null) FlymeProgressState.READY else if (done < 1f) FlymeProgressState.RUNNING else FlymeProgressState.DONE
         val text = if (done == null) get else if (done < 1f) (if (wide) percent(done) else stop) else open
         val button = @Composable { at: Modifier ->
-            FlymeProgressButton(text, state, done, at, wide) { begin(if (state == FlymeProgressState.READY) 0f else null) }
+            FlymeProgressButton(text, state, done, wide, modifier = at) { begin(if (state == FlymeProgressState.READY) 0f else null) }
         }
         if (wide) button(Modifier.padding(16.dp)) else FlymeAction(name, summary, trailingContent = { button(Modifier) })
     }

@@ -44,6 +44,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -68,10 +69,11 @@ fun FlymeStepBar(
     val haptics = LocalHapticFeedback.current
     val density = LocalDensity.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-    val last = (stops - 1).coerceAtLeast(1)
+    val last = (stops - 1).coerceAtLeast(0)
+    val now = selected.coerceIn(0, last)
     var width by remember { mutableIntStateOf(0) }
     val radius = with(density) { 11.dp.toPx() }
-    val gap = (width - 2 * radius).coerceAtLeast(1f) / last
+    val gap = (width - 2 * radius).coerceAtLeast(1f) / last.coerceAtLeast(1)
     // What was told last, since several moves may come before the next frame
     var told by remember(selected) { mutableIntStateOf(selected) }
     var finger by remember { mutableFloatStateOf(0f) }
@@ -79,11 +81,11 @@ fun FlymeStepBar(
     val dragged by touch.collectIsDraggedAsState()
     var pressed by remember { mutableStateOf(false) }
     val swell by animateFloatAsState(if (pressed || dragged) 1.05f else 1f, spring(.89f, 250f), label = "Flyme step bar")
-    val thumb = remember { Animatable(selected.toFloat()) }
-    LaunchedEffect(selected) {
+    val thumb = remember { Animatable(now.toFloat()) }
+    LaunchedEffect(now) {
         // Under the finger it jumps from stop to stop, otherwise it glides there
-        if (dragged) thumb.snapTo(selected.toFloat())
-        else thumb.animateTo(selected.toFloat(), tween((abs(selected - thumb.value) * gap / density.density * 4 / 3).roundToInt(), easing = StepCurve))
+        if (dragged) thumb.snapTo(now.toFloat())
+        else thumb.animateTo(now.toFloat(), tween((abs(now - thumb.value) * gap / density.density * 4 / 3).roundToInt(), easing = StepCurve))
     }
     fun move(x: Float) {
         finger = x
@@ -93,24 +95,30 @@ fun FlymeStepBar(
         haptics.performHapticFeedback(HapticFeedbackType.SegmentTick)
         onSelect(to)
     }
-    val tap by rememberUpdatedState<(Float) -> Unit> { move(it); onFinish() }
+    // What was refused before can be tried again
+    fun begin(x: Float) {
+        told = selected
+        move(x)
+    }
+    val tap by rememberUpdatedState<(Float) -> Unit> { begin(it); onFinish() }
     Column(modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 8.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 38.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             SeekLabel(title, c.secondaryText, Modifier.weight(1f))
-            if (onReset != null) SeekLabel(LocalFlymeTexts.current.reset, c.secondaryText, Modifier.seekButton(enabled, onReset))
+            if (onReset != null) SeekLabel(LocalFlymeTexts.current.reset, c.accent, Modifier.seekButton(enabled, onReset))
         }
         if (labels.isNotEmpty()) StepLabels(labels)
         Canvas(Modifier.fillMaxWidth().height(46.dp).onSizeChanged { width = it.width }
             .graphicsLayer { scaleX = swell; scaleY = swell }
             .semantics {
                 contentDescription = title
-                stateDescription = labels.getOrNull(selected) ?: "${selected + 1} / $stops"
-                setProgress { target ->
-                    if (enabled) { onSelect(target.roundToInt().coerceIn(0, last)); onFinish() }
-                    enabled
-                }
-            }.progressSemantics(selected.toFloat(), 0f..last.toFloat(), last - 1)
+                stateDescription = labels.getOrNull(now) ?: "${now + 1} / ${last + 1}"
+                if (enabled) setProgress { target ->
+                    onSelect(target.roundToInt().coerceIn(0, last))
+                    onFinish()
+                    true
+                } else disabled()
+            }.progressSemantics(now.toFloat(), 0f..last.toFloat(), (last - 1).coerceAtLeast(0))
             .pointerInput(enabled) {
                 if (enabled) detectTapGestures(onPress = {
                     pressed = true
@@ -121,10 +129,10 @@ fun FlymeStepBar(
             .draggable(
                 state = rememberDraggableState { delta -> move(finger + delta) },
                 orientation = Orientation.Horizontal, enabled = enabled, interactionSource = touch,
-                onDragStarted = { move(it.x) }, onDragStopped = { onFinish() }
+                onDragStarted = { begin(it.x) }, onDragStopped = { onFinish() }
             )
         ) {
-            fun at(stop: Float) = (radius + (size.width - 2 * radius) * stop / last).let { Offset(if (rtl) size.width - it else it, center.y) }
+            fun at(stop: Float) = (radius + (size.width - 2 * radius) * stop / last.coerceAtLeast(1)).let { Offset(if (rtl) size.width - it else it, center.y) }
             drawRoundRect(tones.track, Offset(0f, center.y - radius), Size(size.width, 2 * radius), CornerRadius(radius))
             for (i in 0..last) drawCircle(tones.spot, 3.dp.toPx(), at(i.toFloat()))
             drawCircle(if (enabled) c.accent else c.accent.copy(.2f), 9.dp.toPx(), at(thumb.value))

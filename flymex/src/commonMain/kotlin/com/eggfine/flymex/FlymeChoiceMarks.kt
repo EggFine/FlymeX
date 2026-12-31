@@ -123,15 +123,19 @@ fun FlymeWeekdays(chosen: Set<Int>, first: Int = 0, enabled: Boolean = true, mod
             var now = days
             var last = -1
             var before = -1
+            fun day(place: Int) = ((if (rtl) 6 - place else place) + first) % 7
             fun enter(x: Float) {
                 val place = (x * 7 / size.width).toInt().coerceIn(0, 6)
-                val day = ((if (rtl) 6 - place else place) + first) % 7
-                if (day == last) return
-                // Turning back also takes back the day that is left
-                if (day == before) now = now.switched(last)
-                before = last
-                last = day
-                now = now.switched(day)
+                if (place == last) return
+                // A fast finger is not seen on every day it passes
+                while (last != place) {
+                    val next = if (last < 0) place else if (place > last) last + 1 else last - 1
+                    // Turning back also takes back the day that is left
+                    if (next == before) now = now.switched(day(last))
+                    before = last
+                    last = next
+                    now = now.switched(day(next))
+                }
                 change(now)
             }
             enter(down.position.x)

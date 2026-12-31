@@ -1,14 +1,14 @@
 package com.eggfine.flymex
 
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -62,11 +61,6 @@ import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import kotlin.math.PI
-import kotlin.math.cos
-
-/** AccelerateDecelerateInterpolator of Android. */
-internal val FlymeEven = Easing { (cos((it + 1) * PI) / 2 + .5).toFloat() }
 
 /** What a line or a ring of progress has not reached yet. */
 @Composable
@@ -146,20 +140,13 @@ private val Morph = CubicBezierEasing(.2f, .38f, .1f, 1f)
  */
 @Composable
 fun FlymeProgressButton(
-    text: String, state: FlymeProgressState, progress: Float? = null, modifier: Modifier = Modifier, wide: Boolean = false,
-    enabled: Boolean = true, onClick: () -> Unit
+    text: String, state: FlymeProgressState, progress: Float? = null, wide: Boolean = false, enabled: Boolean = true,
+    modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
     val running = state == FlymeProgressState.RUNNING
-    val part = progress?.part()
-    val fill = remember { Animatable(part ?: 0f) }
-    LaunchedEffect(running, part) {
-        if (!running) fill.snapTo(0f)
-        else {
-            // One that starts over does not run backwards
-            if ((part ?: 0f) < fill.value) fill.snapTo(0f)
-            fill.animateTo(part ?: 0f, tween(if (wide) 500 else 800, easing = FlymeEven))
-        }
-    }
+    val part = if (running) progress?.part() ?: 0f else 0f
+    // News may come faster than a curve would end, a spring only takes a new direction. One that starts over does not run backwards.
+    val fill = animateFloatAsState(part, if (part == 0f) snap() else spring(stiffness = if (wide) 170f else 70f, visibilityThreshold = .001f), label = "part")
     val color by animateColorAsState(if (state == FlymeProgressState.FAILED) LocalFlymeTones.current.error else LocalFlymeColors.current.accent,
         tween(240, easing = Morph), label = "fill")
     val source = remember { MutableInteractionSource() }

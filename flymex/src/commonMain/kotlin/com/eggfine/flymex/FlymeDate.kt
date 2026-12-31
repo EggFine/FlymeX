@@ -10,7 +10,6 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -51,35 +50,28 @@ fun FlymeDateSheet(
         val year = rememberWheel(min.year..max.year, at.year, round = max.year - min.year >= 4)
         val month = rememberWheel(months, at.month, round = months.last - months.first == 11)
         val day = rememberWheel(days, at.day, round = days.last - days.first == daysIn(at.year, at.month) - 1)
-        Resting(year) { at = limits.fit(it, at.month, at.day) }
-        Resting(month) { at = limits.fit(at.year, it, at.day) }
-        Resting(day) { at = limits.fit(at.year, at.month, it) }
+        // A wheel with other values is a new one, so nothing follows before all of them stand still. What only passes by takes no day away.
+        LaunchedEffect(limits, year, month, day) {
+            val wheels = listOf(year, month, day)
+            snapshotFlow { if (wheels.any { it.list.isScrollInProgress }) null else limits.fit(year.value, month.value, day.value) }.collectLatest {
+                if (it == null) return@collectLatest
+                // Between the finger and the last turn a wheel stands for a moment
+                withFrameNanos {}
+                at = it
+            }
+        }
         val texts = LocalFlymeTexts.current
         BoxWithConstraints(Modifier.weight(1f, fill = false).align(Alignment.CenterHorizontally).clipToBounds()) {
             // 300 dp in all, a little less on a very narrow screen
             val fit = (maxWidth / 300.dp).coerceAtMost(1f)
             Row {
-                Wheel(year, texts.year, onTick, 120.dp * fit, 36.dp)
-                Wheel(month, texts.month, onTick, 90.dp * fit)
-                Wheel(day, texts.day, onTick, 90.dp * fit)
+                Wheel(year, texts.year, onTick, 120.dp * fit, 36.dp, texts.dateNames[0])
+                Wheel(month, texts.month, onTick, 90.dp * fit, name = texts.dateNames[1])
+                Wheel(day, texts.day, onTick, 90.dp * fit, name = texts.dateNames[2])
             }
         }
         // One of them may still be turning
         FlymeAnswers(20.dp, onDismiss) { onConfirm(limits.fit(year.value, month.value, day.value)) }
-    }
-}
-
-/** The other wheels follow once this one stands still. What only passes by does not take a day from them. */
-@Composable
-private fun Resting(wheel: WheelState, then: (Int) -> Unit) {
-    val follow by rememberUpdatedState(then)
-    LaunchedEffect(wheel) {
-        snapshotFlow { if (wheel.list.isScrollInProgress) null else wheel.value }.collectLatest {
-            if (it == null) return@collectLatest
-            // Between the finger and the last turn it stands for a moment
-            withFrameNanos {}
-            follow(it)
-        }
     }
 }
 

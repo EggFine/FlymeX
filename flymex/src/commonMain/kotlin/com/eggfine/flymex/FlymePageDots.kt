@@ -23,7 +23,7 @@ fun FlymePageDots(count: Int, page: Int, modifier: Modifier = Modifier) {
         for (i in 0 until count) {
             val on = i == page
             val color by animateColorAsState(if (dark) Color(if (on) 0xFFEBEBF5 else 0xFF88888C) else Color(if (on) 0xFF8A8A8E else 0xFFD2D2D2),
-                tween(200, easing = FlymeEven), label = "dot")
+                tween(200, easing = SineInOut), label = "dot")
             Canvas(Modifier.size(6.dp)) { drawCircle(color) }
         }
     }

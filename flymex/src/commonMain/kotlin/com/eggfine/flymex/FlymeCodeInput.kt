@@ -24,7 +24,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -70,9 +74,13 @@ fun FlymeCodeInput(
     val c = LocalFlymeColors.current
     val shake = remember { Animatable(0f) }
     LaunchedEffect(error) { if (error != null) shake.animateTo(0f, Shake) else shake.snapTo(0f) }
+    // Several keys may come before the next frame. There the app has answered, and what it gives counts, also when it is what it was.
+    var typed by remember { mutableStateOf(value) }
+    if (typed != value) SideEffect { typed = value }
     fun enter(text: String) {
         val next = text.filter { it in '0'..'9' }.take(length)
-        if (next == value) return
+        if (next == typed) return
+        typed = next
         onValueChange(next)
         if (next.length == length) onFull(next)
     }
@@ -85,7 +93,7 @@ fun FlymeCodeInput(
             if (pad) {
                 // A keyboard with keys still writes into it, the one on the screen stays away
                 InterceptPlatformTextInput({ _, _ -> awaitCancellation() }) { Discs(title, value, length, error, enabled) { enter(it) } }
-                Pad(Modifier.padding(top = 21.dp), enabled, value.isNotEmpty(), { enter(value + it) }, { enter(value.dropLast(1)) }, { enter("") })
+                Pad(Modifier.padding(top = 21.dp), enabled, value.isNotEmpty(), { enter(typed + it) }, { enter(typed.dropLast(1)) }, { enter("") })
             } else Discs(title, value, length, error, enabled) { enter(it) }
         }
     }
@@ -123,9 +131,9 @@ private fun Pad(modifier: Modifier, enabled: Boolean, filled: Boolean, onDigit: 
     Column(modifier.widthIn(max = 324.dp)) {
         for (row in listOf("123", "456", "789", " 0<")) Row(Modifier.fillMaxWidth().height(115.dp), verticalAlignment = Alignment.CenterVertically) {
             for (key in row) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-                if (key == '<') Canvas(Modifier.combinedClickable(remember { MutableInteractionSource() }, FlymeIconPress, enabled && filled,
+                if (key == '<') Canvas(Modifier.flymeIconLayer().combinedClickable(remember { MutableInteractionSource() }, FlymeIconPress, enabled && filled,
                     role = Role.Button, onLongClick = onClear, onClick = onDelete).semantics { contentDescription = delete }
-                    .size(74.dp, 56.dp).flymeIconLayer()) {
+                    .size(74.dp, 56.dp)) {
                     val at = center - Offset(17.dp.toPx(), 12.dp.toPx())
                     scale(density, Offset.Zero) {
                         drawContext.transform.translate(at.x / density, at.y / density)

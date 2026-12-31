@@ -177,9 +177,45 @@ class FlymeButtonsTest {
     @Test
     fun disabledStepBarStays() = runComposeUiTest {
         stepBar(enabled = false)
-        onNodeWithContentDescription("Size").performTouchInput { click(Offset(15.dp.toPx(), centerY)) }
-            .performSemanticsAction(SemanticsActions.SetProgress) { it(4f) }
+        onNodeWithContentDescription("Size").assertIsNotEnabled().assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
+            .performTouchInput { click(Offset(15.dp.toPx(), centerY)) }
         assertEquals(emptyList(), steps)
+    }
+
+    @Test
+    fun stepBarWithOneStopOrNoneStays() {
+        for (stops in 0..1) runComposeUiTest {
+            show { FlymeStepBar("Size", 0, stops) { steps += it } }
+            onNodeWithContentDescription("Size").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "1 / 1")).performTouchInput { click() }
+            assertEquals(emptyList(), steps)
+        }
+    }
+
+    @Test
+    fun whatWasRefusedCanBeTriedAgain() = runComposeUiTest {
+        val stars = mutableListOf<Int>()
+        show {
+            Column {
+                FlymeStepBar("Size", 2, 5, modifier = Modifier.width(332.dp)) { steps += it }
+                FlymeRating(1f) { stars += it }
+            }
+        }
+        repeat(2) {
+            onNodeWithContentDescription("Size").performTouchInput { click(Offset(15.dp.toPx(), centerY)) }
+            onNodeWithContentDescription("Rating").performTouchInput { click(Offset(70.dp.toPx(), centerY)) }
+        }
+        assertEquals(listOf(0, 0), steps)
+        assertEquals(listOf(3, 3), stars)
+    }
+
+    @Test
+    fun starsAreReadWithOneDecimalAtMost() = runComposeUiTest {
+        var rating by mutableFloatStateOf(4.3f)
+        show { FlymeRating(rating) }
+        for ((value, words) in listOf(4.26f to "4.3", 4.96f to "5", 9f to "5", Float.NaN to "0")) {
+            rating = value
+            onNodeWithContentDescription("Rating").assert(SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "$words of 5 stars"))
+        }
     }
 
     @Test
@@ -226,7 +262,7 @@ class FlymeButtonsTest {
     fun shownOrDisabledStarsStay() = runComposeUiTest {
         var changes = 0
         show { Column { FlymeRating(3f, modifier = Modifier.testTag("off"), enabled = false) { changes++ }; FlymeRating(3f, modifier = Modifier.testTag("shown")) } }
-        onNodeWithTag("off").performTouchInput { click() }.performSemanticsAction(SemanticsActions.SetProgress) { it(4f) }
+        onNodeWithTag("off").assertIsNotEnabled().performTouchInput { click() }.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
         onNodeWithTag("shown").performTouchInput { click() }.assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
         assertEquals(0, changes)
     }
@@ -256,6 +292,18 @@ class FlymeButtonsTest {
         week()
         slide(1, 4)
         assertEquals(setOf(0, 2, 3, 4), days)
+    }
+
+    @Test
+    fun aFastFingerLeavesNoDayOut() = runComposeUiTest {
+        week()
+        onNodeWithTag("week").performTouchInput {
+            down(Offset(75.dp.toPx(), centerY))
+            moveBy(Offset(100.dp.toPx(), 0f), 16)
+            moveBy(Offset(150.dp.toPx(), 0f), 16)
+            up()
+        }
+        assertEquals(setOf(0, 2, 3, 4, 5, 6), days)
     }
 
     @Test
@@ -316,6 +364,22 @@ class FlymeButtonsTest {
         onNodeWithContentDescription("Delete").performTouchInput { longClick() }
         assertEquals("", code)
         assertEquals(HapticFeedbackType.VirtualKey, felt.first())
+    }
+
+    @Test
+    fun keysCountBeforeTheNextFrame() = runComposeUiTest {
+        show { FlymeCodeInput("Code", code, 3, onFull = { full += it }) { code = it } }
+        val keys = listOf("1", "2", "3").map { onNode(hasTextOnly(it)).fetchSemanticsNode().config[SemanticsActions.OnClick].action!! }
+        runOnUiThread { keys.forEach { it() } }
+        assertEquals("123", code)
+        assertEquals(listOf("123"), full)
+    }
+
+    @Test
+    fun aCodeThatIsTakenAwayAtOnceCanComeAgain() = runComposeUiTest {
+        show { FlymeCodeInput("Code", code, 1, onFull = { full += it; code = "" }) { code = it } }
+        repeat(2) { onNode(hasTextOnly("7")).performClick() }
+        assertEquals(listOf("7", "7"), full)
     }
 
     /** A key of the pad, not the field that may hold the same digit. */

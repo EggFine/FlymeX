@@ -138,5 +138,5 @@ private val Chinese = FlymeTexts(
     weekdays = listOf("一", "二", "三", "四", "五", "六", "日"),
     weekdayNames = listOf("星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"),
     rating = "评分", stars = { some, all -> "$some 颗星，共 $all 颗" }, delete = "删除",
-    selectAll = "全选", selectNone = "全不选", unfold = "更多", year = "年", month = "月", day = "日"
+    selectAll = "全选", selectNone = "全不选", unfold = "更多", year = "年", month = "月", day = "日", dateNames = listOf("年", "月", "日")
 )

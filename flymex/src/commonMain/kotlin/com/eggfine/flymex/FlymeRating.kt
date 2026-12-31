@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -76,12 +77,16 @@ fun FlymeRating(
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val star = remember { Star.toPath() }
     val scope = rememberCoroutineScope()
-    var kept by remember { mutableIntStateOf(count) }
+    // No stars out of no votes is not a number, and shows none
+    val stars = if (rating.isNaN()) 0f else rating.coerceIn(0f, count.toFloat())
+    val tenths = (stars * 10).roundToInt()
+    var kept by remember(count) { mutableIntStateOf(count) }
     var time by remember { mutableFloatStateOf(0f) }
     var pop by remember { mutableStateOf<Job?>(null) }
     var finger by remember { mutableFloatStateOf(0f) }
     var width by remember { mutableIntStateOf(1) }
-    var told by remember(rating) { mutableFloatStateOf(rating) }
+    // What was told last, since several moves may come before the next frame
+    var told by remember(stars) { mutableFloatStateOf(stars) }
     fun choose(to: Int) {
         if (to.toFloat() == told) return
         val before = ceil(told).toInt()
@@ -100,30 +105,36 @@ fun FlymeRating(
         choose(ceil((if (rtl) width - x else x) * count / width).toInt().coerceIn(0, count))
     }
     val touch by rememberUpdatedState<(Float) -> Unit> { move(it) }
+    // What was refused before can be tried again
+    val begin by rememberUpdatedState<(Float) -> Unit> { told = stars; move(it) }
     val active = enabled && onChange != null
     Canvas(modifier.size((if (small) 12.dp else 29.dp) * count, if (small) 15.dp else 29.33.dp)
         .semantics {
             contentDescription = texts.rating
-            stateDescription = texts.stars(if (rating % 1f == 0f) "${rating.toInt()}" else "$rating", count)
-            if (onChange != null) setProgress { target -> if (active) choose(target.roundToInt().coerceIn(0, count)); active }
-        }.progressSemantics(rating, 0f..count.toFloat(), if (onChange != null) count - 1 else 0)
+            stateDescription = texts.stars("${tenths / 10}" + if (tenths % 10 == 0) "" else ".${tenths % 10}", count)
+            if (active) setProgress { target ->
+                told = stars
+                choose(target.roundToInt().coerceIn(0, count))
+                true
+            } else if (onChange != null) disabled()
+        }.progressSemantics(stars, 0f..count.toFloat(), if (onChange != null) (count - 1).coerceAtLeast(0) else 0)
         .pointerInput(active) {
             width = size.width
-            if (active) detectTapGestures { touch(it.x) }
+            if (active) detectTapGestures { begin(it.x) }
         }
-        .draggable(rememberDraggableState { touch(finger + it) }, Orientation.Horizontal, active, onDragStarted = { touch(it.x) })
+        .draggable(rememberDraggableState { touch(finger + it) }, Orientation.Horizontal, active, onDragStarted = { begin(it.x) })
     ) {
         width = size.width.roundToInt()
         val cell = size.width / count
         fun DrawScope.star(i: Int, color: Color, much: Float) = translate(cell * ((if (rtl) count - 1 - i else i) + .5f), size.height * .53f) {
             scale((if (small) 5.25f else 10f).dp.toPx() * much, Offset.Zero) { drawPath(star, color) }
         }
-        val full = cell * rating.coerceIn(0f, count.toFloat())
+        val full = cell * stars
         // Behind the pale colours of a disabled one the grey stars would show through
         val rest = if (enabled) 0f else full
         clipRect(if (rtl) 0f else rest, right = if (rtl) size.width - rest else size.width) { repeat(count) { star(it, empty, 1f) } }
         clipRect(if (rtl) size.width - full else 0f, right = if (rtl) size.width else full) {
-            for (i in 0 until ceil(rating).toInt().coerceIn(0, count)) {
+            for (i in 0 until ceil(stars).toInt()) {
                 val color = Stars[i.coerceAtMost(Stars.lastIndex)]
                 star(i, if (enabled) color else color.copy(.2f), if (i < kept) 1f else popped(time - NEXT * i))
             }

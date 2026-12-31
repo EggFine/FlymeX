@@ -108,9 +108,9 @@ internal class WheelState(val values: IntRange, start: Int, private val round: B
 internal fun rememberWheel(values: IntRange, start: Int, round: Boolean = true) =
     rememberSaveable(values, round, saver = Saver<WheelState, Int>({ it.value }) { WheelState(values, it, round) }) { WheelState(values, start, round) }
 
-/** WheelPicker, five rows high. Its [unit] stands right of the number, [apart] from the middle. */
+/** WheelPicker, five rows high. Its [unit] stands right of the number, [apart] from the middle, and a screen reader calls the wheel by its [name]. */
 @Composable
-internal fun Wheel(wheel: WheelState, unit: String, onTick: () -> Unit, width: Dp = 90.dp, apart: Dp = 21.dp) {
+internal fun Wheel(wheel: WheelState, unit: String, onTick: () -> Unit, width: Dp = 90.dp, apart: Dp = 21.dp, name: String = unit) {
     val state = wheel.list
     val c = LocalFlymeColors.current
     val feel = rememberClockTick()
@@ -127,7 +127,7 @@ internal fun Wheel(wheel: WheelState, unit: String, onTick: () -> Unit, width: D
         }
     }
     Box(Modifier.width(width).requiredHeight(WheelRow * ROWS).clearAndSetSemantics {
-        contentDescription = unit
+        contentDescription = name
         stateDescription = "$now"
         progressBarRangeInfo = wheel.values.run { ProgressBarRangeInfo(now.toFloat(), first.toFloat()..last.toFloat(), (last - first - 1).coerceAtLeast(0)) }
         setProgress { target -> scope.launch { state.scrollToItem(wheel.first(target.roundToInt().coerceIn(wheel.values))) }; true }

@@ -115,7 +115,9 @@ class FlymeTexts(
     /** Short, as they stand beside the wheels. */
     val year: String = "y",
     val month: String = "m",
-    val day: String = "d"
+    val day: String = "d",
+    /** Year, month and day, as they are read out. */
+    val dateNames: List<String> = listOf("Year", "Month", "Day")
 )
 
 val LocalFlymeColors = staticCompositionLocalOf { FlymeColors.Light }

@@ -75,13 +75,13 @@ class FlymeNavigationTest {
     @Test
     fun aLeapDayMovesWithTheYear() = runComposeUiTest {
         dateSheet(FlymeDate(2024, 2, 29))
-        assertWheel("d", 29, 1..29)
-        turn("y", 2025)
-        assertWheel("d", 28, 1..28)
+        assertWheel("Day", 29, 1..29)
+        turn("Year", 2025)
+        assertWheel("Day", 28, 1..28)
         onNodeWithText("2025/2/28").assertIsDisplayed()
         // As in the firmware it stays there
-        turn("y", 2028)
-        assertWheel("d", 28, 1..29)
+        turn("Year", 2028)
+        assertWheel("Day", 28, 1..29)
         onNodeWithText("OK").performClick()
         assertEquals(listOf(FlymeDate(2028, 2, 28)), dates)
     }
@@ -89,11 +89,11 @@ class FlymeNavigationTest {
     @Test
     fun theDaysFollowTheMonth() = runComposeUiTest {
         dateSheet(FlymeDate(2026, 1, 31))
-        turn("m", 4)
-        assertWheel("d", 30, 1..30)
-        turn("m", 5)
-        assertWheel("d", 30, 1..31)
-        turn("d", 31)
+        turn("Month", 4)
+        assertWheel("Day", 30, 1..30)
+        turn("Month", 5)
+        assertWheel("Day", 30, 1..31)
+        turn("Day", 31)
         onNodeWithText("OK").performClick()
         assertEquals(listOf(FlymeDate(2026, 5, 31)), dates)
     }
@@ -101,28 +101,52 @@ class FlymeNavigationTest {
     @Test
     fun aDragTurnsAWheelThatWasMadeAnew() = runComposeUiTest {
         dateSheet(FlymeDate(2024, 2, 29))
-        turn("y", 2025)
-        onNodeWithContentDescription("d").performTouchInput { swipeUp(centerY + 40.dp.toPx(), centerY - 40.dp.toPx(), 2000) }
+        turn("Year", 2025)
+        onNodeWithContentDescription("Day").performTouchInput { swipeUp(centerY + 40.dp.toPx(), centerY - 40.dp.toPx(), 2000) }
         waitForIdle()
-        val day = range("d").current.toInt()
+        val day = range("Day").current.toInt()
         assertTrue(day in 1..5, "it stands at $day")
         onNodeWithText("2025/2/$day").assertIsDisplayed()
     }
 
     @Test
+    fun aWheelThatStillTurnsIsNotTakenBack() {
+        // The same turn, with and without a month that ends earlier meanwhile
+        val days = listOf(false, true).map { other ->
+            var day = 0
+            runComposeUiTest {
+                dateSheet(FlymeDate(2026, 5, 10))
+                waitForIdle()
+                mainClock.autoAdvance = false
+                onNodeWithContentDescription("Day").performTouchInput { swipeUp(centerY + 60.dp.toPx(), centerY - 60.dp.toPx(), 60) }
+                mainClock.advanceTimeBy(64)
+                if (other) onNodeWithContentDescription("Month").performSemanticsAction(SemanticsActions.SetProgress) { it(4f) }
+                mainClock.advanceTimeBy(64)
+                mainClock.autoAdvance = true
+                waitForIdle()
+                assertEquals(if (other) 1f..30f else 1f..31f, range("Day").range)
+                day = range("Day").current.toInt()
+                onNodeWithText("2026/${if (other) 4 else 5}/$day").assertIsDisplayed()
+            }
+            day
+        }
+        assertTrue(days[0] != 10 && days[0] == days[1], "$days")
+    }
+
+    @Test
     fun nothingBeyondTheLimits() = runComposeUiTest {
         dateSheet(FlymeDate(2020, 6, 15), FlymeDate(2026, 3, 10), FlymeDate(2027, 2, 20))
-        assertWheel("y", 2026, 2026..2027)
-        assertWheel("m", 6, 3..12)
-        turn("m", 3)
-        assertWheel("d", 15, 10..31)
-        turn("y", 2027)
-        assertWheel("m", 2, 1..2)
-        assertWheel("d", 15, 1..20)
+        assertWheel("Year", 2026, 2026..2027)
+        assertWheel("Month", 6, 3..12)
+        turn("Month", 3)
+        assertWheel("Day", 15, 10..31)
+        turn("Year", 2027)
+        assertWheel("Month", 2, 1..2)
+        assertWheel("Day", 15, 1..20)
         // The end of a limited wheel is an end
-        onNodeWithContentDescription("d").performTouchInput { swipeUp(durationMillis = 60) }
+        onNodeWithContentDescription("Day").performTouchInput { swipeUp(durationMillis = 60) }
         waitForIdle()
-        assertWheel("d", 20, 1..20)
+        assertWheel("Day", 20, 1..20)
         onNodeWithText("OK").performClick()
         assertEquals(listOf(FlymeDate(2027, 2, 20)), dates)
     }
@@ -143,7 +167,7 @@ class FlymeNavigationTest {
     fun theYearComesFirstInBothDirections() {
         for (rtl in listOf(false, true)) runComposeUiTest {
             dateSheet(FlymeDate(2026, 12, 31), rtl = rtl)
-            val lefts = listOf("y", "m", "d").map { onNodeWithContentDescription(it).getUnclippedBoundsInRoot().left }
+            val lefts = listOf("Year", "Month", "Day").map { onNodeWithContentDescription(it).getUnclippedBoundsInRoot().left }
             assertEquals(if (rtl) lefts.sortedDescending() else lefts.sorted(), lefts)
         }
     }

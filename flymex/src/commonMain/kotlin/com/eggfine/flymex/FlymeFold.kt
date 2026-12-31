@@ -2,7 +2,6 @@ package com.eggfine.flymex
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.CubicBezierEasing
-import androidx.compose.animation.core.Easing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -47,8 +46,6 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.util.lerp
-import kotlin.math.PI
-import kotlin.math.cos
 import kotlin.math.roundToInt
 
 private val Opening = CubicBezierEasing(.2f, 0f, .2f, 1f)
@@ -65,8 +62,8 @@ fun FlymeFold(
 ) {
     fun <T> time(): FiniteAnimationSpec<T> = if (open) tween(400, easing = Opening) else tween(350, easing = Closing)
     val turn by animateFloatAsState(if (open) 180f else 0f, time(), label = "arrow")
-    Column {
-        FlymeRow(title, summary, modifier, Modifier.clickable(role = Role.Button) { onOpenChange(!open) }.semantics {
+    Column(modifier) {
+        FlymeRow(title, summary, Modifier, Modifier.clickable(role = Role.Button) { onOpenChange(!open) }.semantics {
             if (open) collapse { onOpenChange(false); true } else expand { onOpenChange(true); true }
         }) {
             FlymeIcon(Unfold, null, LocalFlymeTones.current.strong, Modifier.size(24.dp).graphicsLayer { rotationZ = turn })
@@ -76,9 +73,6 @@ fun FlymeFold(
         }
     }
 }
-
-/** AccelerateDecelerateInterpolator. */
-private val Soft = Easing { (cos((it + 1) * PI) / 2 + .5).toFloat() }
 
 /** FoldableTextView: a text of more than so many [lines] ends early, with a word that says so. A touch opens it, another one closes it. */
 @Composable
@@ -91,7 +85,7 @@ fun FlymeFoldText(
     val measurer = rememberTextMeasurer()
     val style = Base.copy(color = color, fontSize = size, lineHeight = lineHeight, fontWeight = weight)
     var open by rememberSaveable(text) { mutableStateOf(false) }
-    val grown = animateFloatAsState(if (open) 1f else 0f, tween(250, easing = Soft), label = "fold")
+    val grown = animateFloatAsState(if (open) 1f else 0f, tween(250, easing = SineInOut), label = "fold")
     val folded by remember(grown) { derivedStateOf { grown.value == 0f } }
     BoxWithConstraints(modifier) {
         val short = remember(measurer, text, more, accent, style, lines, constraints.maxWidth) {

@@ -92,7 +92,7 @@ class FlymeStatusTest {
         var enabled by mutableStateOf(true)
         var taps = 0
         setContent {
-            FlymeTheme(isDark = false) { FlymeProgressButton(text, state, .25f, Modifier.testTag("button"), enabled = enabled) { taps++ } }
+            FlymeTheme(isDark = false) { FlymeProgressButton(text, state, .25f, enabled = enabled, modifier = Modifier.testTag("button")) { taps++ } }
         }
         val width = onNodeWithText("Get").getUnclippedBoundsInRoot().let { it.right - it.left }
         onNodeWithText("Get").performClick()
@@ -123,7 +123,7 @@ class FlymeStatusTest {
                     FlymeTheme(isDark = false) {
                         Column(Modifier.width(200.dp)) {
                             FlymeProgressBar(.3f, Modifier.testTag("bar"))
-                            FlymeProgressButton("", FlymeProgressState.RUNNING, .3f, Modifier.testTag("button"), wide = true) {}
+                            FlymeProgressButton("", FlymeProgressState.RUNNING, .3f, wide = true, modifier = Modifier.testTag("button")) {}
                         }
                     }
                 }
@@ -135,6 +135,33 @@ class FlymeStatusTest {
                 assertEquals(expected, listOf(.05f, .27f, .73f, .95f).map(::filled), "$tag, rtl $rtl")
             }
         }
+    }
+
+    @Test
+    fun wideButtonKeepsUpWithNewsThatComesFast() = runComposeUiTest {
+        var part by mutableStateOf(0f)
+        setContent {
+            FlymeTheme(isDark = false) { FlymeProgressButton("", FlymeProgressState.RUNNING, part, wide = true, modifier = Modifier.width(200.dp).testTag("button")) {} }
+        }
+        fun filled() = onNodeWithTag("button").captureToImage().toPixelMap().let { map ->
+            (0 until map.width).count { map[it, map.height / 2] == FlymeColors.Light.accent } / map.width.toFloat()
+        }
+        waitForIdle()
+        mainClock.autoAdvance = false
+        var before = 0f
+        repeat(40) {
+            part += .02f
+            mainClock.advanceTimeBy(100)
+            assertTrue(filled() >= before)
+            before = filled()
+        }
+        assertTrue(before > .68f, "stands at $before of $part")
+        // A step back is no new start
+        part -= .01f
+        mainClock.advanceTimeBy(32)
+        assertTrue(filled() > .68f)
+        mainClock.advanceTimeBy(1000)
+        assertEquals(part, filled(), .01f)
     }
 
     @Test
