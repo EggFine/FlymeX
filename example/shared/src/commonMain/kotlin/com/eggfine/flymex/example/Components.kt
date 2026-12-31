@@ -1,0 +1,64 @@
+package com.eggfine.flymex.example
+
+import androidx.compose.runtime.Composable
+
+enum class Kind(val zh: String, val en: String) {
+    PAGE("页面", "Pages"), LIST("列表", "Lists"), PANEL("面板", "Panels"), WINDOW("窗口", "Windows"), COLOR("颜色和图标", "Colors and icons")
+}
+
+/** One line of the list. [api] names what it shows, as in the code, and [page] is where it can be tried. */
+class Component(
+    val kind: Kind, val zh: String, val en: String, val api: String, val aboutZh: String, val aboutEn: String,
+    val page: @Composable (Component, back: () -> Unit) -> Unit
+)
+
+/** Everything that both platforms have. A new component gets its place here together with its code, see ComponentsTest. */
+val Components: List<Component> = listOf(
+    Component(Kind.PAGE, "页面和标题栏菜单", "Page and title menu", "FlymeScaffold, FlymeMenu",
+        "带标题栏的整页。右上角的三个点打开菜单，内容会延伸到底部栏后面。",
+        "A whole page with a title bar. The three dots open a menu, and the content runs on behind the bottom bar.", ::ScaffoldPage),
+    Component(Kind.PAGE, "标签页", "Tabs", "FlymeTabs",
+        "两个或更多并列的分类，一次显示一个。", "Two or more sections side by side, one of them shown at a time.", ::TabsPage),
+    Component(Kind.PAGE, "底部按钮", "Bottom button", "FlymeFootButton",
+        "页面的主要操作，按下时会略微缩小。", "The main action of a page. It shrinks a little while it is pressed.", ::FootButtonPage),
+    Component(Kind.PAGE, "提示条", "Messages", "rememberFlymeToast",
+        "短暂显示一句话。表示完成的提示在屏幕中间，带一个对勾。",
+        "Shows a few words for a moment. One that says something is done appears in the middle, with a tick.", ::ToastPage),
+    Component(Kind.PAGE, "加载提示", "Loading", "FlymeLoading",
+        "内容还没准备好时显示。", "Shown while the content is not there yet.", ::LoadingPage),
+
+    Component(Kind.LIST, "卡片和分组标题", "Cards and headers", "FlymeGroup, FlymeSection",
+        "相关的几行放进一张圆角卡片，标题写在卡片上方。", "Rows that belong together share a rounded card, with a header above it.", ::GroupPage),
+    Component(Kind.LIST, "开关", "Switches", "FlymeToggle",
+        "点整行或拖动开关都可以切换。", "A touch anywhere on the row switches it, and so does dragging the switch.", ::TogglePage),
+    Component(Kind.LIST, "列表行", "Rows", "FlymeAction, FlymeCommand, FlymeArrow",
+        "进入下一页、显示一个值，或直接执行一个操作。", "Lead to another page, show a value or do something right away.", ::RowsPage),
+    Component(Kind.LIST, "单选", "Single choice", "FlymeChoice, FlymeChoiceSheet",
+        "点一下，从底部面板里选一个。当前的值显示在标题下面。", "A touch opens a panel with the options. The current one is shown below the title.", ::ChoicePage),
+    Component(Kind.LIST, "滑块", "Sliders", "FlymeSeekBar",
+        "拖动调整数值，可以带重置按钮。", "Drag to change a value. It can have a button to reset it.", ::SeekBarPage),
+    Component(Kind.LIST, "勾选标记", "Check marks", "FlymeCheck",
+        "放在可以多选的行尾。", "At the end of rows of which several can be chosen.", ::CheckPage),
+
+    Component(Kind.PANEL, "对话面板", "Dialogs", "FlymeSheet, FlymeDialogText, FlymePanelButton, FlymeFootAction",
+        "从屏幕底部升起，内容由你决定。", "Rises from the bottom of the screen, with whatever content you like.", ::SheetPage),
+    Component(Kind.PANEL, "输入面板", "Text input", "FlymePanelInput",
+        "输入框下面可以显示错误提示。", "A text field that can show an error below.", ::InputPage),
+    Component(Kind.PANEL, "操作列表", "Actions", "FlymeActionSheet",
+        "列出对一个对象能做的事，危险的操作显示为红色。", "The actions for one item. Dangerous ones are red.", ::ActionsPage),
+    Component(Kind.PANEL, "排序面板", "Reordering", "FlymeOrderSheet",
+        "按住右边的手柄拖动，调整顺序。", "Drag the handles on the right to change the order.", ::OrderPage),
+    Component(Kind.PANEL, "时间面板", "Time", "FlymeTimeSheet",
+        "两个可以循环滚动的拨轮，24 小时制。", "Two endlessly scrolling wheels, in 24-hour format.", ::TimePage),
+
+    Component(Kind.WINDOW, "选择窗口", "Pickers", "FlymePickerWindow, FlymePicker, FlymePickerBar, FlymeSearchField",
+        "可以搜索的长列表，按首字母分组，中文按拼音。单选和多选都可以。",
+        "A long list with a search field and an index by letters. Chinese names are sorted by pinyin. For one choice or several.", ::PickerPage),
+    Component(Kind.WINDOW, "自己做的窗口", "Windows of your own", "FlymeWindow, FlymeScrim",
+        "没有现成样式的窗口，遮罩、动画和内容都由你决定。", "A window without a look of its own. You decide on the shade, the motion and the content.", ::WindowPage),
+
+    Component(Kind.COLOR, "选颜色", "Color picker", "FlymeColorItem, FlymeColorWindow, FlymeColorBar",
+        "常用颜色直接点，最后一个圆打开色轮。", "Common colors are one touch away. The last circle opens a color wheel.", ::ColorPage),
+    Component(Kind.COLOR, "主题颜色", "Theme colors", "FlymeTheme, FlymeColors, FlymeTones",
+        "浅色和深色各一套，不随壁纸变化。", "One set for light and one for dark. They do not follow the wallpaper.", ::ThemePage)
+)

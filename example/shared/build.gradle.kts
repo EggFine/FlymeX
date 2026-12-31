@@ -32,9 +32,23 @@ kotlin {
 }
 
 // The pictures of the gallery, see GalleryScreenshot
-tasks.named<Test>("desktopTest") {
+val desktopTest = tasks.named<Test>("desktopTest") {
     outputs.dir(layout.buildDirectory.dir("screenshots"))
-    maxParallelForks = 3
+    // ComponentsTest reads the library
+    inputs.files(rootProject.file("flymex/src"), rootProject.file("example/android/src/main/kotlin")).withPathSensitivity(PathSensitivity.RELATIVE)
+    exclude("**/*ReadmeImages*")
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(3, 6)
+}
+
+tasks.register<Test>("readmeImages") {
+    group = "documentation"
+    description = "Draws the pictures of the README into docs/images. Needs the fonts Roboto and Noto Sans CJK SC."
+    val test = desktopTest.get()
+    testClassesDirs = test.testClassesDirs
+    classpath = test.classpath
+    include("**/*ReadmeImages*")
+    outputs.upToDateWhen { false }
+    maxParallelForks = 4
 }
 
 compose.desktop {
