@@ -1,12 +1,16 @@
 package com.eggfine.flymex
 
 import android.icu.text.AlphabeticIndex
+import android.os.Build
 import android.view.HapticFeedbackConstants
 import android.widget.Toast
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.window.Dialog
@@ -18,7 +22,8 @@ import java.util.Locale
 @Composable
 internal actual fun FlymeDialog(onDismiss: () -> Unit, onDark: Boolean, content: @Composable () -> Unit) =
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val view = LocalView.current
+        val window = (view.parent as? DialogWindowProvider)?.window
         DisposableEffect(window) {
             window?.setWindowAnimations(0)
             window?.setDimAmount(0f)
@@ -30,6 +35,9 @@ internal actual fun FlymeDialog(onDismiss: () -> Unit, onDark: Boolean, content:
                 isAppearanceLightNavigationBars = !onDark
             }
         }
+        // Before Android 9 a new window gives something the focus even in touch mode. A text field would open the keyboard with it.
+        val decoy = remember { Build.VERSION.SDK_INT < Build.VERSION_CODES.P && view.isInTouchMode }
+        if (decoy) Spacer(Modifier.focusTarget())
         content()
     }
 
