@@ -162,6 +162,10 @@ class FlymeStatusTest {
         assertTrue(filled() > .68f)
         mainClock.advanceTimeBy(1000)
         assertEquals(part, filled(), .01f)
+        // Starting over does not run backwards
+        part = .1f
+        mainClock.advanceTimeBy(48)
+        assertEquals(part, filled(), .01f)
     }
 
     @Test

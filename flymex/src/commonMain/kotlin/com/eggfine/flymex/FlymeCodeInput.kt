@@ -65,6 +65,7 @@ import kotlinx.coroutines.awaitCancellation
 /**
  * SystemLockView: a short code of digits, shown as discs that fill up. It brings its own [pad]. Without that a touch opens the keyboard
  * of the system. An [error] takes the place of the [title] and shakes. It should be null again before it can shake once more.
+ * The [value] has to follow [onValueChange] at once, as it does with a state.
  */
 @Composable
 fun FlymeCodeInput(

@@ -45,11 +45,13 @@ fun FlymeDateSheet(
         var at by rememberSaveable(stateSaver = DateSaver) { mutableStateOf(limits.fit(date.year, date.month, date.day)) }
         SideEffect { live = at }
         DisposableEffect(Unit) { onDispose { live = null } }
-        val months = limits.months(at.year)
-        val days = limits.days(at.year, at.month)
-        val year = rememberWheel(min.year..max.year, at.year, round = max.year - min.year >= 4)
-        val month = rememberWheel(months, at.month, round = months.last - months.first == 11)
-        val day = rememberWheel(days, at.day, round = days.last - days.first == daysIn(at.year, at.month) - 1)
+        // Other limits may leave out what was chosen before
+        val fit = limits.fit(at.year, at.month, at.day)
+        val months = limits.months(fit.year)
+        val days = limits.days(fit.year, fit.month)
+        val year = rememberWheel(min.year..max.year, fit.year, round = max.year - min.year >= 4)
+        val month = rememberWheel(months, fit.month, round = months.last - months.first == 11)
+        val day = rememberWheel(days, fit.day, round = days.last - days.first == daysIn(fit.year, fit.month) - 1)
         // A wheel with other values is a new one, so nothing follows before all of them stand still. What only passes by takes no day away.
         LaunchedEffect(limits, year, month, day) {
             val wheels = listOf(year, month, day)
@@ -63,11 +65,11 @@ fun FlymeDateSheet(
         val texts = LocalFlymeTexts.current
         BoxWithConstraints(Modifier.weight(1f, fill = false).align(Alignment.CenterHorizontally).clipToBounds()) {
             // 300 dp in all, a little less on a very narrow screen
-            val fit = (maxWidth / 300.dp).coerceAtMost(1f)
+            val part = (maxWidth / 300.dp).coerceAtMost(1f)
             Row {
-                Wheel(year, texts.year, onTick, 120.dp * fit, 36.dp, texts.dateNames[0])
-                Wheel(month, texts.month, onTick, 90.dp * fit, name = texts.dateNames[1])
-                Wheel(day, texts.day, onTick, 90.dp * fit, name = texts.dateNames[2])
+                Wheel(year, texts.year, onTick, 120.dp * part, 36.dp, texts.dateNames.getOrElse(0) { texts.year })
+                Wheel(month, texts.month, onTick, 90.dp * part, name = texts.dateNames.getOrElse(1) { texts.month })
+                Wheel(day, texts.day, onTick, 90.dp * part, name = texts.dateNames.getOrElse(2) { texts.day })
             }
         }
         // One of them may still be turning

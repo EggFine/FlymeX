@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -145,8 +146,12 @@ fun FlymeProgressButton(
 ) {
     val running = state == FlymeProgressState.RUNNING
     val part = if (running) progress?.part() ?: 0f else 0f
-    // News may come faster than a curve would end, a spring only takes a new direction. One that starts over does not run backwards.
-    val fill = animateFloatAsState(part, if (part == 0f) snap() else spring(stiffness = if (wide) 170f else 70f, visibilityThreshold = .001f), label = "part")
+    val before = remember { floatArrayOf(part) }
+    // One that starts over does not run backwards
+    val again = part == 0f || part < before[0] - .1f
+    SideEffect { before[0] = part }
+    // News may come faster than a curve would end, a spring only takes a new direction
+    val fill = animateFloatAsState(part, if (again) snap() else spring(stiffness = if (wide) 170f else 70f), .001f, "part")
     val color by animateColorAsState(if (state == FlymeProgressState.FAILED) LocalFlymeTones.current.error else LocalFlymeColors.current.accent,
         tween(240, easing = Morph), label = "fill")
     val source = remember { MutableInteractionSource() }

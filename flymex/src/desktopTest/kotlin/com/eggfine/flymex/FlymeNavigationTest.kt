@@ -134,6 +134,18 @@ class FlymeNavigationTest {
     }
 
     @Test
+    fun otherLimitsTakeTheNearestDate() = runComposeUiTest {
+        var max by mutableStateOf(FlymeDate(2099, 12, 31))
+        show { FlymeDateSheet(true, "Date", FlymeDate(2030, 6, 15), {}, FlymeDate(2000, 1, 1), max) { dates += it } }
+        waitForIdle()
+        max = FlymeDate(2010, 3, 31)
+        waitForIdle()
+        assertWheel("Year", 2010, 2000..2010)
+        onNodeWithText("OK").performClick()
+        assertEquals(listOf(FlymeDate(2010, 3, 15)), dates)
+    }
+
+    @Test
     fun nothingBeyondTheLimits() = runComposeUiTest {
         dateSheet(FlymeDate(2020, 6, 15), FlymeDate(2026, 3, 10), FlymeDate(2027, 2, 20))
         assertWheel("Year", 2026, 2026..2027)
