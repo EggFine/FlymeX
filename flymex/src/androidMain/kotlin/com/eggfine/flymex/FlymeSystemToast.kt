@@ -110,14 +110,12 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
 /** The tick of [FlymeIcons] on its round ground. */
 private class TickView(context: Context, private val ground: Int, private val ink: Int) : View(context) {
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    private val tick = FlymeIcons.Tick.toPath().asAndroidPath()
 
     override fun onDraw(canvas: Canvas) {
-        val scale = minOf(width, height) / 24f
-        canvas.scale(scale, scale)
+        val unit = minOf(width, height) / 24f
         paint.color = ground
-        canvas.drawCircle(12f, 12f, 12f, paint)
+        canvas.drawCircle(12f * unit, 12f * unit, 12f * unit, paint)
         paint.color = ink
-        canvas.drawPath(tick, paint)
+        canvas.drawPath(FlymeIcons.Tick.toPath().grown(unit).asAndroidPath(), paint)
     }
 }
