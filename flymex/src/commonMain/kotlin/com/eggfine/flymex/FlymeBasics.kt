@@ -60,12 +60,12 @@ internal object FlymeIcons {
     /** Inside a round mark that takes up the whole area. */
     val Tick = PathBuilder().apply { line(2.1f, 6.9f, 11.9f, 10.3f, 15.3f, 17.1f, 8.5f) }.nodes
 
-    private fun icon(name: String, width: Float = 24f, mirror: Boolean = false, draw: PathBuilder.() -> Unit) =
+    fun icon(name: String, width: Float = 24f, mirror: Boolean = false, draw: PathBuilder.() -> Unit) =
         ImageVector.Builder(name, width.dp, 24.dp, width, 24f, autoMirror = mirror).path(fill = SolidColor(Color.Black), pathBuilder = draw).build()
 }
 
 /** A line [width] wide through two or three points, given as x and y in turn. Lines may cross, all of them run the same way around. */
-private fun PathBuilder.line(width: Float, vararg xy: Float) {
+internal fun PathBuilder.line(width: Float, vararg xy: Float) {
     val points = xy.toList().chunked(2) { (x, y) -> Offset(x, y) }
     val ways = points.zipWithNext { a, b -> (b - a) / (b - a).getDistance() }
     val sides = ways.map { Offset(it.y, -it.x) * (width / 2) }
@@ -81,7 +81,7 @@ private fun PathBuilder.line(width: Float, vararg xy: Float) {
 }
 
 /** The area between the points, given as x and y in turn, with every corner rounded over the length [round]. */
-private fun PathBuilder.area(round: Float, vararg xy: Float) {
+internal fun PathBuilder.area(round: Float, vararg xy: Float) {
     val points = xy.toList().chunked(2) { (x, y) -> Offset(x, y) }
     points.forEachIndexed { i, at ->
         fun towards(other: Offset) = at + (other - at) * (round / (other - at).getDistance())
@@ -94,7 +94,7 @@ private fun PathBuilder.area(round: Float, vararg xy: Float) {
 }
 
 /** A disc, or a ring where there is an [inner] radius. */
-private fun PathBuilder.ring(x: Float, y: Float, outer: Float, inner: Float = 0f) {
+internal fun PathBuilder.ring(x: Float, y: Float, outer: Float, inner: Float = 0f) {
     fun circle(radius: Float, clockwise: Boolean) {
         moveTo(x + radius, y)
         arcToRelative(radius, radius, 0f, true, clockwise, -2 * radius, 0f)
