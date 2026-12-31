@@ -26,11 +26,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asSkiaBitmap
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SkikoComposeUiTest
+import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
@@ -97,6 +100,30 @@ class FlymeStatesTest {
             waitForIdle()
             assertEquals("My ", text.text)
             assertEquals(0, onAllNodes(androidx.compose.ui.test.hasText("Copy")).fetchSemanticsNodes().size)
+        }
+    }
+
+    @Test
+    fun whatDoesNotFitIntoTheBarWaitsBehindTheDots() {
+        ComposeFoundationFlags.isNewContextMenuEnabled = true
+        runSkikoComposeUiTest(Size(210f, 700f)) {
+            field()
+            onNode(hasSetTextAction()).performTouchInput { longClick(Offset(52f, height / 2f)) }
+            waitForIdle()
+            onNodeWithText("Cut").assertExists()
+            onNodeWithText("Select all").assertIsNotDisplayed()
+            onNodeWithContentDescription(FlymeTexts().more).performTouchInput { click() }
+            waitForIdle()
+            onNodeWithText("Cut").assertDoesNotExist()
+            onNodeWithContentDescription(FlymeTexts().back).performTouchInput { click() }
+            waitForIdle()
+            onNodeWithText("Cut").assertExists()
+            onNodeWithContentDescription(FlymeTexts().more).performTouchInput { click() }
+            waitForIdle()
+            System.getenv("SHOTS")?.let { java.io.File(it, "bar-more.png").writeBytes(org.jetbrains.skia.Image.makeFromBitmap(captureToImage().asSkiaBitmap()).encodeToData()!!.bytes) }
+            onNodeWithText("Select all").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(TextRange(0, 8), text.selection)
         }
     }
 
