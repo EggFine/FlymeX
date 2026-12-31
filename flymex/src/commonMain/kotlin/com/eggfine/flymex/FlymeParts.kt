@@ -43,11 +43,12 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.toPath
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -157,7 +158,18 @@ fun FlymeCheck(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean
 
 /** The tick of Flyme inside a round mark that fills the canvas. */
 internal fun DrawScope.drawTick(ink: Color) =
-    scale(size.minDimension / 24f, Offset.Zero) { drawPath(FlymeIcons.Tick.toPath(), ink) }
+    drawPath(FlymeIcons.Tick.toPath().grown(size.minDimension / 24f), ink)
+
+/**
+ * The path at [unit] times its size, moved to [at]. A canvas that enlarges it would do for all but Android 8, which first turns
+ * the path into a picture and then enlarges that.
+ */
+internal fun Path.grown(unit: Float, at: Offset = Offset.Zero) = apply {
+    transform(Matrix().apply {
+        translate(at.x, at.y)
+        scale(unit, unit)
+    })
+}
 
 /** Things in the order in which they appear, known by their [keys]. A line follows the finger on its handle. */
 @Composable
