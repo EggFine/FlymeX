@@ -6,9 +6,11 @@ import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -66,7 +68,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.flow.first
 
-/** Dialog buttons carry their weight in the text. The fill stays a faint tone, also for the main one, which is [primary]. */
+/** Dialog buttons carry their weight in the text. The fill stays a faint tone, also for the main one, which is [primary]. They shrink a little while held. */
 @Composable
 fun FlymePanelButton(
     text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
@@ -75,8 +77,10 @@ fun FlymePanelButton(
     val accent = LocalFlymeColors.current.accent
     val ink = if (destructive) LocalFlymeTones.current.error else accent
     val background = if (destructive) Color(0x08FF0000) else if (primary) accent.copy(.05f) else LocalFlymeTones.current.button
-    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).background(background)
-        .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+    val source = remember { MutableInteractionSource() }
+    val hold by rememberFlymeHold(source)
+    Box(modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = 1f - .05f * hold; scaleY = scaleX }.clip(RoundedCornerShape(8.dp)).background(background)
+        .clickable(source, LocalIndication.current, enabled, role = Role.Button, onClick = onClick)
         .padding(horizontal = 10.dp, vertical = 8.dp), contentAlignment = Alignment.Center) {
         FlymeText(text, if (enabled) ink else ink.copy(.25f), 17.sp, 22.sp, weight = FontWeight.Medium, align = TextAlign.Center)
     }
