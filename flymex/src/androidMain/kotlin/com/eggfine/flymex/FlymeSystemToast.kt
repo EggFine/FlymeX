@@ -40,7 +40,7 @@ internal actual fun rememberSystemToast(): (String, Boolean) -> Unit {
                 this.view = toastView(view.context, text, done, colors, tones)
                 duration = length
                 // The room for the shadow counts as well
-                if (done) setGravity(Gravity.CENTER, 0, 0) else setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, context.dp(54f - ROOM))
+                if (done) setGravity(Gravity.CENTER, 0, 0) else setGravity(Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL, 0, context.dp(70f - ROOM))
                 show()
             } else Toast.makeText(context, text, length).show()
         }
@@ -60,7 +60,7 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
         setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         letterSpacing = .5f / 14
-        maxLines = 3
+        maxLines = 2
         maxWidth = dp(if (done) 142f else 284f)
         textAlignment = View.TEXT_ALIGNMENT_CENTER
         // More than one line starts at the edge
@@ -75,10 +75,10 @@ private fun toastView(context: Context, text: String, done: Boolean, colors: Fly
         background = GradientDrawable().apply {
             cornerRadius = dp(if (done) 16f else 8f).toFloat()
             setColor(colors.cardSurface.toArgb())
-            setStroke(dp(.5f).coerceAtLeast(1), colors.divider.toArgb())
+            if (!done) setStroke(dp(.5f).coerceAtLeast(1), colors.divider.toArgb())
         }
         elevation = dp(12f).toFloat()
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) outlineSpotShadowColor = 0x59000000
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) outlineSpotShadowColor = 0xC8000000.toInt()
         minimumWidth = dp(if (done) 144f else 128f)
         if (done) {
             setPadding(dp(16f), dp(24f), dp(16f), dp(24f))

@@ -92,10 +92,15 @@ private class FlatPress(private val source: InteractionSource, private val color
 
 /** MzPressAnimationHelper for icons: a little smaller and paler while held. */
 data object FlymeIconPress : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = IconPress(interactionSource)
+    override fun create(interactionSource: InteractionSource): DelegatableNode = IconPress(interactionSource, .05f, .4f)
 }
 
-private class IconPress(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode {
+/** The small round button that clears a field: half as strong while held. */
+internal data object FlymeHalfPress : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = IconPress(interactionSource, 0f, .5f)
+}
+
+private class IconPress(private val source: InteractionSource, private val smaller: Float, private val paler: Float) : Modifier.Node(), DrawModifierNode {
     private val hold = Animatable(0f)
 
     override fun onAttach() {
@@ -106,8 +111,8 @@ private class IconPress(private val source: InteractionSource) : Modifier.Node()
 
     override fun ContentDrawScope.draw() {
         val h = hold.value
-        scale(1f - .05f * h) { this@draw.drawContent() }
-        if (h > 0f) drawRect(Color.Black, alpha = (1f - .4f * h).coerceIn(0f, 1f), blendMode = BlendMode.DstIn)
+        scale(1f - smaller * h) { this@draw.drawContent() }
+        if (h > 0f) drawRect(Color.Black, alpha = (1f - paler * h).coerceIn(0f, 1f), blendMode = BlendMode.DstIn)
     }
 }
 

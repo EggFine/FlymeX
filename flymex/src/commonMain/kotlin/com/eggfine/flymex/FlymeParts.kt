@@ -39,6 +39,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -134,9 +135,9 @@ fun FlymeCommand(title: String, summary: String? = null, enabled: Boolean = true
     }
 }
 
-/** Several may be ticked: a ring that fills with the accent. */
+/** Several may be ticked: a ring that fills with the accent. One that is not [enabled] keeps a quarter of its strength. */
 @Composable
-fun FlymeCheck(checked: Boolean, modifier: Modifier = Modifier) {
+fun FlymeCheck(checked: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     val disc = remember { Animatable(if (checked) 1f else 0f) }
@@ -151,7 +152,7 @@ fun FlymeCheck(checked: Boolean, modifier: Modifier = Modifier) {
             stroke.snapTo(0f)
         }
     }
-    Canvas(modifier.size(24.dp)) {
+    Canvas(modifier.size(24.dp).alpha(if (enabled) 1f else .25f)) {
         if (disc.value < 1f || !checked) drawCircle(tones.ring, size.minDimension * 10 / 24, style = Stroke(size.minDimension / 12))
         if (checked) {
             drawCircle(c.accent, size.minDimension * 11 / 24, alpha = disc.value)
