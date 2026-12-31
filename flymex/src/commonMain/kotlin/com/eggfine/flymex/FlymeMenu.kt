@@ -31,7 +31,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -143,6 +148,14 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
             scaleY = grow.value
             val side = ShadowEnd.toPx() / size.width
             transformOrigin = TransformOrigin(if (rtl) side else 1f - side, ShadowEnd.toPx() / size.height)
+            compositingStrategy = CompositingStrategy.Offscreen
+        }.drawWithContent {
+            drawContent()
+            // The shadow reaches further than its room, so it fades before the window cuts it off
+            val far = Shadow.toPx() / 2
+            drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), size.height - far, size.height), blendMode = BlendMode.DstIn)
+            drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), if (rtl) size.width - far else far, if (rtl) size.width else 0f),
+                blendMode = BlendMode.DstIn)
         }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(
             Modifier.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).shadow(Shadow, shape).clip(shape).background(colors.cardSurface)
                 .border(.5.dp, colors.divider, shape).pointerInput(Unit) { detectTapGestures {} }
