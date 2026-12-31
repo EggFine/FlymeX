@@ -178,9 +178,10 @@ private fun WideProgress(
     // Everything up to where the button is filled, or what is left of it
     fun Modifier.only(full: Boolean) = drawWithContent {
         val length = size.width * if (running) filled() else 1f
-        val left = if (rtl == full) size.width - length else 0f
-        if (full) clipRect(left, right = left + length) { this@drawWithContent.drawContent() }
-        else clipRect(if (rtl) 0f else length, right = if (rtl) size.width - length else size.width) { this@drawWithContent.drawContent() }
+        // Where the two meet, and which side of it is wanted
+        val edge = if (rtl) size.width - length else length
+        if (rtl == full) clipRect(left = edge) { this@drawWithContent.drawContent() }
+        else clipRect(right = edge) { this@drawWithContent.drawContent() }
     }
     Box(modifier.fillMaxWidth().heightIn(min = 38.dp).graphicsLayer { scaleX = 1f - .05f * hold; scaleY = scaleX }
         .clip(RoundedCornerShape(12.dp)).background(tones.track)
@@ -223,7 +224,7 @@ private fun SmallProgress(
         if (running && morph == 1f && turns) Box(Modifier.matchParentSize(), Alignment.Center) {
             FlymeTurningRing(3.dp, Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true), Color.Transparent)
         }
-        FlymeText(words[0], tones.onBrand, 12.sp, 16.sp, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).graphicsLayer { alpha = 1f - morph }
+        FlymeText(words[0], if (enabled) tones.onBrand else tones.offText, 12.sp, 16.sp, Modifier.padding(horizontal = 12.dp, vertical = 4.dp).graphicsLayer { alpha = 1f - morph }
             .clearAndSetSemantics { this.text = AnnotatedString(text) }, FontWeight.Medium, maxLines = 1)
     }
 }

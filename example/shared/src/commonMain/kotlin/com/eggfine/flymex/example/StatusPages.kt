@@ -138,6 +138,11 @@ internal fun ProgressButtonPage(component: Component, back: () -> Unit) = Page(c
         }
         if (wide) button(Modifier.padding(16.dp)) else FlymeAction(name, summary, trailingContent = { button(Modifier) })
     }
+    FlymeSection(say("宽按钮", "Wide"))
+    FlymeGroup {
+        Try("", "", null, wide = true)
+        Try("", "", .48f, wide = true)
+    }
     FlymeSection(say("小按钮", "Small"))
     FlymeGroup {
         Try(say("时钟", "Clock"), say("还没有下载", "Not downloaded"), null)
@@ -146,11 +151,6 @@ internal fun ProgressButtonPage(component: Component, back: () -> Unit) = Page(c
         FlymeAction(say("地图", "Maps"), say("不知道进度", "Progress not known"), trailingContent = { FlymeProgressButton(stop, FlymeProgressState.RUNNING) {} })
         FlymeAction(say("音乐", "Music"), say("下载失败", "Download failed"), trailingContent = { FlymeProgressButton(retry, FlymeProgressState.FAILED) {} })
         FlymeAction(say("相机", "Camera"), say("不可用", "Not available"), trailingContent = { FlymeProgressButton(get, FlymeProgressState.READY, enabled = false) {} })
-    }
-    FlymeSection(say("宽按钮", "Wide"))
-    FlymeGroup {
-        Try("", "", null, wide = true)
-        Try("", "", .48f, wide = true)
     }
 }
 

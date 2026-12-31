@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
@@ -25,6 +26,7 @@ import androidx.compose.ui.test.assertHeightIsEqualTo
 import androidx.compose.ui.test.assertRangeInfoEquals
 import androidx.compose.ui.test.assertWidthIsAtLeast
 import androidx.compose.ui.test.assertWidthIsEqualTo
+import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.isRoot
@@ -111,6 +113,28 @@ class FlymeStatusTest {
     fun wideButtonHasItsTextOnce() = runComposeUiTest {
         setContent { FlymeTheme(isDark = false) { FlymeProgressButton("48%", FlymeProgressState.RUNNING, .48f, wide = true) {} } }
         onNodeWithText("48%").assertHasClickAction().assertRangeInfoEquals(ProgressBarRangeInfo(.48f, 0f..1f)).assertHeightIsEqualTo(38.dp)
+    }
+
+    @Test
+    fun barAndWideButtonFillFromTheStart() {
+        for (rtl in listOf(false, true)) runComposeUiTest {
+            setContent {
+                CompositionLocalProvider(LocalLayoutDirection provides if (rtl) LayoutDirection.Rtl else LayoutDirection.Ltr) {
+                    FlymeTheme(isDark = false) {
+                        Column(Modifier.width(200.dp)) {
+                            FlymeProgressBar(.3f, Modifier.testTag("bar"))
+                            FlymeProgressButton("", FlymeProgressState.RUNNING, .3f, Modifier.testTag("button"), wide = true) {}
+                        }
+                    }
+                }
+            }
+            for (tag in listOf("bar", "button")) {
+                val picture = onNodeWithTag(tag).captureToImage().toPixelMap()
+                fun filled(at: Float) = picture[(picture.width * at).toInt(), picture.height / 2] == FlymeColors.Light.accent
+                val expected = if (rtl) listOf(false, false, true, true) else listOf(true, true, false, false)
+                assertEquals(expected, listOf(.05f, .27f, .73f, .95f).map(::filled), "$tag, rtl $rtl")
+            }
+        }
     }
 
     @Test

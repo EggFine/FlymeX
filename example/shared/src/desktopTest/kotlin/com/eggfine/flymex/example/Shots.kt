@@ -90,10 +90,11 @@ internal val Shots: List<Shot> = listOf(
     Shot("page-notice", "FlymeNotice"),
     Shot("badge", "FlymeBadge"),
     Shot("loading-sheet", "FlymeLoadingSheet", Opens.WINDOW, turns = true) { say ->
-        touch(say("同步", "Sync"))
+        // Not by touch, as above: the focus would mark the row
+        onNodeWithText(say("同步", "Sync")).performSemanticsAction(SemanticsActions.OnClick)
         mainClock.advanceTimeBy(600)
     },
-    Shot("tip", "FlymeTip", Opens.WINDOW) { say -> onNodeWithText(say("指着图标", "Point at the icon")).touch() }
+    Shot("tip", "FlymeTip", Opens.WINDOW) { say -> onNodeWithText(say("指着图标", "Point at the icon")).performSemanticsAction(SemanticsActions.OnClick) }
 )
 
 /** Finds the page in the list, goes there as a reader would, and hands over what is on the screen then. */

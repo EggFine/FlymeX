@@ -120,7 +120,8 @@ fun FlymeTip(show: Boolean, text: String, onDismiss: () -> Unit, onClick: (() ->
         }.padding(horizontal = SIDE.dp, vertical = ARROW.dp).heightIn(min = 33.dp).semantics { liveRegion = LiveRegionMode.Polite },
             verticalAlignment = Alignment.CenterVertically) {
             FlymeText(text, Color.White, 14.sp, 20.sp, Modifier.weight(1f, fill = false).widthIn(max = 276.dp)
-                .then(if (onClick != null) Modifier.clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button, onClick = onClick) else Modifier)
+                .then(if (onClick != null) Modifier.flymeIconLayer()
+                    .clickable(remember { MutableInteractionSource() }, FlymeIconPress, role = Role.Button, onClick = onClick) else Modifier)
                 .padding(10.dp), FontWeight.Medium)
             Spacer(Modifier.size(.7.dp, 17.dp).background(Color(0x30FFFFFF)))
             FlymeCross(Color.White, onDismiss)
