@@ -1076,3 +1076,35 @@ fn both_readmes_show_the_example_that_is_compiled() {
         assert!(readme.contains(example));
     }
 }
+
+#[gpui_kit::test]
+fn two_panels_and_two_dots_do_not_share_a_name(cx: &mut TestAppContext) {
+    let (_, cx) = open(
+        |_, _, _| {
+            div()
+                .child(FlymeBadge::dot())
+                .child(FlymeBadge::dot())
+                .child(FlymeSheet::new("one", "One").show(true))
+                .child(FlymeSheet::new("two", "Two").show(true))
+                .into_any_element()
+        },
+        cx,
+    );
+    cx.update(|window, _| {
+        assert_eq!(window.find_all_by_role(Role::Dialog).len(), 2);
+        assert_eq!(
+            window
+                .within(part("one", "above"))
+                .find_all("dialog-0")
+                .len(),
+            1
+        );
+        assert_eq!(
+            window
+                .within(part("two", "above"))
+                .find_all("dialog-0")
+                .len(),
+            1
+        );
+    });
+}
