@@ -1,6 +1,7 @@
 package com.eggfine.flymex
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.LocalOverscrollFactory
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.text.selection.LocalTextSelectionColors
 import androidx.compose.foundation.text.selection.TextSelectionColors
@@ -11,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 
 /** The colours of Flyme 12.7 Settings: its primary blue and the matching surfaces. */
 @Immutable
@@ -112,6 +114,7 @@ fun FlymeTheme(
         LocalFlymeColors provides colors, LocalFlymeTones provides tones, LocalFlymeTexts provides texts,
         LocalFlymeRowModifier provides rowModifier,
         LocalIndication provides remember(tones) { FlymePress(tones.pressed) },
-        LocalTextSelectionColors provides remember(colors) { TextSelectionColors(colors.accent, colors.accent.copy(.4f)) }, content = content
-    )
+        LocalTextSelectionColors provides remember(colors) { TextSelectionColors(colors.accent, colors.accent.copy(.4f)) },
+        LocalOverscrollFactory provides LocalDensity.current.let { remember(it) { FlymeOverscrollFactory(it) } }
+    ) { FlymePlatformLook(content) }
 }

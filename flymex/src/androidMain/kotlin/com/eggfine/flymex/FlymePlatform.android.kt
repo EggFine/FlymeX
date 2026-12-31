@@ -3,18 +3,24 @@ package com.eggfine.flymex
 import android.icu.text.AlphabeticIndex
 import android.os.Build
 import android.view.HapticFeedbackConstants
-import android.widget.Toast
+import android.view.View
+import android.view.WindowManager
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.contextmenu.data.TextContextMenuItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalAccessorScope
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusTarget
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.InputMode
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
@@ -59,10 +65,27 @@ internal actual fun rememberClockTick(): () -> Unit {
     return remember(view) { { view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK) } }
 }
 
+/** The actions for a phone number or an address are none of these entries. Compose keeps them to itself. */
 @Composable
-internal actual fun rememberSystemToast(): (String) -> Unit {
-    val context = LocalContext.current
-    return remember(context) { { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() } }
+internal actual fun FlymePlatformLook(content: @Composable () -> Unit) =
+    FlymeTextMenus({ item, session -> (item as? TextContextMenuItem)?.let { FlymeTextAction(it.label) { it.onClick(session) } } }, content)
+
+internal actual fun CompositionLocalAccessorScope.textWindow(): Any? = LocalView.currentValue
+
+@Composable
+internal actual fun InTextWindow(window: Any?, content: @Composable () -> Unit) {
+    // A popup for a window that has gone would crash
+    val view = (window as? View)?.takeIf { it.isAttachedToWindow } ?: return
+    CompositionLocalProvider(LocalView provides view, content = content)
+}
+
+internal actual fun placeInWindow(window: Any?, from: LayoutCoordinates, rect: Rect): Rect {
+    val root = (window as View).rootView
+    val origin = IntArray(2)
+    // Popups of a popup are placed on the screen, all others in their window
+    val type = (root.layoutParams as? WindowManager.LayoutParams)?.type
+    if (type == null || type !in WindowManager.LayoutParams.FIRST_SUB_WINDOW..WindowManager.LayoutParams.LAST_SUB_WINDOW) root.getLocationOnScreen(origin)
+    return Rect(from.localToScreen(rect.topLeft) - Offset(origin[0].toFloat(), origin[1].toFloat()), rect.size)
 }
 
 internal actual fun letterIndex(): (String) -> Char? {
