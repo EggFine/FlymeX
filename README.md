@@ -80,4 +80,6 @@ example/android/   把示例页装进 Android 应用
 
 ## 许可证
 
-待定，确定之前保留所有权利。
+Copyright 2026 EggFine
+
+以 [Apache License 2.0](LICENSE) 授权，闭源应用也可以使用。许可证不授予使用 Flyme 名称和商标的权利。
