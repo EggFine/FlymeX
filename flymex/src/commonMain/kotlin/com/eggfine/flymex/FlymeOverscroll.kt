@@ -24,7 +24,6 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlin.math.abs
 import kotlin.math.sign
@@ -66,7 +65,9 @@ private class Pull {
 internal class FlymeOverscroll(private val slowest: Float) : OverscrollEffect {
     private val x = Pull()
     private val y = Pull()
+    /** A finger is or was just there. */
     private var held = false
+    private var down = false
     private var way: Job? = null
     val shift get() = Offset(x.shift, y.shift)
 
@@ -89,19 +90,29 @@ internal class FlymeOverscroll(private val slowest: Float) : OverscrollEffect {
 
     override suspend fun applyToFling(velocity: Velocity, performFling: suspend (Velocity) -> Velocity) {
         val pulled = isInProgress
-        // The fling itself takes back what is pulled the other way, and what surrounds the list has to hear of every one
-        val left = velocity - performFling(velocity)
         fun speed(of: Float) = if (pulled || abs(of) < slowest) 0f else of * .5f
-        coroutineScope {
-            way?.cancel()
-            way = launch {
-                launch { x.home(speed(left.x)) }
-                y.home(speed(left.y))
-            }
+        var left = Velocity.Zero
+        var whole = false
+        try {
+            // The fling itself takes back what is pulled the other way, and what surrounds the list has to hear of every one
+            left = velocity - performFling(velocity)
+            whole = true
+        } finally {
+            // Also when the app moves the list meanwhile. A finger that stopped it lets go later, with a fling of its own
+            if (whole || !down) home(Velocity(speed(left.x), speed(left.y)))
         }
     }
 
-    override val node: DelegatableNode = object : Modifier.Node(), LayoutModifierNode, PointerInputModifierNode {
+    /** Runs on its own, as whoever moves the list next would end the fling and with it the way back. */
+    private fun home(speed: Velocity) {
+        way?.cancel()
+        if (place.isAttached) way = place.coroutineScope.launch {
+            launch { x.home(speed.x) }
+            y.home(speed.y)
+        }
+    }
+
+    private val place = object : Modifier.Node(), LayoutModifierNode, PointerInputModifierNode {
         override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
             val content = measurable.measure(constraints)
             x.room = content.width.toFloat()
@@ -112,15 +123,21 @@ internal class FlymeOverscroll(private val slowest: Float) : OverscrollEffect {
         }
 
         override fun onPointerEvent(pointerEvent: PointerEvent, pass: PointerEventPass, bounds: IntSize) {
-            if (pass == PointerEventPass.Initial) held = pointerEvent.changes.any { it.pressed || it.previousPressed }
+            if (pass == PointerEventPass.Initial) {
+                down = pointerEvent.changes.any { it.pressed }
+                held = down || pointerEvent.changes.any { it.previousPressed }
+            }
         }
 
-        override fun onCancelPointerInput() { held = false }
+        override fun onCancelPointerInput() { held = false; down = false }
 
         override fun onDetach() {
             held = false
+            down = false
             x.shift = 0f
             y.shift = 0f
         }
     }
+
+    override val node: DelegatableNode get() = place
 }
