@@ -24,7 +24,7 @@ class FlymeColorTest {
             val color = Color(r, g, b)
             val back = color.toHsv().let { Color.hsv(it.hue, it.saturation, it.value) }.toArgb()
             val off = listOf(16, 8, 0).maxOf { abs((back shr it and 0xFF) - (color.toArgb() shr it and 0xFF)) }
-            assertTrue(off <= 1, "$color came back as ${Integer.toHexString(back)}")
+            assertTrue(off <= 1, "$color came back as ${Color(back)}")
         }
     }
 

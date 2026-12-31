@@ -280,7 +280,7 @@ internal fun FlymeTextList(actions: List<FlymeTextAction>, at: Rect, onDismiss: 
     }
     val fade = remember { Animatable(0f) }
     LaunchedEffect(Unit) { fade.animateTo(1f, tween(150)) }
-    Popup(place, onDismiss, PopupProperties(focusable = true)) {
+    Popup(place, onDismiss, wholeWindowPopup(focusable = true)) {
         Column(Modifier.graphicsLayer { alpha = fade.value }.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).clip(shape).background(c.cardSurface)
             .border(.5.dp, c.divider, shape).verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
             actions.forEach { action ->

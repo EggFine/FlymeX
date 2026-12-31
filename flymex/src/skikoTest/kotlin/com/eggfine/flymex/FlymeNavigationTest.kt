@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SkikoComposeUiTest
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsDisplayed
@@ -109,6 +110,8 @@ class FlymeNavigationTest {
         onNodeWithText("2025/2/$day").assertIsDisplayed()
     }
 
+    @OptIn(ExperimentalMultiplatform::class)
+    @IgnoreOnWeb
     @Test
     fun aWheelThatStillTurnsIsNotTakenBack() {
         // The same turn, with and without a month that ends earlier meanwhile
@@ -175,37 +178,43 @@ class FlymeNavigationTest {
         assertEquals(listOf(28, 29, 28, 29), listOf(1900, 2000, 2025, 2028).map { daysIn(it, 2) })
     }
 
-    @Test
-    fun theYearComesFirstInBothDirections() {
-        for (rtl in listOf(false, true)) runComposeUiTest {
-            dateSheet(FlymeDate(2026, 12, 31), rtl = rtl)
-            val lefts = listOf("Year", "Month", "Day").map { onNodeWithContentDescription(it).getUnclippedBoundsInRoot().left }
-            assertEquals(if (rtl) lefts.sortedDescending() else lefts.sorted(), lefts)
-        }
+    private suspend fun ComposeUiTest.theYearComesFirstInBothDirections(rtl: Boolean) {
+        dateSheet(FlymeDate(2026, 12, 31), rtl = rtl)
+        val lefts = listOf("Year", "Month", "Day").map { onNodeWithContentDescription(it).getUnclippedBoundsInRoot().left }
+        assertEquals(if (rtl) lefts.sortedDescending() else lefts.sorted(), lefts)
     }
 
     @Test
-    fun theChosenTabMovesIntoTheMiddle() {
-        for (rtl in listOf(false, true)) runComposeUiTest {
-            var tab by mutableIntStateOf(0)
-            show(rtl) { FlymeSlideTabs(List(14) { "Section $it" }, tab, Modifier.width(360.dp).testTag("tabs")) { tab = it } }
-            val room = onNodeWithTag("tabs").getUnclippedBoundsInRoot()
-            fun middle(name: String) = onNodeWithText(name).getUnclippedBoundsInRoot().let { (it.left + it.right) / 2 }
-            fun assertCentred(name: String) = assertTrue(abs((middle(name) - (room.left + room.right) / 2).value) < 1f, "$name at ${middle(name)}, rtl $rtl")
-            onNodeWithText("Section 0").assertIsDisplayed().assertIsSelected().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
-            tab = 8
-            waitForIdle()
-            assertCentred("Section 8")
-            // The next one looks out at the edge, a touch brings it in
-            onNodeWithText("Section 9").performClick()
-            waitForIdle()
-            assertEquals(9, tab)
-            assertCentred("Section 9")
-            tab = 13
-            waitForIdle()
-            onNodeWithText("Section 13").assertIsDisplayed()
-        }
+    fun theYearComesFirstInBothDirectionsLeftToRight() = runComposeUiTest { theYearComesFirstInBothDirections(false) }
+
+    @Test
+    fun theYearComesFirstInBothDirectionsRightToLeft() = runComposeUiTest { theYearComesFirstInBothDirections(true) }
+
+    private suspend fun ComposeUiTest.theChosenTabMovesIntoTheMiddle(rtl: Boolean) {
+        var tab by mutableIntStateOf(0)
+        show(rtl) { FlymeSlideTabs(List(14) { "Section $it" }, tab, Modifier.width(360.dp).testTag("tabs")) { tab = it } }
+        val room = onNodeWithTag("tabs").getUnclippedBoundsInRoot()
+        fun middle(name: String) = onNodeWithText(name).getUnclippedBoundsInRoot().let { (it.left + it.right) / 2 }
+        fun assertCentred(name: String) = assertTrue(abs((middle(name) - (room.left + room.right) / 2).value) < 1f, "$name at ${middle(name)}, rtl $rtl")
+        onNodeWithText("Section 0").assertIsDisplayed().assertIsSelected().assert(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+        tab = 8
+        waitForIdle()
+        assertCentred("Section 8")
+        // The next one looks out at the edge, a touch brings it in
+        onNodeWithText("Section 9").performClick()
+        waitForIdle()
+        assertEquals(9, tab)
+        assertCentred("Section 9")
+        tab = 13
+        waitForIdle()
+        onNodeWithText("Section 13").assertIsDisplayed()
     }
+
+    @Test
+    fun theChosenTabMovesIntoTheMiddleLeftToRight() = runComposeUiTest { theChosenTabMovesIntoTheMiddle(false) }
+
+    @Test
+    fun theChosenTabMovesIntoTheMiddleRightToLeft() = runComposeUiTest { theChosenTabMovesIntoTheMiddle(true) }
 
     @Test
     fun aTabFarBehindIsThereFromTheStart() = runComposeUiTest {
@@ -250,18 +259,21 @@ class FlymeNavigationTest {
         onNodeWithText("All").assertIsNotEnabled()
     }
 
-    @Test
-    fun theSelectBarTurnsAround() {
-        for (rtl in listOf(false, true)) runComposeUiTest {
-            show(rtl) { FlymeSelectBar("Files", 0, 3, {}, Modifier.width(360.dp).testTag("bar")) {} }
-            val bar = onNodeWithTag("bar").getUnclippedBoundsInRoot()
-            val cancel = onNodeWithText("Cancel").getUnclippedBoundsInRoot()
-            val all = onNodeWithText("All").getUnclippedBoundsInRoot()
-            val title = onNodeWithText("Files").getUnclippedBoundsInRoot()
-            assertTrue(if (rtl) cancel.left > title.right && all.right < title.left else cancel.right < title.left && all.left > title.right)
-            assertTrue(abs(((title.left + title.right) / 2 - (bar.left + bar.right) / 2).value) < 1f)
-        }
+    private suspend fun ComposeUiTest.theSelectBarTurnsAround(rtl: Boolean) {
+        show(rtl) { FlymeSelectBar("Files", 0, 3, {}, Modifier.width(360.dp).testTag("bar")) {} }
+        val bar = onNodeWithTag("bar").getUnclippedBoundsInRoot()
+        val cancel = onNodeWithText("Cancel").getUnclippedBoundsInRoot()
+        val all = onNodeWithText("All").getUnclippedBoundsInRoot()
+        val title = onNodeWithText("Files").getUnclippedBoundsInRoot()
+        assertTrue(if (rtl) cancel.left > title.right && all.right < title.left else cancel.right < title.left && all.left > title.right)
+        assertTrue(abs(((title.left + title.right) / 2 - (bar.left + bar.right) / 2).value) < 1f)
     }
+
+    @Test
+    fun theSelectBarTurnsAroundLeftToRight() = runComposeUiTest { theSelectBarTurnsAround(false) }
+
+    @Test
+    fun theSelectBarTurnsAroundRightToLeft() = runComposeUiTest { theSelectBarTurnsAround(true) }
 
     @Test
     fun actionsCanBeOff() = runComposeUiTest {
@@ -275,30 +287,33 @@ class FlymeNavigationTest {
         assertEquals(1, shared)
     }
 
-    @Test
-    fun theFootBarSwitchesAndHasRoomForABadge() {
-        for (rtl in listOf(false, true)) runSkikoComposeUiTest(Size(360f, 760f)) {
-            var section by mutableIntStateOf(0)
-            show(rtl) {
-                FlymeBottomBar(listOf(
-                    FlymeBottomItem("Files", FlymeIcons.Search),
-                    FlymeBottomItem("Photos", FlymeIcons.Search, badge = { FlymeText("7", LocalFlymeColors.current.accent, 10.sp, 13.sp) }),
-                    FlymeBottomItem("Me", FlymeIcons.Search, enabled = false, badge = { Box(Modifier.size(8.dp).testTag("dot")) })
-                ), section, Modifier.width(360.dp)) { section = it }
-            }
-            // Read together with the name
-            onNodeWithText("Photos").assert(SemanticsMatcher("has the badge") { node -> node.config[SemanticsProperties.Text].any { it.text == "7" } }).performClick()
-            assertEquals(1, section)
-            onNodeWithText("Photos").assertIsSelected()
-            onNodeWithText("Me").assertIsNotEnabled().performClick()
-            assertEquals(1, section)
-            val item = onNodeWithText("Me").getUnclippedBoundsInRoot()
-            val dot = onNodeWithTag("dot", useUnmergedTree = true).getUnclippedBoundsInRoot()
-            val middle = (item.left + item.right) / 2
-            // At the outer corner of the icon, which is 24 dp wide
-            if (rtl) assertEquals(-12f, (dot.left - middle).value, .5f) else assertEquals(12f, (dot.right - middle).value, .5f)
+    private suspend fun SkikoComposeUiTest.theFootBarSwitchesAndHasRoomForABadge(rtl: Boolean) {
+        var section by mutableIntStateOf(0)
+        show(rtl) {
+            FlymeBottomBar(listOf(
+                FlymeBottomItem("Files", FlymeIcons.Search),
+                FlymeBottomItem("Photos", FlymeIcons.Search, badge = { FlymeText("7", LocalFlymeColors.current.accent, 10.sp, 13.sp) }),
+                FlymeBottomItem("Me", FlymeIcons.Search, enabled = false, badge = { Box(Modifier.size(8.dp).testTag("dot")) })
+            ), section, Modifier.width(360.dp)) { section = it }
         }
+        // Read together with the name
+        onNodeWithText("Photos").assert(SemanticsMatcher("has the badge") { node -> node.config[SemanticsProperties.Text].any { it.text == "7" } }).performClick()
+        assertEquals(1, section)
+        onNodeWithText("Photos").assertIsSelected()
+        onNodeWithText("Me").assertIsNotEnabled().performClick()
+        assertEquals(1, section)
+        val item = onNodeWithText("Me").getUnclippedBoundsInRoot()
+        val dot = onNodeWithTag("dot", useUnmergedTree = true).getUnclippedBoundsInRoot()
+        val middle = (item.left + item.right) / 2
+        // At the outer corner of the icon, which is 24 dp wide
+        if (rtl) assertEquals(-12f, (dot.left - middle).value, .5f) else assertEquals(12f, (dot.right - middle).value, .5f)
     }
+
+    @Test
+    fun theFootBarSwitchesAndHasRoomForABadgeLeftToRight() = runSkikoComposeUiTest(Size(360f, 760f)) { theFootBarSwitchesAndHasRoomForABadge(false) }
+
+    @Test
+    fun theFootBarSwitchesAndHasRoomForABadgeRightToLeft() = runSkikoComposeUiTest(Size(360f, 760f)) { theFootBarSwitchesAndHasRoomForABadge(true) }
 
     @Test
     fun aWideWindowHasTheNamesBesideTheIcons() = runSkikoComposeUiTest(Size(760f, 360f)) {

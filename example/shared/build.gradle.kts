@@ -1,3 +1,4 @@
+import org.jetbrains.compose.desktop.application.dsl.TargetFormat
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -19,10 +20,26 @@ kotlin {
     jvm("desktop") {
         compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
     }
+    // Xcode puts this framework into the app, see example/ios
+    listOf(iosArm64(), iosSimulatorArm64()).forEach {
+        it.binaries.framework {
+            baseName = "Gallery"
+            isStatic = true
+        }
+    }
+    macosArm64 {
+        binaries.executable { entryPoint = "com.eggfine.flymex.example.main" }
+    }
+    listOf(wasmJs(), js()).forEach {
+        it.outputModuleName.set("gallery")
+        it.browser { commonWebpackConfig { outputFileName = "gallery.js" } }
+        it.binaries.executable()
+    }
 
     sourceSets {
         commonMain.dependencies {
             api(project(":flymex"))
+            implementation(libs.navigationevent.compose)
         }
         getByName("desktopTest").dependencies {
             implementation(kotlin("test"))
@@ -52,5 +69,21 @@ tasks.register<Test>("readmeImages") {
 }
 
 compose.desktop {
-    application { mainClass = "com.eggfine.flymex.example.MainKt" }
+    application {
+        mainClass = "com.eggfine.flymex.example.MainKt"
+        nativeDistributions {
+            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
+            packageName = "FlymeX"
+            // A disk image for macOS refuses a version that begins with 0
+            packageVersion = "1.0.0"
+        }
+    }
+    nativeApplication {
+        targets(kotlin.targets.getByName("macosArm64"))
+        distributions {
+            targetFormats(TargetFormat.Dmg)
+            packageName = "FlymeX"
+            packageVersion = "1.0.0"
+        }
+    }
 }

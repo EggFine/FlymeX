@@ -54,7 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
-import androidx.compose.ui.window.PopupProperties
 import kotlin.math.PI
 import kotlin.math.pow
 import kotlin.math.sin
@@ -140,7 +139,7 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
         }
         if (!show) open = false
     }
-    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true, clippingEnabled = false)) {
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = wholeWindowPopup(focusable = true, clippingEnabled = false)) {
         // The shadow needs room in the layer that fades. A touch there still counts as one beside the menu
         Box(Modifier.pointerInput(Unit) { detectTapGestures { close() } }.graphicsLayer {
             alpha = fade.value

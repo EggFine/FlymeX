@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.compose.ui.window.PopupProperties
 import androidx.core.view.WindowCompat
 import java.util.Locale
 
@@ -94,3 +95,5 @@ internal actual fun letterIndex(): (String) -> Char? {
 }
 
 internal actual val shadowsHaveColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+
+internal actual fun wholeWindowPopup(focusable: Boolean, clippingEnabled: Boolean) = PopupProperties(focusable = focusable, clippingEnabled = clippingEnabled)

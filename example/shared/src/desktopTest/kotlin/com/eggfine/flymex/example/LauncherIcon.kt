@@ -1,5 +1,7 @@
 package com.eggfine.flymex.example
 
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -14,6 +16,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.Density
@@ -29,14 +32,32 @@ import org.jetbrains.skia.PaintStrokeCap
 import org.jetbrains.skia.PaintStrokeJoin
 import org.jetbrains.skia.PathUtils
 
-/** Draws the foreground of the launcher icon into the resources of the app: `./gradlew :example:shared:readmeImages` */
+/** Draws the launcher icon into the resources of the apps: `./gradlew :example:shared:readmeImages` */
+@OptIn(ExperimentalComposeUiApi::class)
 class LauncherReadmeImages {
-    @Test fun draw() {
-        val image = ImageBitmap(432, 432)
-        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(image), Size(432f, 432f)) { drawMark(4f) }
-        image.store(File("../android/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp"), EncodedImageFormat.WEBP)
+    /** Compose can only draw once something has started it. */
+    init { ImageComposeScene(1, 1).close() }
+
+    @Test fun android() = icon(432) { drawMark(4f) }
+        .store(File("../android/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.webp"), EncodedImageFormat.WEBP)
+
+    @Test fun ios() = whole(1024).store(File("../ios/FlymeX/Assets.xcassets/AppIcon.appiconset/icon.png"), EncodedImageFormat.PNG)
+
+    @Test fun web() = whole(192).store(File("src/webMain/resources/icon.png"), EncodedImageFormat.PNG)
+
+    private fun icon(size: Int, draw: DrawScope.() -> Unit) = ImageBitmap(size, size).also {
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(it), Size(size.toFloat(), size.toFloat()), draw)
+    }
+
+    /** With its ground and without the margin that an Android launcher cuts off. The system rounds the corners. */
+    private fun whole(size: Int) = icon(size) {
+        drawRect(Brush.verticalGradient(IconGround))
+        val unit = size / IconShown
+        translate(-(IconUnits - IconShown) / 2 * unit, -(IconUnits - IconShown) / 2 * unit) { drawMark(unit) }
     }
 }
+
+private const val IconShown = 72f
 
 /** An icon is 108 units wide, of which a launcher shows the middle 72. */
 internal const val IconUnits = 108f

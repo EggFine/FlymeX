@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalAccessorScope
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.window.PopupProperties
 
 /** A dialog over the whole window, with neither dim nor motion. The icons of the system bars suit what is [onDark]. */
 @Composable
@@ -36,3 +37,6 @@ internal expect fun letterIndex(): (String) -> Char?
 
 /** Android 8 draws every shadow in black and leaves out how faint it was asked to be. */
 internal expect val shadowsHaveColor: Boolean
+
+/** For a popup whose place counts from the edge of the window and keeps clear of the system bars by itself. */
+internal expect fun wholeWindowPopup(focusable: Boolean, clippingEnabled: Boolean = true): PopupProperties

@@ -10,7 +10,9 @@
 
 <a href="https://github.com/EggFine/FlymeX/releases"><img src="https://img.shields.io/github/v/release/EggFine/FlymeX?include_prereleases&display_name=release&style=flat-square&labelColor=0B1B38&color=206CFF&label=%E6%9C%80%E6%96%B0%E7%89%88%E6%9C%AC" alt="最新版本"></a>
 <img src="https://img.shields.io/badge/Android-8.0%2B-206CFF?style=flat-square&labelColor=0B1B38" alt="Android 8.0+">
-<img src="https://img.shields.io/badge/%E6%A1%8C%E9%9D%A2-JVM%2017-3D86FF?style=flat-square&labelColor=0B1B38" alt="桌面 JVM 17">
+<img src="https://img.shields.io/badge/iOS%20%7C%20iPadOS%20%7C%20macOS-3D86FF?style=flat-square&labelColor=0B1B38" alt="iOS、iPadOS、macOS">
+<img src="https://img.shields.io/badge/Windows%20%7C%20Linux-JVM%2017-3D86FF?style=flat-square&labelColor=0B1B38" alt="Windows、Linux，JVM 17">
+<img src="https://img.shields.io/badge/%E7%BD%91%E9%A1%B5-Wasm%20%7C%20JS-3D86FF?style=flat-square&labelColor=0B1B38" alt="网页，Wasm 或 JS">
 <img src="https://img.shields.io/badge/Compose%20Multiplatform-1.13-3D86FF?style=flat-square&labelColor=0B1B38" alt="Compose Multiplatform 1.13">
 <a href="LICENSE"><img src="https://img.shields.io/badge/%E8%AE%B8%E5%8F%AF%E8%AF%81-Apache--2.0-2BA8D8?style=flat-square&labelColor=0B1B38" alt="Apache-2.0"></a>
 
@@ -165,13 +167,21 @@
 
 ## 接入
 
-支持 **Android 8.0（API 26）** 以上和**桌面（JVM 17）**。还没有发布到 Maven，用 Gradle 组合构建接入：把本仓库放在应用仓库旁边，然后在应用里写
+| 平台 | Kotlin 目标 | 要求 |
+| :-- | :-- | :-- |
+| Android | `android` | Android 8.0（API 26）以上 |
+| iOS、iPadOS | `iosArm64`、`iosSimulatorArm64` | 编译需要 Mac 和 Xcode |
+| macOS | `macosArm64`，或者 `jvm` | `macosArm64` 只支持 Apple 芯片，编译需要 Mac 和 Xcode |
+| Windows、Linux | `jvm` | JVM 17 |
+| 网页 | `wasmJs`、`js` | `wasmJs` 需要支持 WasmGC 的浏览器，旧浏览器用 `js` |
+
+还没有发布到 Maven，用 Gradle 组合构建接入：把本仓库放在应用仓库旁边，然后在应用里写
 
 ```kotlin
 // settings.gradle.kts
 includeBuild("../FlymeX")
 
-// 应用模块的 build.gradle.kts
+// 应用模块的 build.gradle.kts。多平台的应用写在 commonMain 的 dependencies 里
 dependencies {
     implementation("com.eggfine.flymex:flymex:0.2.0")
 }
@@ -222,11 +232,25 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 </details>
 
 <details>
-<summary><b>桌面和 Android 有什么不同</b></summary>
+<summary><b>各个平台有什么不同</b></summary>
 
 <br>
 
-桌面上没有触感，页面外的提示条不显示，也没有应用图标和拨轮的声音。选择窗口里的罕用汉字和 Ø、Ł 这类字母归到「#」。
+- **应用图标和拨轮的声音**只有 Android 有。
+- **触感**：手机上都有，桌面没有。网页只在 Android 的部分浏览器里有。
+- **页面外的提示条**：只有 Android 显示。请在 `FlymeScaffold` 里使用提示条。
+- **选中文字后的菜单**：Android 和桌面（JVM）是 Flyme 的样式。iOS、macOS（`macosArm64`）和网页用 Compose 自带的菜单，iOS 上就是系统菜单。
+- **按首字母分组**：在桌面（JVM）和网页，罕用汉字和 Ø、Ł 这类字母归到「#」。
+- **网页上的中文字体**：浏览器不把系统字体交给网页程序，Compose 会联网下载需要的 Noto 字体，第一次显示会慢一点。
+
+</details>
+
+<details>
+<summary><b>第一个页面没有上一页怎么办</b></summary>
+
+<br>
+
+`FlymeScaffold` 的 `back` 传 `null`，标题栏就没有返回箭头。iOS 和网页的应用不会自己关闭，首页一般这样写。
 
 </details>
 
@@ -254,17 +278,24 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 
 ```shell
 ./gradlew :example:shared:run              # 在桌面打开示例应用
-./gradlew :example:android:installDebug    # 装到手机
+./gradlew :example:android:installDebug    # 装到 Android 手机
+./gradlew :example:shared:wasmJsBrowserDevelopmentRun             # 在浏览器打开
+./gradlew :example:shared:runDebugExecutableMacosArm64            # 在 Mac 上打开，不经过 JVM
 ./gradlew desktopTest                      # 测试，并把每一页画到 example/shared/build/screenshots
+./gradlew :flymex:wasmJsBrowserTest        # 同一批测试在 Chrome 里再跑一遍
+./gradlew :flymex:iosSimulatorArm64Test    # 在 iPhone 模拟器里再跑一遍，需要 Mac
 ./gradlew :example:shared:readmeImages     # 重新画这份说明里的图和示例应用的图标，需要 Roboto 和 Noto Sans CJK SC 字体
 ```
+
+iPhone 和 iPad 用 Xcode 打开 `example/ios/FlymeX.xcodeproj`，选好自己的开发团队再运行。
 
 自己构建的版本和发布版签名不同，不能互相覆盖安装。
 
 ```
-flymex/            组件库。组件在 commonMain，平台不同的部分在 androidMain 和 desktopMain
-example/shared/    示例应用的页面，也能在桌面运行
+flymex/            组件库。组件在 commonMain，除 Android 外共用的部分在 skikoMain，其余在各平台自己的目录
+example/shared/    示例应用的页面，也能在桌面、Mac 和浏览器运行
 example/android/   把这些页面装进 Android 应用
+example/ios/       把这些页面装进 iPhone 和 iPad 应用
 ```
 
 几条约定：

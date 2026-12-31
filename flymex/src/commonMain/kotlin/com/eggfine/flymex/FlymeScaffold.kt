@@ -50,12 +50,12 @@ import androidx.compose.ui.unit.sp
 /**
  * A page with its title bar. [actions] are in the menu behind the three dots, [bottomBar] stays above the keyboard.
  * [content] fills all of the page below the title, also behind [bottomBar] and the navigation bar, and gets the padding
- * that keeps it clear of both. A [titleBar] stands in place of the title, the way back and the menu for a while, as [FlymeSelectBar] does.
+ * that keeps it clear of both. The first page of an app that cannot close itself has no way [back]. A [titleBar] stands in place of the title, the way back and the menu for a while, as [FlymeSelectBar] does.
  */
 @Composable
 fun FlymeScaffold(
     title: String,
-    back: () -> Unit,
+    back: (() -> Unit)?,
     modifier: Modifier = Modifier,
     actions: List<FlymeMenuItem> = emptyList(),
     bottomBar: (@Composable () -> Unit)? = null,
@@ -87,9 +87,9 @@ fun FlymeScaffold(
                     top.padding(horizontal = 8.dp).heightIn(min = 64.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    BarIcon(back) { FlymeIcon(FlymeIcons.Back, LocalFlymeTexts.current.back, c.primaryText, Modifier.size(24.dp)) }
+                    if (back != null) BarIcon(back) { FlymeIcon(FlymeIcons.Back, LocalFlymeTexts.current.back, c.primaryText, Modifier.size(24.dp)) }
                     FlymeText(title, c.primaryText, 20.sp, 26.sp,
-                        Modifier.weight(1f).padding(start = 2.dp, end = 12.dp, top = 8.dp, bottom = 8.dp).semantics { heading() },
+                        Modifier.weight(1f).padding(start = if (back != null) 2.dp else 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp).semantics { heading() },
                         FontWeight.Medium, maxLines = 2)
                     if (actions.isNotEmpty()) Box {
                         BarIcon({ menu = true }) {
