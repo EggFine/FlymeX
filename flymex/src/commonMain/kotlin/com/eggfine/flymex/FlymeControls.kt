@@ -45,10 +45,10 @@ import kotlin.math.abs
 
 /** Rows on one card. The next card or header follows after 16 dp. */
 @Composable
-fun FlymeGroup(content: @Composable ColumnScope.() -> Unit) {
+fun FlymeGroup(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     val card = remember { FlymeCard() }
     CompositionLocalProvider(LocalFlymeCard provides card) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)
+        Column(modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 16.dp)
             .clip(RoundedCornerShape(10.dp)).background(LocalFlymeColors.current.cardSurface)
             .onPlaced { card.place = it }.padding(vertical = FlymeCardEdge), content = content)
     }
@@ -56,14 +56,14 @@ fun FlymeGroup(content: @Composable ColumnScope.() -> Unit) {
 
 /** The header above a [FlymeGroup]. */
 @Composable
-fun FlymeSection(label: String) = FlymeText(label, LocalFlymeColors.current.secondaryText, 13.sp, 18.sp,
-    Modifier.padding(start = 32.dp, end = 20.dp, top = 18.dp, bottom = 8.dp).then(LocalFlymeRowModifier.current(label)),
+fun FlymeSection(label: String, modifier: Modifier = Modifier) = FlymeText(label, LocalFlymeColors.current.secondaryText, 13.sp, 18.sp,
+    modifier.padding(start = 32.dp, end = 20.dp, top = 18.dp, bottom = 8.dp).then(LocalFlymeRowModifier.current(label)),
     FontWeight.Medium)
 
 @Composable
-private fun FlymeRow(title: String, summary: String?, interaction: Modifier, trailing: @Composable () -> Unit) {
+private fun FlymeRow(title: String, summary: String?, modifier: Modifier, interaction: Modifier, trailing: @Composable () -> Unit) {
     val c = LocalFlymeColors.current
-    Row(Modifier.fillMaxWidth()
+    Row(modifier.fillMaxWidth()
         .then(LocalFlymeRowModifier.current(title))
         .then(interaction).padding(16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -77,7 +77,13 @@ private fun FlymeRow(title: String, summary: String?, interaction: Modifier, tra
 
 /** A row with a switch. The whole row can be tapped, the switch itself can also be dragged. */
 @Composable
-fun FlymeToggle(title: String, summary: String? = null, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+fun FlymeToggle(
+    title: String,
+    summary: String? = null,
+    checked: Boolean,
+    modifier: Modifier = Modifier,
+    onCheckedChange: (Boolean) -> Unit
+) {
     val c = LocalFlymeColors.current
     val tones = LocalFlymeTones.current
     val haptics = LocalHapticFeedback.current
@@ -92,7 +98,7 @@ fun FlymeToggle(title: String, summary: String? = null, checked: Boolean, onChec
             onCheckedChange(next)
         }
     }
-    FlymeRow(title, summary, Modifier.toggleable(checked, role = Role.Switch, onValueChange = change)) {
+    FlymeRow(title, summary, modifier, Modifier.toggleable(checked, role = Role.Switch, onValueChange = change)) {
         val position = drag ?: slide
         Box(
             Modifier.size(40.dp, 22.dp).background(lerp(tones.mark, c.accent, position.coerceIn(0f, 1f)), CircleShape)
@@ -118,8 +124,9 @@ fun FlymeAction(
     title: String,
     summary: String? = null,
     trailingContent: (@Composable RowScope.() -> Unit)? = null,
+    modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null
-) = FlymeRow(title, summary, if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier) {
+) = FlymeRow(title, summary, modifier, if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         if (trailingContent != null) trailingContent() else if (onClick != null) FlymeArrow()
     }

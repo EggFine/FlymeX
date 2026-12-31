@@ -12,7 +12,7 @@ import androidx.compose.ui.graphics.Color
 
 /** The colours of Flyme 12.7 Settings: its primary blue and the matching surfaces. */
 @Immutable
-class FlymeColors(
+class FlymeColors internal constructor(
     val isDark: Boolean,
     val pageBackground: Color,
     val cardSurface: Color,
@@ -39,7 +39,7 @@ class FlymeColors(
 
 /** Tones of Flyme 12.7 Settings beside its [FlymeColors]. */
 @Immutable
-class FlymeTones(
+class FlymeTones internal constructor(
     val track: Color, val mark: Color, val strong: Color, val onBrand: Color, val pressed: Color,
     val button: Color, val ring: Color, val picker: Color, val pickerDim: Color, val dim: Color,
     val soft: Color, val hint: Color, val offText: Color, val error: Color, val menu: Color

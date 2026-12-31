@@ -10,22 +10,29 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.exclude
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.onConsumedWindowInsetsChanged
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -41,11 +48,15 @@ import androidx.compose.ui.unit.sp
 fun FlymeScaffold(
     title: String,
     back: () -> Unit,
+    modifier: Modifier = Modifier,
     bottomBar: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit
 ) {
     val c = LocalFlymeColors.current
-    Column(Modifier.fillMaxSize().background(c.pageBackground)) {
+    // What the app around this page already keeps clear of the system bars
+    var consumed by remember { mutableStateOf(WindowInsets(0)) }
+    // Without the empty pointerInput a touch would reach a page that lies below this one
+    Column(modifier.fillMaxSize().background(c.pageBackground).pointerInput(Unit) {}.onConsumedWindowInsetsChanged { consumed = it }) {
         Row(
             Modifier.fillMaxWidth().statusBarsPadding()
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -58,8 +69,9 @@ fun FlymeScaffold(
                 FontWeight.Medium, maxLines = 2)
         }
         Box(Modifier.weight(1f).fillMaxWidth()) {
-            val sides = WindowInsetsSides.Horizontal
-            content(WindowInsets.systemBars.only(if (bottomBar == null) sides + WindowInsetsSides.Bottom else sides).asPaddingValues())
+            val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+            val insets = if (bottomBar == null) sides.union(WindowInsets.navigationBars.only(WindowInsetsSides.Bottom)) else sides
+            content(insets.exclude(consumed).asPaddingValues())
         }
         if (bottomBar != null) Box(Modifier.fillMaxWidth().navigationBarsPadding().imePadding()) { bottomBar() }
     }

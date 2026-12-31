@@ -1,11 +1,22 @@
 package com.eggfine.flymex
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.hapticfeedback.HapticFeedback
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ComposeUiTest
@@ -14,25 +25,37 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performKeyInput
+import androidx.compose.ui.test.performMouseInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
 import androidx.compose.ui.test.v2.runComposeUiTest
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 @OptIn(ExperimentalTestApi::class)
 class FlymeControlsTest {
     private val changes = mutableListOf<Boolean>()
 
-    private fun ComposeUiTest.toggle(direction: LayoutDirection = LayoutDirection.Ltr) {
+    private fun ComposeUiTest.toggle(direction: LayoutDirection = LayoutDirection.Ltr, haptics: HapticFeedback? = null) {
         var on by mutableStateOf(false)
         setContent {
-            CompositionLocalProvider(LocalLayoutDirection provides direction) {
+            CompositionLocalProvider(
+                LocalLayoutDirection provides direction,
+                LocalHapticFeedback provides (haptics ?: LocalHapticFeedback.current)
+            ) {
                 FlymeTheme(isDark = false) { FlymeGroup { FlymeToggle("Switch", checked = on) { on = it; changes += it } } }
             }
         }
@@ -69,6 +92,72 @@ class FlymeControlsTest {
         assertEquals(emptyList(), changes)
         dragSwitch(rtl = true, by = -60f)
         assertEquals(listOf(true), changes)
+    }
+
+    @Test
+    fun flingSwitchesBeforeTheMiddle() = runComposeUiTest {
+        toggle()
+        onNode(isToggleable()).performTouchInput {
+            down(Offset(width - 36.dp.toPx(), centerY))
+            // The first part only gets over the touch slop
+            repeat(6) { moveBy(Offset(4.dp.toPx(), 0f), 8) }
+            up()
+        }
+        assertEquals(listOf(true), changes)
+    }
+
+    @Test
+    fun aChangeIsFelt() = runComposeUiTest {
+        val felt = mutableListOf<HapticFeedbackType>()
+        val haptics = object : HapticFeedback {
+            override fun performHapticFeedback(hapticFeedbackType: HapticFeedbackType) { felt += hapticFeedbackType }
+        }
+        toggle(haptics = haptics)
+        onNodeWithText("Switch").performClick().performClick()
+        assertEquals(listOf(HapticFeedbackType.ToggleOn, HapticFeedbackType.ToggleOff), felt)
+    }
+
+    /** Looks at the card just above its first row, where the tone reaches to the edge. */
+    private fun ComposeUiTest.cardIsToned(): Boolean {
+        val card = onNodeWithTag("card").captureToImage().toPixelMap()
+        return card[card.width / 2, 2] != Color.White
+    }
+
+    private fun ComposeUiTest.row() = setContent {
+        FlymeTheme(isDark = false) {
+            FlymeGroup(Modifier.testTag("card")) { FlymeAction("Row") {}; FlymeAction("Other") {} }
+        }
+    }
+
+    @Test
+    fun pressTonesTheRowAndPassesAfterAClick() = runComposeUiTest {
+        row()
+        assertFalse(cardIsToned())
+        onNodeWithText("Row").performMouseInput { moveTo(center); press() }
+        assertTrue(cardIsToned())
+        onNodeWithText("Row").performMouseInput { release(); moveTo(Offset(center.x, 1000f)) }
+        assertFalse(cardIsToned())
+    }
+
+    @Test
+    fun keyboardFocusTonesTheRow() = runComposeUiTest {
+        row()
+        onRoot().performKeyInput { pressKey(Key.Tab) }
+        assertTrue(cardIsToned())
+    }
+
+    @Test
+    fun pageBelowGetsNoTouches() = runComposeUiTest {
+        var below = 0
+        setContent {
+            FlymeTheme(isDark = false) {
+                Box(Modifier.fillMaxSize().clickable { below++ })
+                FlymeScaffold("Page", {}, Modifier.testTag("page")) {}
+            }
+        }
+        onNodeWithTag("page").performTouchInput { click(center) }
+        onNodeWithText("Page").performClick()
+        assertEquals(0, below)
     }
 
     @Test

@@ -34,7 +34,7 @@ dependencies {
 }
 ```
 
-组合构建要求两边的 Android Gradle 插件版本相同，这里是 9.5.2，见 `gradle/libs.versions.toml`。
+组合构建要求两边的 Android Gradle 插件版本相同，Kotlin 版本也应保持一致。这里是 9.5.2 和 2.4.21，见 `gradle/libs.versions.toml`。
 
 ## 用法
 
