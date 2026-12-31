@@ -152,11 +152,12 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
         }.drawWithContent {
             drawContent()
             // The shadow reaches further than its room, so it fades before the window cuts it off
+            val near = ShadowEnd.toPx()
             val far = Shadow.toPx() / 2
-            drawRect(Brush.verticalGradient(0f to Color.Transparent, ShadowEnd.toPx() / size.height to Color.Black,
-                1f - far / size.height to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-            drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), if (rtl) size.width - far else far, if (rtl) size.width else 0f),
-                blendMode = BlendMode.DstIn)
+            fun ends(first: Float, last: Float, length: Float) =
+                arrayOf(0f to Color.Transparent, first / length to Color.Black, 1f - last / length to Color.Black, 1f to Color.Transparent)
+            drawRect(Brush.verticalGradient(*ends(near, far, size.height)), blendMode = BlendMode.DstIn)
+            drawRect(Brush.horizontalGradient(*if (rtl) ends(near, far, size.width) else ends(far, near, size.width)), blendMode = BlendMode.DstIn)
         }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(
             Modifier.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).shadow(Shadow, shape).clip(shape).background(colors.cardSurface)
                 .border(.5.dp, colors.divider, shape).pointerInput(Unit) { detectTapGestures {} }
