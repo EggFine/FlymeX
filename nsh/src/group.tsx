@@ -160,6 +160,7 @@ export function FlymeToggle(props: FlymeToggleProps) {
               extrapolate: "clamp",
             }),
           }}
+          testID="flyme-switch"
           pan={props.disabled ? undefined : { x: slide }}
           panActivation={{ activeOffsetX: 6, failOffsetY: 10 }}
           onPanEnd={(e) => {

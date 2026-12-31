@@ -335,3 +335,32 @@ test("from right to left, what has a direction of its own keeps it and the rest 
   await stars.wait(300);
   expect(stars.shows("text:5 / 5")).toBe(true);
 });
+
+test("the switch follows the finger in both directions of writing", async () => {
+  for (const [entry, way] of [
+    ["./App.tsx", 1],
+    ["./rtl.tsx", -1],
+  ] as const) {
+    const app = await at("FlymeToggle", { entry });
+    await app.drag("id:flyme-switch >> nth=1", { x: 24 * way, y: 0 });
+    await app.wait(300);
+    expect(find(app, "Bluetooth")?.checked).toBe("true");
+    await app.drag("id:flyme-switch >> nth=1", { x: -24 * way, y: 0 });
+    await app.wait(300);
+    expect(find(app, "Bluetooth")?.checked).toBe("false");
+  }
+});
+
+test("the letter beside a list goes on with it after a jump", async () => {
+  const app = await at("FlymePickerWindow, FlymePicker, FlymePickerBar, FlymeSearchField", { platform: "macos" });
+  await app.press("text:Choose several");
+  await app.wait(600);
+  const lit = () => app.layout("id:flyme-letter-on")!.y;
+  const start = lit();
+  await app.drag("id:flyme-letters", { x: 0, y: 6 });
+  await app.wait(600);
+  expect(lit()).toBeGreaterThan(start);
+  await app.wheel("text:Nanjing", { y: -2000 });
+  await app.wait(600);
+  expect(lit()).toBe(start);
+});

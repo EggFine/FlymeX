@@ -475,7 +475,7 @@ function AlphabetRail(props: { names: readonly string[]; active: number; onJump:
           {(name, index) => (
             <View style={{ flex: 1, alignItems: "center", justifyContent: "center" }}>
               <If when={index() === props.active}>
-                <View style={{ position: "absolute", top: "50%", left: 5.5, width: 14, height: 14, marginTop: -7, borderRadius: 7, backgroundColor: f.tones().strong }} />
+                <View testID="flyme-letter-on" style={{ position: "absolute", top: "50%", left: 5.5, width: 14, height: 14, marginTop: -7, borderRadius: 7, backgroundColor: f.tones().strong }} />
               </If>
               <FlymeText
                 text={name()}

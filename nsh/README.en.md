@@ -105,7 +105,7 @@ The [main README](../docs/README.en.md) lists all components. Everything is here
 - Shadows are drawn with NSH's shadows and only come close to the Kotlin library.
 - Toasts appear inside a `FlymeScaffold`, or inside a `FlymeToasts` you place yourself. None of them stays after the app is left.
 - NSH can not clip to a path on macOS, Windows and Linux yet, so the icon shape needs a `borderRadius` there as well.
-- Right-to-left text has not been checked.
+- In languages written from the right, the layout, arrows, sliders, switches and menus turn round, while the wheels, the number pad and the color bars stay as they are. This was checked with the gallery in English, not with Arabic or Hebrew. To give a part of the app a `direction` of its own, put the `FlymeTheme` inside that view.
 
 ## Gallery
 
