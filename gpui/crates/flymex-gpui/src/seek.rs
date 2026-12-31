@@ -12,14 +12,12 @@ use gpui_kit::{
 
 use crate::{
     anim::{How, Motion, bezier, follow, ms, now, sub},
-    basics::{Change, Click, medium, styled, text_button},
+    basics::{Change, Click, Done, medium, styled, text_button},
     glyph::{drawing, paint_disc},
     slide::{Slide, Step},
     theme::{FlymeLook, FlymeTheme},
     touch::{ring, shows_focus},
 };
-
-type Finish = Rc<dyn Fn(&mut Window, &mut App)>;
 
 const RADIUS: f32 = 11.0;
 
@@ -110,7 +108,7 @@ pub struct FlymeSeekBar {
     enabled: bool,
     style: StyleRefinement,
     on_change: Option<Change<f32>>,
-    on_finish: Option<Finish>,
+    on_finish: Option<Done>,
     on_label_click: Option<Click>,
     on_reset: Option<Click>,
 }
@@ -355,7 +353,7 @@ pub struct FlymeStepBar {
     enabled: bool,
     style: StyleRefinement,
     on_select: Option<Change<usize>>,
-    on_finish: Option<Finish>,
+    on_finish: Option<Done>,
     on_reset: Option<Click>,
 }
 

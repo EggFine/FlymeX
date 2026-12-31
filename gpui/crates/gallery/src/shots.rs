@@ -126,6 +126,19 @@ pub fn draw(arguments: &[String]) {
                 });
                 settle(&mut cx, 16);
             }
+            if key == "FlymeScaffold" {
+                cx.update_window(handle, |_, window, cx| {
+                    let more = gpui_kit::ElementId::NamedChild(Arc::new(key.into()), "more".into());
+                    window.click(more, cx);
+                })
+                .ok();
+                settle(&mut cx, 14);
+                save(&mut cx, format!("{key}-menu-{look}"));
+                cx.update_window(handle, |_, window, cx| window.press("escape", cx))
+                    .ok();
+                settle(&mut cx, 14);
+                save(&mut cx, format!("{key}-focus-{look}"));
+            }
             if key == "FlymeToast" {
                 for (name, done) in [("bottom", false), ("done", true)] {
                     cx.update_window(handle, |_, window, cx| {

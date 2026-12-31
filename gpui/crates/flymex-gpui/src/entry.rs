@@ -415,6 +415,8 @@ enum Press {
     Clear,
 }
 
+type OnPress = Rc<dyn Fn(Press, &mut Window, &mut App)>;
+
 fn pressed(value: &str, press: Press, length: usize) -> String {
     let mut value = value.to_string();
     match press {
@@ -611,7 +613,7 @@ fn delete(
     id: &ElementId,
     enabled: bool,
     filled: bool,
-    enter: Rc<dyn Fn(Press, &mut Window, &mut App)>,
+    enter: OnPress,
     window: &mut Window,
     cx: &mut App,
 ) -> impl IntoElement + use<> {

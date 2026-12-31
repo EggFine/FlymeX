@@ -110,13 +110,9 @@ impl RenderOnce for FlymeCheck {
                     bounds.origin,
                     size(px(side * (0.24 + 0.52 * stroke)), bounds.size.height),
                 );
-                window.with_content_mask(
-                    Some(ContentMask {
-                        bounds: part,
-                        ..Default::default()
-                    }),
-                    |window| icons::tick().paint(bounds.origin, side / 24.0, brand, 0.0, window),
-                );
+                window.with_content_mask(Some(ContentMask { bounds: part }), |window| {
+                    icons::tick().paint(bounds.origin, side / 24.0, brand, 0.0, window)
+                });
             }
         })
         .flex_none()

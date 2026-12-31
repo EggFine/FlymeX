@@ -14,7 +14,7 @@ use gpui_kit::{
 use crate::{
     FlymeSheet,
     anim::{How, Motion, bezier, ms, now, sub, sub_n},
-    basics::{Change, Click, medium, text},
+    basics::{Change, Click, Done, medium, text},
     color::opened,
     glyph::drawing,
     panel::answers,
@@ -46,6 +46,8 @@ impl Turn {
         }
     }
 }
+
+type Go = Rc<dyn Fn(f32, &mut Window, &mut App)>;
 
 struct Wheel {
     id: ElementId,
@@ -97,12 +99,7 @@ impl Wheel {
         value_at(self.state.read(cx).at.target(), &self.values, self.round)
     }
 
-    fn draw(
-        self,
-        on_turn: Rc<dyn Fn(&mut Window, &mut App)>,
-        window: &mut Window,
-        cx: &mut App,
-    ) -> impl IntoElement + use<> {
+    fn draw(self, on_turn: Done, window: &mut Window, cx: &mut App) -> impl IntoElement + use<> {
         let look = FlymeTheme::look(window, cx);
         let c = look.colors;
         let pale = argb(if look.is_dark { 0x1AFFFFFF } else { 0x1A000000 });
@@ -181,7 +178,7 @@ impl Wheel {
         };
         let state = self.state.clone();
         // Goes to a row, from wherever the wheel is
-        let go: Rc<dyn Fn(f32, &mut Window, &mut App)> = {
+        let go: Go = {
             let on_turn = on_turn.clone();
             Rc::new(move |to: f32, window, cx| {
                 let time = now(cx);
@@ -416,7 +413,7 @@ impl RenderOnce for FlymeTimeSheet {
             None => nothing(),
         };
         let dismiss = self.on_dismiss.unwrap_or_else(nothing);
-        let still: Rc<dyn Fn(&mut Window, &mut App)> = Rc::new(|_, _| ());
+        let still: Done = Rc::new(|_, _| ());
         let close = dismiss.clone();
         FlymeSheet::new(self.id.clone(), self.title)
             .show(self.show)
@@ -666,7 +663,7 @@ impl RenderOnce for FlymeDateSheet {
                 limits.fit(y, m, d)
             })
         };
-        let turned: Rc<dyn Fn(&mut Window, &mut App)> = {
+        let turned: Done = {
             let (read, chosen) = (read.clone(), chosen.clone());
             Rc::new(move |_, cx| {
                 let date = read(cx);

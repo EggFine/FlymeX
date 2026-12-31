@@ -12,6 +12,9 @@ pub(crate) type Click = Rc<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 /// What follows a new value.
 pub(crate) type Change<T> = Rc<dyn Fn(&T, &mut Window, &mut App)>;
 
+/// What follows when a slider is let go, or a wheel has turned.
+pub(crate) type Done = Rc<dyn Fn(&mut Window, &mut App)>;
+
 /// Lets an app refine the outer box of a component like any element.
 macro_rules! styled {
     ($($name:ident),*) => {$(
@@ -47,6 +50,7 @@ pub(crate) fn medium(words: impl Into<SharedString>, ink: Hsla, size: f32, line:
 }
 
 /// An icon to touch, in an area of its own: a little smaller and paler while held.
+#[allow(clippy::too_many_arguments)]
 pub(crate) fn icon_button(
     touch: &Touch,
     button: Button,

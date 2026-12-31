@@ -15,7 +15,7 @@ use gpui_kit::{
 use crate::{
     FlymePanelInput, FlymePickerBar, FlymePickerWindow,
     anim::{lerp, sub, sub_n},
-    basics::{Change, Click, medium, styled},
+    basics::{Change, Click, Done, medium, styled},
     glyph::{drawing, paint_disc, paint_hues, paint_ring},
     seek::{Key, slider_key},
     slide::{Hand, Slide, Step},
@@ -522,7 +522,7 @@ pub struct FlymeColorBar {
     falls: bool,
     style: StyleRefinement,
     on_change: Option<Change<f32>>,
-    on_finish: Option<Rc<dyn Fn(&mut Window, &mut App)>>,
+    on_finish: Option<Done>,
 }
 
 impl FlymeColorBar {
@@ -570,30 +570,18 @@ fn paint_colors(bounds: Bounds<Pixels>, colors: &[Hsla], window: &mut Window) {
     };
     let wide = f32::from(bounds.size.width);
     let x = |part: f32| bounds.left() + px(wide * part);
-    // The ends are round and of one colour. They reach to where the first and the last step begin.
-    let half = |left: bool, ink: Hsla, window: &mut Window| {
-        let long = px(wide * CAP).max(round);
-        let at = if left {
-            bounds.left()
-        } else {
-            bounds.right() - long
-        };
-        let r = |on: bool| if on { round } else { px(0.0) };
-        window.paint_quad(
-            fill(
-                Bounds::new(point(at, bounds.top()), size(long, bounds.size.height)),
-                ink,
-            )
-            .corner_radii(gpui_kit::Corners {
-                top_left: r(left),
-                bottom_left: r(left),
-                top_right: r(!left),
-                bottom_right: r(!left),
-            }),
-        );
+    // The ends are round and of one colour, up to where the first and the last step begin. GPUI keeps the corners of a narrow
+    // area smaller than its height, so each end is a whole disc with an area beside it.
+    let long = px(wide * CAP).max(round);
+    let across = bounds.size.height;
+    let mut end = |disc: Pixels, beside: Pixels, ink: Hsla| {
+        let disc = Bounds::new(point(disc, bounds.top()), size(across, across));
+        window.paint_quad(fill(disc, ink).corner_radii(round));
+        let beside = Bounds::new(point(beside, bounds.top()), size(long - round, across));
+        window.paint_quad(fill(beside, ink));
     };
-    half(true, *first, window);
-    half(false, *last, window);
+    end(bounds.left(), bounds.left() + round, *first);
+    end(bounds.right() - across, bounds.right() - long, *last);
     let steps = colors.len().saturating_sub(1).max(1);
     let from = f32::from(px(wide * CAP).max(round)) / wide;
     for (i, pair) in colors.windows(2).enumerate() {
