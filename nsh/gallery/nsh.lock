@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "packages": [
+    {
+      "name": "flymex",
+      "version": "0.2.0",
+      "path": "..",
+      "exports": {
+        "flymex": "src/index.ts"
+      }
+    }
+  ]
+}
