@@ -223,12 +223,14 @@ export function FlymeStepBar(props: FlymeStepBarProps) {
             width: 18,
             height: 18,
             borderRadius: 9,
-            borderWidth: 5,
-            borderColor: props.disabled ? paler(f.colors().accent, 0.2) : f.colors().accent,
-            backgroundColor: f.tones().onBrand,
+            alignItems: "center",
+            justifyContent: "center",
+            backgroundColor: props.disabled ? paler(f.colors().accent, 0.2) : f.colors().accent,
             translate: [place.interpolate({ inputRange: [0, Math.max(last(), 1)], outputRange: [0, way()] }), 0],
           }}
-        />
+        >
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: f.tones().onBrand }} />
+        </View>
       </Bar>
     </View>
   );

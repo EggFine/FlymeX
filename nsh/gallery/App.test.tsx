@@ -1,15 +1,132 @@
-import { open, test } from "nsh/test";
+import { expect, open, test } from "nsh/test";
 
-test("look", async () => {
-  const app = await open("./App.tsx", { colorScheme: "light" });
-  await app.wait(300);
-  await app.screenshot("shots/try.png");
-  await app.press("label:More options");
-  await app.wait(700);
-  await app.screenshot("shots/try-menu.png");
-  await app.back();
+type App = Awaited<ReturnType<typeof open>>;
+
+/** Opens the gallery in English, on the page of a component. */
+async function at(api: string, options: { locale?: string; colorScheme?: "light" | "dark" } = {}) {
+  const app = await open("./App.tsx", { locale: "en", colorScheme: "light", ...options });
+  await app.press(`text:${api}`);
+  await app.wait(600);
+  return app;
+}
+
+type Node = NonNullable<ReturnType<App["accessibility"]>>;
+
+function find(app: App, name: string): Node | undefined {
+  const search = (node: Node | null): Node | undefined => {
+    if (!node || (node.name.startsWith(name) && node.role)) return node ?? undefined;
+    for (const child of node.children) {
+      const hit = search(child);
+      if (hit) return hit;
+    }
+  };
+  return search(app.accessibility());
+}
+
+test("a toggle flips", async () => {
+  const app = await at("FlymeToggle");
+  expect(find(app, "Bluetooth")?.checked).toBe("false");
+  await app.press("text:Bluetooth");
   await app.wait(400);
-  await app.press("Choice");
-  await app.wait(700);
-  await app.screenshot("shots/try-choice.png");
+  expect(find(app, "Bluetooth")?.checked).toBe("true");
+});
+
+test("a disabled toggle stays as it is", async () => {
+  const app = await at("FlymeToggle");
+  expect(find(app, "Power saving")?.checked).toBe("false");
+  expect(app.enabled("text:Power saving")).toBe(false);
+  await app.press("text:Power saving").catch(() => {});
+  await app.wait(400);
+  expect(find(app, "Power saving")?.checked).toBe("false");
+});
+
+test("a slider reports its value to the arrow keys", async () => {
+  const app = await at("FlymeSeekBar");
+  expect(app.shows("text:70%")).toBe(true);
+  await app.keyboard.press("tab");
+  for (let i = 0; i < 12 && !find(app, "Volume")?.focused; i++) await app.keyboard.press("tab");
+  await app.keyboard.press("right");
+  await app.wait(300);
+  expect(app.shows("text:70%")).toBe(false);
+  expect(app.shows("text:71%")).toBe(true);
+});
+
+test("a sheet closes by its scrim", async () => {
+  const app = await at("FlymeSheet, FlymeDialogText, FlymePanelButton, FlymeFootAction");
+  await app.press("text:Two buttons");
+  await app.wait(600);
+  expect(app.shows("text:Delete this theme?")).toBe(true);
+  await app.press("id:flyme-scrim");
+  await app.wait(600);
+  expect(app.shows("text:Delete this theme?")).toBe(false);
+  expect(app.shows("text:Asks before deleting")).toBe(true);
+});
+
+test("a sheet closes by back, and the page stays", async () => {
+  const app = await at("FlymeSheet, FlymeDialogText, FlymePanelButton, FlymeFootAction");
+  await app.press("text:Two buttons");
+  await app.wait(600);
+  await app.back();
+  await app.wait(600);
+  expect(app.shows("text:Delete this theme?")).toBe(false);
+  expect(app.shows("text:Two buttons")).toBe(true);
+});
+
+test("a sheet closes by Escape", async () => {
+  const app = await at("FlymeSheet, FlymeDialogText, FlymePanelButton, FlymeFootAction");
+  await app.press("text:Two buttons");
+  await app.wait(600);
+  await app.keyboard.press("escape");
+  await app.wait(600);
+  expect(app.shows("text:Delete this theme?")).toBe(false);
+});
+
+test("a picker filters, and hands over what was chosen", async () => {
+  const app = await at("FlymePickerWindow, FlymePicker, FlymePickerBar, FlymeSearchField");
+  await app.press("text:Choose one");
+  await app.wait(600);
+  expect(app.shows("text:Beijing")).toBe(true);
+  await app.type("id:flyme-search", "shan");
+  await app.wait(300);
+  expect(app.shows("text:Shanghai")).toBe(true);
+  expect(app.shows("text:Beijing")).toBe(false);
+  await app.clear("id:flyme-search");
+  await app.type("id:flyme-search", "zzz");
+  await app.wait(300);
+  expect(app.shows("text:Nothing found")).toBe(true);
+  await app.clear("id:flyme-search");
+  await app.type("id:flyme-search", "shan");
+  await app.wait(300);
+  await app.press("text:Shanghai");
+  await app.press("text:OK");
+  await app.wait(600);
+  expect(app.shows("text:Choose several")).toBe(true);
+  expect(app.shows("text:Shanghai")).toBe(true);
+});
+
+test("the words come from FlymeTexts", async () => {
+  const english = await at("FlymeSeekBar");
+  expect(english.shows("text:Reset")).toBe(true);
+  expect(english.shows("label:Back")).toBe(true);
+  const chinese = await at("FlymeSeekBar", { locale: "zh-CN" });
+  expect(chinese.shows("text:重置")).toBe(true);
+  expect(chinese.shows("label:返回")).toBe(true);
+  expect(chinese.shows("text:Reset")).toBe(false);
+});
+
+test("the theme follows the system until it is set", async () => {
+  const app = await open("./App.tsx", { locale: "en", colorScheme: "dark" });
+  expect(find(app, "Dark mode")?.checked).toBe("true");
+  await app.press("text:Dark mode");
+  await app.wait(400);
+  expect(find(app, "Dark mode")?.checked).toBe("false");
+});
+
+test("a choice row changes the language", async () => {
+  const app = await open("./App.tsx", { locale: "en" });
+  await app.press("text:Language");
+  await app.wait(600);
+  await app.press("text:简体中文");
+  await app.wait(600);
+  expect(app.shows("text:深色模式")).toBe(true);
 });

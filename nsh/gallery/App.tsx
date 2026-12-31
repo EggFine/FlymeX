@@ -1,39 +1,67 @@
-import { mount, signal } from "nsh";
+import { mount, openUrl } from "nsh";
+import { NavPage, NavStack } from "nsh/base";
 import { Window } from "nsh/desktop";
-import { FlymeAction, FlymeButton, FlymeChoice, FlymeGroup, FlymeScaffold, FlymeSection, FlymeSeekBar, FlymeSlideTabs, FlymeStepBar, FlymeTabs, FlymeTheme, FlymeToggle, FlymeCheck, FlymeRadioRow, FlymeWeekdays, FlymeChips } from "flymex";
+import { FlymeAction, FlymeChoice, FlymeGroup, FlymeScaffold, FlymeSection, FlymeTheme, FlymeToggle } from "flymex";
+import { Kinds } from "./components";
+import { nav, Note } from "./page";
+import { chinese, dark, isDark, say, texts } from "./state";
 
-function Try() {
-  const on = signal(true);
-  const tab = signal(0);
-  const v = signal(0.4);
-  const s = signal(1);
-  const days = signal<ReadonlySet<number>>(new Set([0, 1]));
+const Source = "github.com/EggFine/FlymeX";
+
+/** A list of all components. Each leads to a page on which it can be tried. */
+function Catalog() {
   return (
-    <FlymeScaffold title="Try" onBack={() => {}} actions={[{ text: "Reset", onPress: () => on.set(false) }, { text: "Something longer", onPress: () => {} }]}>
-      <FlymeTabs names={["One", "Two", "Three"]} selected={tab()} onSelect={tab.set} />
-      <FlymeSlideTabs names={["One", "Two", "Three"]} selected={tab()} onSelect={tab.set} />
-      <FlymeSection label="Section" />
+    <FlymeScaffold
+      title="FlymeX"
+      actions={[
+        { text: say("切换深色模式", "Switch dark mode"), onPress: () => dark.set(!isDark()) },
+        { text: say("English", "简体中文"), onPress: () => chinese.set(!chinese()) },
+      ]}
+    >
+      <FlymeSection label={say("外观", "Appearance")} />
       <FlymeGroup>
-        <FlymeToggle title="Switch" summary="Below" checked={on()} onCheckedChange={on.set} />
-        <FlymeToggle title="Off" checked={true} disabled />
-        <FlymeAction title="Action" summary="Leads on" onPress={() => {}} />
-        <FlymeChoice title="Choice" options={["A", "B", "C"]} selectedIndex={s()} onSelectedIndexChange={s.set} />
-        <FlymeRadioRow title="Radio" selected={on()} onSelect={() => on.set(!on())} />
-        <FlymeAction title="Check" trailing={<FlymeCheck checked={on()} />} onPress={() => on.set(!on())} />
+        <FlymeToggle title={say("深色模式", "Dark mode")} checked={isDark()} onCheckedChange={dark.set} />
+        <FlymeChoice
+          title={say("语言", "Language")}
+          options={["简体中文", "English"]}
+          selectedIndex={chinese() ? 0 : 1}
+          onSelectedIndexChange={(index) => chinese.set(index === 0)}
+        />
       </FlymeGroup>
-      <FlymeSeekBar title="Seek" value={v()} label={`${Math.round(v() * 100)} %`} onValueChange={v.set} onReset={() => v.set(0)} />
-      <FlymeStepBar title="Step" stops={5} selected={s()} labels={["a", "b", "c", "d", "e"]} onSelect={s.set} />
-      <FlymeWeekdays chosen={days()} onChange={days.set} />
-      <FlymeChips names={["One", "Two", "Three"]} selected={tab()} onSelect={tab.set} />
-      <FlymeButton text="Button" onPress={() => {}} />
+      <Each of={Kinds}>
+        {(kind) => [
+          <FlymeSection label={say(kind().zh, kind().en)} />,
+          <FlymeGroup>
+            <Each of={kind().components}>
+              {(one) => <FlymeAction title={say(one().zh, one().en)} summary={one().api} onPress={() => nav.push(one())} />}
+            </Each>
+          </FlymeGroup>,
+        ]}
+      </Each>
+      <FlymeSection label={say("关于", "About")} />
+      <FlymeGroup>
+        <FlymeAction title={say("源代码", "Source code")} summary={Source} onPress={() => void openUrl(`https://${Source}`)} />
+      </FlymeGroup>
+      <Note
+        text={say(
+          "FlymeX 是非官方项目，与魅族没有关联。Flyme 是魅族的商标。",
+          "FlymeX is unofficial and not affiliated with Meizu. Flyme is a trademark of Meizu.",
+        )}
+      />
     </FlymeScaffold>
   );
 }
 
 mount(() => (
   <Window id="main" title="FlymeX">
-    <FlymeTheme>
-      <Try />
+    <FlymeTheme isDark={isDark()} texts={texts()}>
+      <NavStack state={nav} style={{ flex: 1 }}>
+        {(one) => (
+          <NavPage headerVisible={false} title={one ? say(one.zh, one.en) : "FlymeX"} statusBar={{ foreground: isDark() ? "light" : "dark" }}>
+            {one ? <one.page one={one} /> : <Catalog />}
+          </NavPage>
+        )}
+      </NavStack>
     </FlymeTheme>
   </Window>
 ));
