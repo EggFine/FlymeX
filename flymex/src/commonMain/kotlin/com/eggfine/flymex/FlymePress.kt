@@ -35,6 +35,9 @@ import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** The card a row lies on. The first and the last row reach to its edge when pressed. */
 internal class FlymeCard { var place: LayoutCoordinates? = null }
@@ -89,10 +92,15 @@ private class FlatPress(private val source: InteractionSource, private val color
 
 /** MzPressAnimationHelper for icons: a little smaller and paler while held. */
 data object FlymeIconPress : IndicationNodeFactory {
-    override fun create(interactionSource: InteractionSource): DelegatableNode = IconPress(interactionSource)
+    override fun create(interactionSource: InteractionSource): DelegatableNode = IconPress(interactionSource, .05f, .4f)
 }
 
-private class IconPress(private val source: InteractionSource) : Modifier.Node(), DrawModifierNode {
+/** The small round button that clears a field: half as strong while held. */
+internal data object FlymeHalfPress : IndicationNodeFactory {
+    override fun create(interactionSource: InteractionSource): DelegatableNode = IconPress(interactionSource, 0f, .5f)
+}
+
+private class IconPress(private val source: InteractionSource, private val smaller: Float, private val paler: Float) : Modifier.Node(), DrawModifierNode {
     private val hold = Animatable(0f)
 
     override fun onAttach() {
@@ -103,8 +111,8 @@ private class IconPress(private val source: InteractionSource) : Modifier.Node()
 
     override fun ContentDrawScope.draw() {
         val h = hold.value
-        scale(1f - .05f * h) { this@draw.drawContent() }
-        if (h > 0f) drawRect(Color.Black, alpha = (1f - .4f * h).coerceIn(0f, 1f), blendMode = BlendMode.DstIn)
+        scale(1f - smaller * h) { this@draw.drawContent() }
+        if (h > 0f) drawRect(Color.Black, alpha = (1f - paler * h).coerceIn(0f, 1f), blendMode = BlendMode.DstIn)
     }
 }
 
@@ -120,22 +128,29 @@ internal fun Modifier.flymeIconLayer() = graphicsLayer { compositingStrategy = C
 
 /**
  * As in Flyme only a press counts, neither what is chosen nor a mouse that rests here. The focus shows where the arrow keys
- * have led, as nothing else would tell. One that comes with a touch or a click does not.
+ * have led, as nothing else would tell. One that comes with a touch or a click does not, on a desktop that may be a little
+ * before or after the press.
  */
 private suspend fun InteractionSource.whileHeld(change: (Boolean) -> Unit) {
     val presses = HashSet<Interaction>()
     var mice = 0
     var focus: Interaction? = null
+    var focused: TimeMark? = null
+    var pressed: TimeMark? = null
     var before = false
+    fun TimeMark?.justNow() = this != null && elapsedNow() < 300.milliseconds
     interactions.collect { event ->
         when (event) {
             is PressInteraction.Press -> {
                 presses += event
-                if (mice > 0) focus = null
+                if (mice > 0 || focused.justNow()) focus = null
             }
-            is PressInteraction.Release -> presses -= event.press
-            is PressInteraction.Cancel -> presses -= event.press
-            is FocusInteraction.Focus -> if (mice == 0 && presses.isEmpty()) focus = event
+            is PressInteraction.Release -> { presses -= event.press; pressed = TimeSource.Monotonic.markNow() }
+            is PressInteraction.Cancel -> { presses -= event.press; pressed = TimeSource.Monotonic.markNow() }
+            is FocusInteraction.Focus -> if (mice == 0 && presses.isEmpty() && !pressed.justNow()) {
+                focus = event
+                focused = TimeSource.Monotonic.markNow()
+            }
             is FocusInteraction.Unfocus -> focus = null
             is HoverInteraction.Enter -> mice++
             is HoverInteraction.Exit -> mice--

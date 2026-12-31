@@ -117,8 +117,9 @@ fun FlymeToggle(
     }
     FlymeRow(title, summary, modifier, Modifier.toggleable(checked, enabled, Role.Switch, onValueChange = change), enabled) {
         val position = slide.value
-        // mz_switch_track_on_color_state and its other half: a quarter of the colour that is there, the thumb stays as it is
+        // mz_switch_track_on_color_state and its other half: a quarter of the colour that is there, for the thumb only in the dark
         val track = lerp(tones.mark, c.accent, position.coerceIn(0f, 1f)).let { if (enabled) it else it.copy(it.alpha * .25f) }
+        val thumb = if (enabled || !c.isDark) tones.onBrand else tones.onBrand.copy(.25f)
         Box(
             Modifier.size(40.dp, 22.dp).background(track, CircleShape)
                 .draggable(
@@ -138,7 +139,7 @@ fun FlymeToggle(
                 ).padding(4.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            Spacer(Modifier.offset(x = 18.dp * position).size(14.dp).background(tones.onBrand, CircleShape))
+            Spacer(Modifier.offset(x = 18.dp * position).size(14.dp).background(thumb, CircleShape))
         }
     }
 }
