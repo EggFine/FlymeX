@@ -153,7 +153,8 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
             drawContent()
             // The shadow reaches further than its room, so it fades before the window cuts it off
             val far = Shadow.toPx() / 2
-            drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Transparent), size.height - far, size.height), blendMode = BlendMode.DstIn)
+            drawRect(Brush.verticalGradient(0f to Color.Transparent, ShadowEnd.toPx() / size.height to Color.Black,
+                1f - far / size.height to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
             drawRect(Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), if (rtl) size.width - far else far, if (rtl) size.width else 0f),
                 blendMode = BlendMode.DstIn)
         }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(

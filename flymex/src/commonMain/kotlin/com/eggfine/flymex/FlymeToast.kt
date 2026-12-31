@@ -93,6 +93,9 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
         if (toasts.note === note) toasts.note = null
     }
     val shape = RoundedCornerShape(if (note.done) 16.dp else 8.dp)
+    // Both have 60 dp in the firmware. That close to the foot of the screen such a shadow would lie far below the message.
+    val high = if (note.done) Shadow else 24.dp
+    val shade = Color.Black.copy(if (note.done) .78f else .35f)
     val panel = Modifier.layout { inner, room ->
         // The shadow fades with the panel, so it needs room in the same layer, but none on the page
         val edge = Shadow.roundToPx()
@@ -103,7 +106,7 @@ internal fun BoxScope.FlymeToastHost(toasts: FlymeToasts, bar: Dp = 0.dp) {
         scaleX = grow.value
         scaleY = grow.value
         clip = false
-    }.padding(Shadow).shadow(Shadow, shape, ambientColor = Color.Black, spotColor = Color(0xC8000000))
+    }.padding(Shadow).shadow(high, shape, ambientColor = if (note.done) Color.Black else shade, spotColor = shade)
         .background(c.cardSurface, shape).then(if (note.done) Modifier else Modifier.border(.5.dp, c.divider, shape)).semantics { liveRegion = LiveRegionMode.Polite }
     if (note.done) {
         val brand = LocalFlymeTones.current.onBrand
