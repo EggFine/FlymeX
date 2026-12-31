@@ -46,20 +46,23 @@ class FlymeColors internal constructor(
 class FlymeTones internal constructor(
     val track: Color, val mark: Color, val strong: Color, val onBrand: Color, val pressed: Color,
     val button: Color, val ring: Color, val picker: Color, val pickerDim: Color, val dim: Color,
-    val soft: Color, val hint: Color, val offText: Color, val error: Color, val menu: Color
+    val soft: Color, val hint: Color, val offText: Color, val error: Color, val menu: Color,
+    val spot: Color
 ) {
     companion object {
         val Light = FlymeTones(
             track = Color(0x1A8F8F9A), mark = Color(0x404D4D4D), strong = Color(0x664D4D4D), onBrand = Color.White,
             pressed = Color(0x1A767680), button = Color(0x05000000), ring = Color(0xFFD9D9D9), picker = Color.White,
             pickerDim = Color(0x1A000000), dim = Color(0x1A000000),
-            soft = Color(0xFFE1ECFE), hint = Color(0x33000000), offText = Color(0x4D000000), error = Color.Red, menu = Color(0xE6000000)
+            soft = Color(0xFFE1ECFE), hint = Color(0x33000000), offText = Color(0x4D000000), error = Color.Red, menu = Color(0xE6000000),
+            spot = Color(0x1F767680)
         )
         val Dark = FlymeTones(
             track = Color(0x1F747480), mark = Color(0x4088888C), strong = Color(0x6679797E), onBrand = Color(0xFFEFF6FF),
             pressed = Color(0x24767680), button = Color(0x0A747480), ring = Color(0xFF262626), picker = Color(0xFF17171A),
             pickerDim = Color(0x80000000), dim = Color(0x80000000),
-            soft = Color(0xFF172747), hint = Color(0x33EEEEEE), offText = Color(0x4DEEEEEE), error = Color(0xFFE7000C), menu = Color(0xFFEEEEEE)
+            soft = Color(0xFF172747), hint = Color(0x33EEEEEE), offText = Color(0x4DEEEEEE), error = Color(0xFFE7000C), menu = Color(0xFFEEEEEE),
+            spot = Color(0x29767680)
         )
     }
 }
@@ -90,7 +93,31 @@ class FlymeTexts(
     val brightness: String = "Brightness",
     val colorCode: String = "Color code",
     /** Below a code that is none, with one that is. */
-    val invalidColorCode: (String) -> String = { "Enter 6 or 8 digits, for example $it" }
+    val invalidColorCode: (String) -> String = { "Enter 6 or 8 digits, for example $it" },
+    val close: String = "Close",
+    /** What a dot without a number stands for. */
+    val unread: String = "New",
+    /** Which page of how many is shown, counted from 1. */
+    val pageOf: (page: Int, count: Int) -> String = { page, count -> "Page $page of $count" },
+    /** From Monday on, as they stand in narrow marks. */
+    val weekdays: List<String> = listOf("Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"),
+    /** From Monday on, as they are read out. */
+    val weekdayNames: List<String> = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+    val rating: String = "Rating",
+    /** How many stars there are, and out of how many. */
+    val stars: (String, Int) -> String = { some, all -> "$some of $all stars" },
+    val delete: String = "Delete",
+    /** Beside the count of what is chosen: takes everything, or nothing once everything is chosen. */
+    val selectAll: String = "All",
+    val selectNone: String = "None",
+    /** At the end of a text that goes on. */
+    val unfold: String = "More",
+    /** Short, as they stand beside the wheels. */
+    val year: String = "y",
+    val month: String = "m",
+    val day: String = "d",
+    /** Year, month and day, as they are read out. */
+    val dateNames: List<String> = listOf("Year", "Month", "Day")
 )
 
 val LocalFlymeColors = staticCompositionLocalOf { FlymeColors.Light }

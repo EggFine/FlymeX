@@ -41,6 +41,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -95,10 +96,11 @@ fun FlymeSeekBar(
             .semantics {
                 contentDescription = title
                 stateDescription = label
-                setProgress { target ->
-                    if (enabled) { onValueChange(target.coerceIn(range)); onFinish() }
-                    enabled
-                }
+                if (enabled) setProgress { target ->
+                    onValueChange(target.coerceIn(range))
+                    onFinish()
+                    true
+                } else disabled()
             }.progressSemantics(value, range)
             .pointerInput(enabled) {
                 if (enabled) detectTapGestures(onPress = {
@@ -125,8 +127,8 @@ fun FlymeSeekBar(
 }
 
 @Composable
-private fun SeekLabel(text: String, color: Color, modifier: Modifier) = FlymeText(text, color, 13.sp, 18.sp, modifier, FontWeight.Medium)
+internal fun SeekLabel(text: String, color: Color, modifier: Modifier) = FlymeText(text, color, 13.sp, 18.sp, modifier, FontWeight.Medium)
 
 @Composable
-private fun Modifier.seekButton(enabled: Boolean, onClick: () -> Unit) = flymeIconLayer().clickable(remember { MutableInteractionSource() }, FlymeIconPress,
+internal fun Modifier.seekButton(enabled: Boolean, onClick: () -> Unit) = flymeIconLayer().clickable(remember { MutableInteractionSource() }, FlymeIconPress,
     enabled = enabled, role = Role.Button, onClick = onClick).padding(vertical = 10.dp)

@@ -14,7 +14,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,6 +60,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
@@ -88,38 +87,32 @@ fun FlymeTabs(names: List<String>, selected: Int, modifier: Modifier = Modifier,
     }
 }
 
-/** MzButton: the one main action of a page. */
+/** The one main action of a page: a [FlymeButton] as wide as the page. */
 @Composable
-fun FlymeFootButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val tones = LocalFlymeTones.current
-    val source = remember { MutableInteractionSource() }
-    val hold by rememberFlymeHold(source)
-    Box(modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 48.dp)
-        .graphicsLayer { scaleX = 1f - .05f * hold; scaleY = scaleX }
-        .clip(RoundedCornerShape(12.dp)).background(if (enabled) LocalFlymeColors.current.accent else tones.track)
-        .clickable(source, FlymePress(tones.pressed), enabled, role = Role.Button, onClick = onClick)
-        .padding(horizontal = 10.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-        FlymeText(text, if (enabled) tones.onBrand else tones.offText, 17.sp, 23.sp, weight = FontWeight.Medium, align = TextAlign.Center)
-    }
-}
+fun FlymeFootButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    FlymeButton(text, enabled = enabled, modifier = modifier.widthIn(max = 420.dp).fillMaxWidth(), onClick = onClick)
 
 /** LoadingView with the text below its ring. */
 @Composable
-fun FlymeLoading(modifier: Modifier = Modifier) {
-    val c = LocalFlymeColors.current
-    val soft = LocalFlymeTones.current.soft
-    val turn by rememberInfiniteTransition(label = "loading").animateFloat(0f, 1f, infiniteRepeatable(tween(1760, easing = LinearEasing)), label = "turn")
+fun FlymeLoading(modifier: Modifier = Modifier) =
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Canvas(Modifier.size(26.dp)) {
-            val line = 3.5.dp.toPx()
-            val start = if (turn < .5f) -90f + 840f * turn else 330f + 600f * (turn - .5f)
-            val sweep = if (turn < .5f) -288f * turn else -144f + 288f * (turn - .5f)
-            val at = Offset(line / 2, line / 2)
-            val box = Size(size.width - line, size.height - line)
-            drawArc(soft, 0f, 360f, false, at, box, style = Stroke(line))
-            drawArc(c.accent, start, sweep, false, at, box, style = Stroke(line, cap = StrokeCap.Round))
-        }
-        FlymeText(LocalFlymeTexts.current.loading, c.secondaryText, 14.sp, 19.sp, weight = FontWeight.Medium)
+        FlymeTurningRing(3.5.dp, Modifier.size(26.dp))
+        FlymeText(LocalFlymeTexts.current.loading, LocalFlymeColors.current.secondaryText, 14.sp, 19.sp, weight = FontWeight.Medium)
+    }
+
+/** The ring of LoadingView, which grows and shrinks while it turns. */
+@Composable
+internal fun FlymeTurningRing(line: Dp, modifier: Modifier = Modifier, ground: Color = LocalFlymeTones.current.soft) {
+    val accent = LocalFlymeColors.current.accent
+    val turn by rememberInfiniteTransition(label = "loading").animateFloat(0f, 1f, infiniteRepeatable(tween(1760, easing = LinearEasing)), label = "turn")
+    Canvas(modifier) {
+        val start = if (turn < .5f) -90f + 840f * turn else 330f + 600f * (turn - .5f)
+        val sweep = if (turn < .5f) -288f * turn else -144f + 288f * (turn - .5f)
+        val width = line.toPx()
+        val at = Offset(width / 2, width / 2)
+        val box = Size(size.width - width, size.height - width)
+        drawArc(ground, 0f, 360f, false, at, box, style = Stroke(width))
+        drawArc(accent, start, sweep, false, at, box, style = Stroke(width, cap = StrokeCap.Round))
     }
 }
 

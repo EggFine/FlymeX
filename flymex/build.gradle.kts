@@ -37,3 +37,5 @@ kotlin {
         }
     }
 }
+
+tasks.withType<Test>().configureEach { maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(2, 6) }

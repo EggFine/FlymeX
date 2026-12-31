@@ -66,7 +66,9 @@ fun FlymeSection(label: String, modifier: Modifier = Modifier) = FlymeText(label
     FontWeight.Medium)
 
 @Composable
-private fun FlymeRow(title: String, summary: String?, modifier: Modifier, interaction: Modifier, enabled: Boolean, trailing: @Composable () -> Unit) {
+internal fun FlymeRow(
+    title: String, summary: String?, modifier: Modifier, interaction: Modifier, enabled: Boolean = true, trailing: @Composable () -> Unit
+) {
     val c = LocalFlymeColors.current
     // colorStateDisabled, for the title as well as for what stands below it
     val off = LocalFlymeTones.current.hint

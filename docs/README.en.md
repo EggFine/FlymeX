@@ -44,30 +44,46 @@ Sizes, colors and motion follow the system settings of Flyme 12.7, reimplemented
 **Pages**
 
 - **Page and title menu**: a whole page with a title bar. The content runs on behind the bottom bar and the navigation bar, and the three dots open a menu
-- **Tabs and bottom button**: sections side by side, and the main action of a page
+- **Tabs, sliding tabs, bottom navigation**: sections side by side, and the main pages of an app
+- **Bottom button and buttons**: the main action of a page, and buttons in four looks and two sizes
 - **Messages and loading**: a few words at the bottom, or in the middle with a tick when something is done
+- **Progress, empty state, notice**: a bar, a ring and a download button, a page without content, and a message at the top of a page
+- **Number codes**: each digit fills a disc, with a number pad of their own
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/pages-en-dark.webp">
   <img src="images/pages-en-light.webp" alt="Four pages: the open title menu, tabs, the bottom button, and a message that says saved" width="100%">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/status-en-dark.webp">
+  <img src="images/status-en-light.webp" alt="Four more pages: bottom navigation, sliding tabs, the download button, and a number code" width="100%">
+</picture>
+
 **Lists**
 
 - **Cards and headers**: rows that belong together share a rounded card
 - **Switches, rows, sliders, check marks**: a switch works by touching its row or by dragging. A slider can have a button to reset it
-- **Single choice**: a touch opens a panel with the options
+- **Single choice**: a touch opens a panel with the options. They can also stand in the list itself
+- **Sliders with stops, weekdays, chips, ratings**: a slider that rests at fixed stops, the days on which an alarm repeats, short names that wrap, and stars
+- **Selecting several, opening rows, badges**: the title counts what is chosen, and the foot shows what can be done with it
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/lists-en-dark.webp">
   <img src="images/lists-en-light.webp" alt="Four pages: rows, the panel of a single choice, sliders, and the days of the week with check marks" width="100%">
 </picture>
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/controls-en-dark.webp">
+  <img src="images/controls-en-light.webp" alt="Four more pages: a slider with stops, weekdays, selecting several files, and badges" width="100%">
+</picture>
+
 **Panels**
 
 - **Dialogs, text input, actions**: they rise from the bottom of the screen. Dangerous actions are red, and a text field can show an error below
 - **Reordering**: drag the handles to change the order
-- **Time**: two endlessly scrolling wheels
+- **Time and date**: endlessly scrolling wheels. A date can have limits
+- **Busy panel**: keeps the page out of reach while the app works
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/panels-en-dark.webp">
@@ -79,6 +95,7 @@ Sizes, colors and motion follow the system settings of Flyme 12.7, reimplemented
 - **Pickers**: a long list with a search field, for one choice or several. It is grouped by letters, Chinese names by their pinyin
 - **Color picker**: common colors are one touch away, any other comes from the wheel or a color code
 - **App icons**: the icons of installed apps in the shape of the Flyme home screen, only on Android
+- **Tips**: a bubble with an arrow that explains a place on the page
 - **Windows of your own**: you decide on the shade, the motion and the content
 
 <picture>
@@ -93,29 +110,39 @@ Sizes, colors and motion follow the system settings of Flyme 12.7, reimplemented
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="images/rest-en-dark.webp">
-  <img src="images/rest-en-light.webp" alt="The other four pages: cards with headers, loading, a message at the bottom, and the colors of the theme" width="100%">
+  <img src="images/rest-en-light.webp" alt="Four more pages: cards with headers, loading, a message at the bottom, and the colors of the theme" width="100%">
 </picture>
 
 | Group | Component | Name |
 | :-- | :-- | :-- |
 | **Theme** | Theme, colors, texts | `FlymeTheme`, `FlymeColors`, `FlymeTones`, `FlymeTexts` |
 | **Pages** | Page, title menu | `FlymeScaffold`, `FlymeMenu` |
-| | Tabs | `FlymeTabs` |
-| | Bottom button | `FlymeFootButton` |
+| | Tabs, sliding tabs | `FlymeTabs`, `FlymeSlideTabs` |
+| | Bottom navigation | `FlymeBottomBar` |
+| | Buttons, bottom button | `FlymeButton`, `FlymeFootButton` |
 | | Messages | `rememberFlymeToast` |
 | | Loading | `FlymeLoading` |
+| | Progress bar, ring and button | `FlymeProgressBar`, `FlymeProgressRing`, `FlymeProgressButton` |
+| | Empty state, page dots, notice | `FlymeEmpty`, `FlymePageDots`, `FlymeNotice` |
+| | Number code | `FlymeCodeInput` |
 | **Lists** | Card, header | `FlymeGroup`, `FlymeSection` |
 | | Switch | `FlymeToggle` |
 | | Rows, arrow at their end | `FlymeAction`, `FlymeCommand`, `FlymeArrow` |
-| | Single choice | `FlymeChoice`, `FlymeChoiceSheet` |
-| | Slider | `FlymeSeekBar` |
+| | Single choice | `FlymeChoice`, `FlymeChoiceSheet`, `FlymeRadio`, `FlymeRadioRow` |
+| | Slider, slider with stops | `FlymeSeekBar`, `FlymeStepBar` |
 | | Check mark | `FlymeCheck` |
+| | Weekdays, chips, rating | `FlymeWeekdays`, `FlymeChips`, `FlymeRating` |
+| | Selecting several | `FlymeSelectBar`, `FlymeSelectActions` |
+| | Opening rows | `FlymeFold`, `FlymeFoldText` |
+| | Badge | `FlymeBadge`, `FlymeBadgeBox` |
 | **Panels** | Panel with its text and buttons | `FlymeSheet`, `FlymeDialogText`, `FlymePanelButton`, `FlymeFootAction` |
 | | Text field | `FlymePanelInput` |
 | | Actions | `FlymeActionSheet` |
 | | Reordering | `FlymeOrderSheet` |
-| | Time | `FlymeTimeSheet` |
+| | Time, date | `FlymeTimeSheet`, `FlymeDateSheet` |
+| | Busy panel | `FlymeLoadingSheet` |
 | **Windows** | Picker | `FlymePickerWindow`, `FlymePicker`, `FlymePickerBar`, `FlymeSearchField` |
+| | Tip | `FlymeTip` |
 | | Windows of your own | `FlymeWindow`, `FlymeScrim` |
 | **Colors and icons** | Color picker | `FlymeColorItem`, `FlymeColorWindow`, `FlymeColorBar` |
 | | Shape of icons | `FlymeIconShape` |
