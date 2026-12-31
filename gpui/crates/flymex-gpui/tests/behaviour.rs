@@ -1065,3 +1065,14 @@ fn enter_presses_the_button_of_a_sheet(cx: &mut TestAppContext) {
     press("enter", cx);
     assert!(page.read_with(cx, |page, _| page.open && page.finished == 1));
 }
+
+#[test]
+fn both_readmes_show_the_example_that_is_compiled() {
+    let example = include_str!("../examples/settings.rs");
+    for readme in [
+        include_str!("../../../README.md"),
+        include_str!("../../../README.en.md"),
+    ] {
+        assert!(readme.contains(example));
+    }
+}

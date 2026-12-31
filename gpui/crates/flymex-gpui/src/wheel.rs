@@ -244,7 +244,7 @@ impl Wheel {
                 // Small steps of a touchpad add up to rows, and one notch of a mouse is one row however many lines it stands for
                 let way = match event.delta {
                     ScrollDelta::Lines(lines) => lines.y.clamp(-1.0, 1.0),
-                    ScrollDelta::Pixels(way) => f32::from(way.y) / ROW,
+                    other => f32::from(other.pixel_delta(px(ROW)).y) / ROW,
                 };
                 let sum = *scrolled.read(cx) - way;
                 // What is a hair away from a row counts as one
