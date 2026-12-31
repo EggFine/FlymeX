@@ -114,7 +114,7 @@ private fun Wheel(state: LazyListState, count: Int, unit: String, onTick: () -> 
             drawContent()
             // The list fades over one row at both ends.
             drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f / ROWS to Color.Black, 1f - 1f / ROWS to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
-        }, state, flingBehavior = rememberSnapFlingBehavior(state)) {
+        }, state, flingBehavior = rememberSnapFlingBehavior(state), overscrollEffect = null) {
             items(count * ROUNDS) { i ->
                 // How many rows it is away from the middle.
                 val away = { abs((i - state.firstVisibleItemIndex - ROWS / 2) * pixels - state.firstVisibleItemScrollOffset) / pixels }

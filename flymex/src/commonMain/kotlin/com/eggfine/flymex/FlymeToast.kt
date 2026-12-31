@@ -54,14 +54,14 @@ internal val LocalFlymeToasts = staticCompositionLocalOf<FlymeToasts?> { null }
 
 /**
  * Shows short messages on the page. One that is `done` appears with a tick in the middle of the screen.
- * Outside of a [FlymeScaffold] the system shows them, and a desktop, which has no such messages, none at all.
+ * Outside of a [FlymeScaffold] the system shows them in the same look, and a desktop, which has no such messages, none at all.
  */
 @Composable
 fun rememberFlymeToast(): (text: String, done: Boolean) -> Unit {
     val toasts = LocalFlymeToasts.current
     val system = rememberSystemToast()
     return remember(toasts, system) {
-        { text, done -> if (toasts != null) toasts.note = FlymeToasts.Note(text, done) else system(text) }
+        { text, done -> if (toasts != null) toasts.note = FlymeToasts.Note(text, done) else system(text, done) }
     }
 }
 

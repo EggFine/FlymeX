@@ -118,17 +118,30 @@ fun rememberFlymeHold(source: InteractionSource): State<Float> {
 /** An icon needs its own layer, otherwise its paler state would reach what lies below. */
 internal fun Modifier.flymeIconLayer() = graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
 
+/**
+ * As in Flyme only a press counts, neither what is chosen nor a mouse that rests here. The focus shows where the arrow keys
+ * have led, as nothing else would tell. One that comes with a touch or a click does not.
+ */
 private suspend fun InteractionSource.whileHeld(change: (Boolean) -> Unit) {
-    val active = HashSet<Interaction>()
+    val presses = HashSet<Interaction>()
+    var mice = 0
+    var focus: Interaction? = null
+    var before = false
     interactions.collect { event ->
-        val before = active.isNotEmpty()
         when (event) {
-            is PressInteraction.Press, is FocusInteraction.Focus, is HoverInteraction.Enter -> active += event
-            is PressInteraction.Release -> active -= event.press
-            is PressInteraction.Cancel -> active -= event.press
-            is FocusInteraction.Unfocus -> active -= event.focus
-            is HoverInteraction.Exit -> active -= event.enter
+            is PressInteraction.Press -> {
+                presses += event
+                if (mice > 0) focus = null
+            }
+            is PressInteraction.Release -> presses -= event.press
+            is PressInteraction.Cancel -> presses -= event.press
+            is FocusInteraction.Focus -> if (mice == 0 && presses.isEmpty()) focus = event
+            is FocusInteraction.Unfocus -> focus = null
+            is HoverInteraction.Enter -> mice++
+            is HoverInteraction.Exit -> mice--
         }
-        if (active.isNotEmpty() != before) change(!before)
+        val held = presses.isNotEmpty() || focus != null
+        if (held != before) change(held)
+        before = held
     }
 }
