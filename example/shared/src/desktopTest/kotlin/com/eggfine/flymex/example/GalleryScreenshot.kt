@@ -15,7 +15,7 @@ abstract class GalleryScreenshot(private val part: Int) {
     @Test fun chinese() = draw(isDark = false, isChinese = true)
     @Test fun english() = draw(isDark = true, isChinese = false)
 
-    private fun draw(isDark: Boolean, isChinese: Boolean) = Shots.filterIndexed { i, _ -> i % 6 == part }.forEach { shot ->
+    private fun draw(isDark: Boolean, isChinese: Boolean) = Shots.filterIndexed { i, _ -> i % PARTS == part }.forEach { shot ->
         val name = shot.name + (if (isChinese) "-zh" else "-en") + if (isDark) "-dark" else "-light"
         shot.take(isDark, isChinese) { it.store(File("build/screenshots/$name.png"), EncodedImageFormat.PNG) }
     }
@@ -27,6 +27,12 @@ class ThirdScreenshots : GalleryScreenshot(2)
 class FourthScreenshots : GalleryScreenshot(3)
 class FifthScreenshots : GalleryScreenshot(4)
 class SixthScreenshots : GalleryScreenshot(5)
+class SeventhScreenshots : GalleryScreenshot(6)
+class EighthScreenshots : GalleryScreenshot(7)
+class NinthScreenshots : GalleryScreenshot(8)
+class TenthScreenshots : GalleryScreenshot(9)
+
+private const val PARTS = 10
 
 internal fun ImageBitmap.store(file: File, format: EncodedImageFormat, quality: Int = 100) {
     file.absoluteFile.parentFile.mkdirs()

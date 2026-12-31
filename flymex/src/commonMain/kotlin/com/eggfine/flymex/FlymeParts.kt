@@ -13,7 +13,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,7 +25,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -83,20 +81,10 @@ fun FlymeTabs(names: List<String>, selected: Int, modifier: Modifier = Modifier,
     }
 }
 
-/** MzButton: the one main action of a page. */
+/** The one main action of a page: a [FlymeButton] as wide as the page. */
 @Composable
-fun FlymeFootButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val tones = LocalFlymeTones.current
-    val source = remember { MutableInteractionSource() }
-    val hold by rememberFlymeHold(source)
-    Box(modifier.widthIn(max = 420.dp).fillMaxWidth().heightIn(min = 48.dp)
-        .graphicsLayer { scaleX = 1f - .05f * hold; scaleY = scaleX }
-        .clip(RoundedCornerShape(12.dp)).background(if (enabled) LocalFlymeColors.current.accent else tones.track)
-        .clickable(source, FlymePress(tones.pressed), enabled, role = Role.Button, onClick = onClick)
-        .padding(horizontal = 16.dp, vertical = 12.dp), contentAlignment = Alignment.Center) {
-        FlymeText(text, if (enabled) tones.onBrand else tones.offText, 17.sp, 23.sp, weight = FontWeight.Medium, align = TextAlign.Center)
-    }
-}
+fun FlymeFootButton(text: String, enabled: Boolean = true, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    FlymeButton(text, enabled = enabled, modifier = modifier.widthIn(max = 420.dp).fillMaxWidth(), onClick = onClick)
 
 /** LoadingView with the text below its ring. */
 @Composable
