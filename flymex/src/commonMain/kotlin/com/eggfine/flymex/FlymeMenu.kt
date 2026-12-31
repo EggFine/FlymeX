@@ -33,8 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -151,6 +149,8 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
             val side = ShadowEnd.toPx() / size.width
             transformOrigin = TransformOrigin(if (rtl) side else 1f - side, ShadowEnd.toPx() / size.height)
             compositingStrategy = CompositingStrategy.Offscreen
+            // Otherwise the shadow just outside of the layer shines through as a thin line
+            clip = true
         }.drawWithContent {
             drawContent()
             // The shadow reaches further than its room, so it fades before the window cuts it off
@@ -158,10 +158,8 @@ fun FlymeMenu(show: Boolean, title: String, items: List<FlymeMenuItem>, onDismis
             val far = Shadow.toPx() / 2
             fun ends(first: Float, last: Float, length: Float) =
                 arrayOf(0f to Color.Transparent, first / length to Color.Black, 1f - last / length to Color.Black, 1f to Color.Transparent)
-            // A little larger than the layer, as Android lets the shadow just outside of it shine through as a thin line
-            fun keep(brush: Brush) = drawRect(brush, Offset(-4f, -4f), Size(size.width + 8f, size.height + 8f), blendMode = BlendMode.DstIn)
-            keep(Brush.verticalGradient(*ends(near, far, size.height), startY = 0f, endY = size.height))
-            keep(Brush.horizontalGradient(*if (rtl) ends(near, far, size.width) else ends(far, near, size.width), startX = 0f, endX = size.width))
+            drawRect(Brush.verticalGradient(*ends(near, far, size.height)), blendMode = BlendMode.DstIn)
+            drawRect(Brush.horizontalGradient(*if (rtl) ends(near, far, size.width) else ends(far, near, size.width)), blendMode = BlendMode.DstIn)
         }.padding(start = Shadow, top = ShadowEnd, end = ShadowEnd, bottom = Shadow)) { Column(
             Modifier.widthIn(168.dp, 280.dp).width(IntrinsicSize.Max).shadow(Shadow, shape).clip(shape).background(colors.cardSurface)
                 .border(.5.dp, colors.divider, shape).pointerInput(Unit) { detectTapGestures {} }
