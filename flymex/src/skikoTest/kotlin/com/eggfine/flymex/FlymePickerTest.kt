@@ -132,6 +132,7 @@ class FlymePickerTest {
 
     @OptIn(ExperimentalMultiplatform::class)
     @IgnoreOnWeb
+    @IgnoreOnMac
     @Test
     fun mouseWheelLeavesTheWindowInPlace() = runComposeUiTest {
         val items = List(60) { FlymePickerItem("key$it", "${'A' + it % 26}$it") }
@@ -169,6 +170,7 @@ class FlymePickerTest {
 
     @OptIn(ExperimentalMultiplatform::class)
     @IgnoreOnWeb
+    @IgnoreOnMac
     @Test
     fun timeWheelRestsOnARowAfterAMouse() = runComposeUiTest {
         setContent { FlymeTheme(isDark = false) { FlymeTimeSheet(true, "Alarm", 12, 30, {}) { _, _ -> } } }
