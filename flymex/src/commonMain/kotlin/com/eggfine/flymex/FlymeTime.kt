@@ -134,8 +134,9 @@ internal fun Wheel(wheel: WheelState, unit: String, onTick: () -> Unit, width: D
     }) {
         LazyColumn(Modifier.fillMaxSize().graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }.drawWithContent {
             drawContent()
-            // The list fades over one row at both ends.
-            drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f / ROWS to Color.Black, 1f - 1f / ROWS to Color.Black, 1f to Color.Transparent), blendMode = BlendMode.DstIn)
+            // The list fades over one row at both ends. The end lies off the edge for the same reason as in FlymeMenu.
+            drawRect(Brush.verticalGradient(0f to Color.Transparent, 1f / ROWS to Color.Black, 1f - 1f / ROWS to Color.Black, 1f to Color.Transparent,
+                endY = size.height - 3f), blendMode = BlendMode.DstIn)
         }, state, flingBehavior = rememberSnapFlingBehavior(state), overscrollEffect = null) {
             items(wheel.rows) { i ->
                 val value = wheel.valueAt(i)
