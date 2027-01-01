@@ -157,13 +157,34 @@
 
 ## 示例应用
 
-示例应用列出上面的组件，每个组件一页，可以直接操作，有浅色和深色、简体中文和 English。需要 **Android 8.0** 以上，不联网。
+示例应用列出上面的组件，每个组件一页，可以直接操作，有浅色和深色、简体中文和 English，不需要联网。
 
-1. 从 [Releases](https://github.com/EggFine/FlymeX/releases) 下载 APK 并安装。
-2. 在列表里点一个组件。名称下面的一行就是代码里的名字。
-3. 在「外观」里切换深色模式和语言。
+从 [Releases](https://github.com/EggFine/FlymeX/releases) 下载，名称以 `FlymeX-Gallery` 开头，结尾见下表。
 
-每个版本都附有 APK 的 SHA-256，可以用来核对下载的文件。
+| 系统 | 文件名的结尾 | 说明 |
+| :-- | :-- | :-- |
+| Android 8.0 以上 | `android.apk` | 直接安装，可以覆盖旧版 |
+| Windows，64 位 | `windows-x64.msi`<br>`windows-x64.zip` | 安装不需要管理员权限。不想安装就解压 zip，打开里面的 `FlymeX.exe` |
+| macOS，Apple 芯片 | `macos-arm64.dmg` | 打开后把 FlymeX 拖进「应用程序」 |
+| macOS，Intel 芯片 | `macos-x64.dmg` | 同上 |
+| Linux，64 位 | `linux-x64.deb`<br>`linux-x64.tar.gz` | Debian 和 Ubuntu 用 deb。其他发行版解压后运行 `FlymeX/bin/FlymeX` |
+| iPhone、iPad，iOS 15 以上 | `ios-unsigned.ipa` | **没有签名，不能直接安装**，要先用自己的 Apple 账号重新签名 |
+| iPhone 和 iPad 模拟器 | `ios-simulator.zip` | 需要 Apple 芯片的 Mac 和 Xcode。解压后把 `FlymeX.app` 拖进模拟器 |
+| 网页 | `web.zip` | 解压后放到任意网站的目录里。直接双击 `index.html` 打不开，需要通过网站访问 |
+
+GPUI Kit 版和 NSH 版也有各自的示例应用：
+
+| 名称开头 | 系统 |
+| :-- | :-- |
+| `FlymeX-GPUI-Gallery` | Windows、macOS（Apple 芯片）、Linux |
+| `FlymeX-NSH-Gallery` | Android、Windows、macOS（Apple 芯片）、Linux、iPhone 和 iPad（没有签名）、模拟器、网页 |
+
+- **Windows 提示「已保护你的电脑」**：安装包没有购买代码签名。点「更多信息」，再点「仍要运行」。
+- **macOS 提示无法验证**：应用没有经过 Apple 公证。先打开一次，关掉提示，再到「系统设置」的「隐私与安全性」里点「仍要打开」。
+- **Linux 上打不开**：GPUI Kit 版需要 Vulkan 驱动。NSH 版需要 GTK 4，以及 Ubuntu 24.04 或更新的系统。
+- **NSH 版的 Android 安装包**用临时的密钥签名，更新时要先卸载旧版。
+
+在列表里点一个组件，就会打开它的页面。名称下面的一行是代码里的名字。每个版本都列出全部文件的 SHA-256，可以用来核对下载的文件。
 
 ## 接入
 

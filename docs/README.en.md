@@ -157,13 +157,34 @@ The components began as the `flyme-ui` module of [HyperGO](https://github.com/Eg
 
 ## Example app
 
-The example app lists the components above. Each has a page on which it can be tried, in light and dark, in 简体中文 and English. It needs **Android 8.0** or later and does not use the network.
+The example app lists the components above. Each has a page on which it can be tried, in light and dark, in 简体中文 and English. It does not need the network.
 
-1. Download the APK from [Releases](https://github.com/EggFine/FlymeX/releases) and install it.
-2. Choose a component from the list. The line below its title is its name in the code.
-3. Switch the dark mode and the language under Appearance.
+Download it from [Releases](https://github.com/EggFine/FlymeX/releases). The names begin with `FlymeX-Gallery` and end as below.
 
-Every release comes with the SHA-256 of its APK, so that you can check the file.
+| System | End of the name | Notes |
+| :-- | :-- | :-- |
+| Android 8.0 or later | `android.apk` | Installs as it is, also over an older version |
+| Windows, 64-bit | `windows-x64.msi`<br>`windows-x64.zip` | Installs without an administrator. Or unpack the zip and open `FlymeX.exe` in it |
+| macOS, Apple silicon | `macos-arm64.dmg` | Open it and drag FlymeX into Applications |
+| macOS, Intel | `macos-x64.dmg` | The same |
+| Linux, 64-bit | `linux-x64.deb`<br>`linux-x64.tar.gz` | The deb is for Debian and Ubuntu. Elsewhere unpack the other one and run `FlymeX/bin/FlymeX` |
+| iPhone and iPad, iOS 15 or later | `ios-unsigned.ipa` | **Not signed, so it does not install as it is.** Sign it with your own Apple account first |
+| Simulator of iPhone and iPad | `ios-simulator.zip` | Needs a Mac with Apple silicon and Xcode. Unpack it and drag `FlymeX.app` into the simulator |
+| Web | `web.zip` | Unpack it into a folder of any website. Opening `index.html` from the disk does not work |
+
+The versions for GPUI Kit and NSH have example apps of their own:
+
+| Beginning of the name | Systems |
+| :-- | :-- |
+| `FlymeX-GPUI-Gallery` | Windows, macOS (Apple silicon), Linux |
+| `FlymeX-NSH-Gallery` | Android, Windows, macOS (Apple silicon), Linux, iPhone and iPad (not signed), simulator, web |
+
+- **Windows says it protected your PC**: the app has no code signature that was paid for. Choose "More info" and then "Run anyway".
+- **macOS cannot verify the app**: it is not notarized by Apple. Open it once, close the message, and choose "Open Anyway" in System Settings under Privacy & Security.
+- **It does not open on Linux**: the version for GPUI Kit needs a Vulkan driver. The one for NSH needs GTK 4, and Ubuntu 24.04 or something newer.
+- **The Android app of the NSH version** is signed with a temporary key. Uninstall the old version before an update.
+
+Choose a component from the list to open its page. The line below its title is its name in the code. Every release lists the SHA-256 of all files, so that you can check them.
 
 ## Setup
 

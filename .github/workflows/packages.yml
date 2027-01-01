@@ -69,7 +69,7 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y fakeroot imagemagick xvfb fonts-noto-cjk
-      - run: ./gradlew :example:shared:packageReleaseDeb :example:shared:composeCompatibilityBrowserDistribution --stacktrace
+      - run: ./gradlew :example:shared:packageReleaseDeb :example:shared:createReleaseDistributable :example:shared:composeCompatibilityBrowserDistribution --stacktrace
       - name: Collect
         run: |
           mkdir out
@@ -101,7 +101,7 @@ jobs:
           distribution: temurin
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
-      - run: ./gradlew :example:shared:packageReleaseMsi --stacktrace
+      - run: ./gradlew :example:shared:packageReleaseMsi :example:shared:createReleaseDistributable --stacktrace
       - name: Collect
         run: |
           mkdir out
