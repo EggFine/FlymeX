@@ -32,7 +32,8 @@ export const galleries = known.flatMap(([name, system, title, about]) => {
 const ends: [end: string, title: Say2, about: Say2, only?: "GPUI" | "NSH"][] = [
   ["android.apk", both("Android"), ["签名是临时的，更新时先卸载旧版", "Signed with a temporary key, remove the old one before an update"]],
   ["windows-x64.zip", both("Windows"), ["64 位，解压后打开", "64-bit, unpack it and open it"]],
-  ["macos-arm64.zip", both("macOS"), ["Apple 芯片，解压后打开", "Apple silicon, unpack it and open it"]],
+  ["macos-arm64.zip", both("macOS"), ["Apple 芯片，解压后打开", "Apple silicon, unpack it and open it"], "GPUI"],
+  ["macos-arm64.zip", both("macOS"), ["Apple 芯片，macOS 14 以上，解压后打开", "Apple silicon, macOS 14 or later, unpack it and open it"], "NSH"],
   ["linux-x64.tar.gz", both("Linux"), ["x86-64，需要 Vulkan 驱动", "x86-64, needs a Vulkan driver"], "GPUI"],
   ["linux-x64.tar.gz", both("Linux"), ["x86-64，需要 GTK 4，Ubuntu 24.04 或更新", "x86-64, needs GTK 4, Ubuntu 24.04 or later"], "NSH"],
   ["ios-unsigned.ipa", ["iOS 和 iPadOS", "iOS and iPadOS"], ["没有签名，要用自己的证书签名后才能安装", "Not signed. Sign it with a certificate of your own to install it"]],
