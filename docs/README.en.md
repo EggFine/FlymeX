@@ -167,7 +167,7 @@ Download it from [Releases](https://github.com/EggFine/FlymeX/releases). The nam
 | Windows, 64-bit | `windows-x64.msi`<br>`windows-x64.zip` | Installs without an administrator. Or unpack the zip and open `FlymeX.exe` in it |
 | macOS, Apple silicon | `macos-arm64.dmg` | Open it and drag FlymeX into Applications |
 | macOS, Intel | `macos-x64.dmg` | The same |
-| Linux, 64-bit | `linux-x64.deb`<br>`linux-x64.tar.gz` | The deb is for Debian and Ubuntu. Elsewhere unpack the other one and run `FlymeX/bin/FlymeX` |
+| Linux, 64-bit | `linux-x64.deb`<br>`linux-x64.tar.gz` | The deb is for Debian and Ubuntu with a desktop. Elsewhere unpack the other one and run `FlymeX/bin/FlymeX` |
 | iPhone and iPad, iOS 15 or later | `ios-unsigned.ipa` | **Not signed, so it does not install as it is.** Sign it with your own Apple account first |
 | Simulator of iPhone and iPad | `ios-simulator.zip` | Needs a Mac with Apple silicon and Xcode. Unpack it and drag `FlymeX.app` into the simulator |
 | Web | `web.zip` | Unpack it into a folder of any website. Opening `index.html` from the disk does not work. The first time it shows Chinese, it downloads fonts from `fonts.gstatic.com` |
@@ -177,7 +177,7 @@ The versions for GPUI Kit and NSH have example apps of their own:
 | Beginning of the name | Systems |
 | :-- | :-- |
 | `FlymeX-GPUI-Gallery` | Windows, macOS (Apple silicon), Linux |
-| `FlymeX-NSH-Gallery` | Android, Windows, macOS (Apple silicon), Linux, iPhone and iPad (not signed), simulator, web |
+| `FlymeX-NSH-Gallery` | Android, Windows, macOS 14 or later (Apple silicon), Linux, iPhone and iPad (not signed), simulator, web |
 
 - **Windows says it protected your PC**: the app has no code signature that was paid for. Choose "More info" and then "Run anyway".
 - **macOS cannot verify the app**: it is not notarized by Apple. Open it once, close the message, and choose "Open Anyway" in System Settings under Privacy & Security.
