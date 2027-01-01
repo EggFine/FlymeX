@@ -128,6 +128,8 @@ function Push({ component, onBack }: { component: Component; onBack: () => void 
   useEffect(() => {
     const opener = document.activeElement
     page.current?.showModal()
+    // Otherwise the way back would be marked as if the keyboard had led there
+    page.current?.focus()
     document.documentElement.classList.add("covered")
     return () => {
       document.documentElement.classList.remove("covered")
@@ -135,7 +137,7 @@ function Push({ component, onBack }: { component: Component; onBack: () => void 
     }
   }, [])
   return (
-    <dialog ref={page} className="push" aria-label={say(component.zh, component.en)} onCancel={(event) => { event.preventDefault(); onBack() }}>
+    <dialog ref={page} className="push" tabIndex={-1} aria-label={say(component.zh, component.en)} onCancel={(event) => { event.preventDefault(); onBack() }}>
       <div className="push-bar">
         <button type="button" className="bar-icon" aria-label={say("返回组件列表", "Back to the components")} onClick={onBack}><Icon name="back" /></button>
         <span>{say("示例", "Example")}</span>

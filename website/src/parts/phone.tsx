@@ -43,15 +43,24 @@ function Frame({ page, time = 0, onReady, onRetry, waits = true }: Shown & { wai
   useEffect(() => {
     if (ready) return
     const late = setTimeout(() => setSlow(true), 20000)
+    let drawn = 0
     const wait = setInterval(() => {
+      const inside = frame.current?.contentWindow
       // Compose puts its element there together with the first picture
-      if (!frame.current?.contentDocument?.querySelector("#gallery > *")) return
-      clearInterval(wait)
+      if (!inside?.document.querySelector("#gallery > *")) return
       clearTimeout(late)
-      setTimeout(() => { setReady(true); onReady?.() }, 900)
+      const now = inside.performance.now()
+      drawn ||= now
+      // It then downloads the fonts for Chinese, and draws boxes until they are there. Without them it shows after 6 seconds.
+      const fonts = (inside.performance.getEntriesByType("resource") as PerformanceResourceTiming[]).filter((one) => one.name.endsWith(".woff2"))
+      const still = now - Math.max(drawn, ...fonts.map((one) => one.responseEnd)) > 700
+      if (!(still && (lang === "en" || fonts.length)) && now - drawn < 6000) return
+      clearInterval(wait)
+      setReady(true)
+      onReady?.()
     }, 200)
     return () => { clearInterval(wait); clearTimeout(late) }
-  }, [ready, onReady])
+  }, [ready, onReady, lang])
   return (
     <>
       {waits && !ready && (
