@@ -165,15 +165,8 @@ jobs:
       - name: Start it in the simulator
         if: always()
         run: |
-          id=$(xcrun simctl list devices available -j | jq -r '[.devices[][] | select(.name | startswith("iPhone"))][0].udid')
-          xcrun simctl bootstatus "$id" -b > /dev/null
           ditto -x -k "out/$NAME-ios-simulator.zip" build/simulator
-          xcrun simctl install "$id" build/simulator/FlymeX.app
-          xcrun simctl launch "$id" com.eggfine.flymex.example -AppleLanguages '(zh-Hans)'
-          sleep 15
-          xcrun simctl io "$id" screenshot shots/compose-ios.png
-          # Fails when the app is no longer running
-          xcrun simctl spawn "$id" launchctl list | grep com.eggfine.flymex.example
+          .github/scripts/simulator.sh build/simulator/FlymeX.app com.eggfine.flymex.example shots/compose-ios
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-compose-mac, path: shots }
@@ -234,8 +227,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev libasound2-dev \
-            libvulkan1 mesa-vulkan-drivers imagemagick xvfb fonts-noto-cjk
+          sudo apt-get install -y clang libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev libasound2-dev
       - run: rustup toolchain install stable --profile minimal && rustup default stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -277,11 +269,16 @@ jobs:
         with: { name: "gpui-${{ matrix.name }}", path: out }
       - name: Start it
         env:
-          ZED_ALLOW_EMULATED_GPU: 1
           LANG: zh_CN.UTF-8
         run: |
           case "$RUNNER_OS" in
-            Linux) xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh "shots/gpui-${{ matrix.name }}" build/pack/FlymeX/flymex-gallery ;;
+            # In a newer system: with the software Vulkan driver of this one the window stays empty
+            Linux)
+              docker run --rm -v "$PWD:/work" -w /work -e LANG ubuntu:24.04 bash -euc "
+                apt-get update > /dev/null
+                DEBIAN_FRONTEND=noninteractive apt-get install -y fonts-noto-cjk imagemagick libvulkan1 libxkbcommon-x11-0 mesa-vulkan-drivers xauth xvfb > /dev/null
+                xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh 'shots/gpui-${{ matrix.name }}' build/pack/FlymeX/flymex-gallery"
+              ;;
             macOS) .github/scripts/smoke.sh "shots/gpui-${{ matrix.name }}" build/mac/FlymeX.app/Contents/MacOS/FlymeX ;;
             Windows) .github/scripts/smoke.sh "shots/gpui-${{ matrix.name }}" build/pack/FlymeX/FlymeX.exe ;;
           esac
@@ -364,7 +361,10 @@ jobs:
         run: |
           case "$RUNNER_OS" in
             Linux) xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh shots/nsh-linux build/FlymeX/FlymeX ;;
-            macOS) .github/scripts/smoke.sh shots/nsh-macos build/FlymeX.app/Contents/MacOS/* ;;
+            macOS)
+              .github/scripts/smoke.sh shots/nsh-macos build/FlymeX.app/Contents/MacOS/FlymeX
+              .github/scripts/simulator.sh build/simulator/FlymeX.app com.eggfine.flymex.nsh.gallery shots/nsh-ios
+              ;;
             Windows) .github/scripts/smoke.sh shots/nsh-windows build/FlymeX/FlymeX.exe ;;
           esac
       - uses: actions/upload-artifact@v7

@@ -181,7 +181,7 @@ The versions for GPUI Kit and NSH have example apps of their own:
 
 - **Windows says it protected your PC**: the app has no code signature that was paid for. Choose "More info" and then "Run anyway".
 - **macOS cannot verify the app**: it is not notarized by Apple. Open it once, close the message, and choose "Open Anyway" in System Settings under Privacy & Security.
-- **It does not open on Linux**: the version for GPUI Kit needs a Vulkan driver. The one for NSH needs GTK 4, and Ubuntu 24.04 or something newer.
+- **It does not open on Linux, or the window is empty**: the version for GPUI Kit needs a Vulkan driver, and without a graphics card also Ubuntu 24.04 or something newer. The one for NSH needs GTK 4, and Ubuntu 24.04 or something newer as well.
 - **The Android app of the NSH version** is signed with a temporary key. Uninstall the old version before an update.
 
 Choose a component from the list to open its page. The line below its title is its name in the code. Every release lists the SHA-256 of all files, so that you can check them.
@@ -318,6 +318,8 @@ You need JDK 21 and Android SDK 37.2.
 For an iPhone or iPad, open `example/ios/FlymeX.xcodeproj` in Xcode, choose your team and run it.
 
 An app that you build yourself has another signature than the released one. Neither can be installed over the other.
+
+The files of a release come from the Packages check on GitHub, except for the Android app, which is signed elsewhere. The version stands in `gradle/libs.versions.toml`. The apps for iOS, GPUI Kit and NSH carry it too, and the check fails when they differ.
 
 ```
 flymex/            The library. Components are in commonMain, what all platforms but Android share is in skikoMain, the rest in a directory per platform

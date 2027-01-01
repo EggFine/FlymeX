@@ -181,7 +181,7 @@ GPUI Kit 版和 NSH 版也有各自的示例应用：
 
 - **Windows 提示「已保护你的电脑」**：安装包没有购买代码签名。点「更多信息」，再点「仍要运行」。
 - **macOS 提示无法验证**：应用没有经过 Apple 公证。先打开一次，关掉提示，再到「系统设置」的「隐私与安全性」里点「仍要打开」。
-- **Linux 上打不开**：GPUI Kit 版需要 Vulkan 驱动。NSH 版需要 GTK 4，以及 Ubuntu 24.04 或更新的系统。
+- **Linux 上打不开，或者窗口是空的**：GPUI Kit 版需要 Vulkan 驱动，没有显卡、靠软件渲染时需要 Ubuntu 24.04 或更新的系统。NSH 版需要 GTK 4，也需要 Ubuntu 24.04 或更新的系统。
 - **NSH 版的 Android 安装包**用临时的密钥签名，更新时要先卸载旧版。
 
 在列表里点一个组件，就会打开它的页面。名称下面的一行是代码里的名字。每个版本都列出全部文件的 SHA-256，可以用来核对下载的文件。
@@ -318,6 +318,8 @@ FlymeTheme(texts = FlymeTexts(back = "返回", ok = "确定", cancel = "取消")
 iPhone 和 iPad 用 Xcode 打开 `example/ios/FlymeX.xcodeproj`，选好自己的开发团队再运行。
 
 自己构建的版本和发布版签名不同，不能互相覆盖安装。
+
+发布用的安装包由 GitHub 上的 Packages 检查生成，只有 Android 版在本地签名。版本号写在 `gradle/libs.versions.toml`，iOS、GPUI Kit 和 NSH 的示例应用各有一份，不一致时检查不通过。
 
 ```
 flymex/            组件库。组件在 commonMain，除 Android 外共用的部分在 skikoMain，其余在各平台自己的目录

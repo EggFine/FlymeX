@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Starts an app, takes a picture of the screen, and fails when the app is no longer running after a while.
+# Starts an app, takes a picture of the screen, and fails when the app is no longer running after a while,
+# or, on Linux, when the screen is still empty.
 # usage: smoke.sh <picture without .png> <command...>
 set -u
 picture=$1
@@ -17,5 +18,10 @@ alive=0
 kill -0 "$app" 2> /dev/null || alive=1
 kill "$app" 2> /dev/null
 head -c 6000 "$picture.log"
-[ "$alive" = 0 ] || echo "::error::$1 did not keep running"
+if [ "$alive" != 0 ]; then
+  echo "::error::$1 did not keep running"
+elif [ "$(uname -s)" = Linux ] && [ "$(identify -format %k "$picture.png")" -lt 16 ]; then
+  echo "::error::$1 runs, but shows nothing"
+  alive=1
+fi
 exit "$alive"
