@@ -328,6 +328,7 @@ example/android/   Puts these pages into an Android app
 example/ios/       Puts these pages into an app for iPhone and iPad
 gpui/              The components and an example app for GPUI Kit
 nsh/               The components and an example app for NSH
+website/           the website, its README tells how to deploy it on Cloudflare
 ```
 
 A few rules:
