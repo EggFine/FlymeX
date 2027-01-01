@@ -1,12 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, useRouter } from "@tanstack/react-router"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { REPO } from "@/address"
+import { copy } from "@/copy"
 import { Action, Command, Group, RowBody, Search, Section } from "@/flyme"
 import { Icon } from "@/flyme/icons"
-import { toast } from "@/flyme/state"
+import { useLook } from "@/flyme/state"
 import library from "@/data/library.json"
-import { Gallery, Phone } from "@/parts/phone"
-import { headOf, useLoaded, useSay } from "@/say"
+import { Gallery, Phone, demoAt } from "@/parts/phone"
+import { headOf, useLang, useLoaded, useSay } from "@/say"
 
 const all = library.components
 type Component = (typeof all)[number]
@@ -39,7 +40,17 @@ function Components() {
   const c = loaded ? search.c : undefined
   const go = Route.useNavigate()
   const wide = useWide()
+  const router = useRouter()
   const [query, setQuery] = useState("")
+  // Goes up with every choice, as the visitor may have left the page inside the phone in the meantime
+  const [time, setTime] = useState(0)
+  const fromList = useRef(false)
+  const back = () => {
+    // The list is the entry before, unless the visitor came by a link to the component
+    if (fromList.current) router.history.back()
+    else void go({ search: {}, replace: true, resetScroll: false })
+    fromList.current = false
+  }
   const open = all.find((one) => one.api[0] === c)
   const shown = open ?? all.find((one) => one.api[0] === "FlymeToggle")!
   const list = useRef<HTMLDivElement>(null)
@@ -69,6 +80,8 @@ function Components() {
                     onClick={(event) => {
                       if (event.metaKey || event.ctrlKey || event.shiftKey) return
                       event.preventDefault()
+                      setTime(time + 1)
+                      if (!wide) fromList.current = true
                       void go({ search: { c: one.api[0] }, replace: wide, resetScroll: false })
                     }} />
                 ))}
@@ -79,22 +92,26 @@ function Components() {
         {!found.length && <p className="nothing">{say("没有找到", "Nothing found")}</p>}
       </div>
       {wide
-        ? <aside className="parts-phone"><Phone page={shown.api[0]} /><About component={shown} /></aside>
-        : open && <Push component={open} onBack={() => void go({ search: {}, resetScroll: false })} />}
+        ? <aside className="parts-phone"><Phone page={shown.api[0]} time={time} /><About component={shown} /></aside>
+        : open && <Push component={open} onBack={back} />}
     </div>
   )
 }
 
+/** Where the example of a component is on its own. */
+const useDemo = (component: Component) => demoAt(useLang(), useLook(), component.api[0])
+
 function About({ component }: { component: Component }) {
   const say = useSay()
   const names = component.api.join(", ")
-  const copy = () => navigator.clipboard.writeText(names).then(() => toast(say("已复制", "Copied"), true), () => toast(say("浏览器不允许复制", "The browser does not allow copying")))
+  const demo = useDemo(component)
   return (
     <div className="about">
       <h2>{say(component.zh, component.en)}</h2>
       <p>{say(component.aboutZh, component.aboutEn)}</p>
       <Group>
-        <Command title={say("复制名称", "Copy the name")} summary={names} onClick={copy} />
+        <Command title={say("复制名称", "Copy the name")} summary={names} onClick={() => void copy(names, say)} />
+        <Action title={say("单独打开示例", "Open the example on its own")} summary={say("占满整个窗口", "In the whole window")} href={demo} />
         <a className="row press" href={`${REPO}/blob/main/${component.source}`}>
           <RowBody title={say("示例代码", "Code of the example")} summary={component.source.split("/").pop()!.split("#")[0]} end={<span className="strong"><Icon name="next" /></span>} />
         </a>
@@ -106,21 +123,26 @@ function About({ component }: { component: Component }) {
 /** On a phone the example comes in from the side, as a page does in an app. */
 function Push({ component, onBack }: { component: Component; onBack: () => void }) {
   const say = useSay()
+  const demo = useDemo(component)
+  const page = useRef<HTMLDialogElement>(null)
   useEffect(() => {
+    const opener = document.activeElement
+    page.current?.showModal()
     document.documentElement.classList.add("covered")
-    return () => document.documentElement.classList.remove("covered")
+    return () => {
+      document.documentElement.classList.remove("covered")
+      if (opener instanceof HTMLElement) opener.focus({ preventScroll: true })
+    }
   }, [])
   return (
-    <div className="push" role="dialog" aria-modal="true" aria-label={say(component.zh, component.en)}>
+    <dialog ref={page} className="push" aria-label={say(component.zh, component.en)} onCancel={(event) => { event.preventDefault(); onBack() }}>
       <div className="push-bar">
         <button type="button" className="bar-icon" aria-label={say("返回组件列表", "Back to the components")} onClick={onBack}><Icon name="back" /></button>
         <span>{say("示例", "Example")}</span>
+        <a href={demo}>{say("单独打开", "On its own")}</a>
         <a href={`${REPO}/blob/main/${component.source}`}>{say("代码", "Code")}</a>
       </div>
-      <div className="push-room">
-        <div className="push-wait"><span className="ring" />{say("正在加载示例，第一次约 5 MB", "Loading the example, about 5 MB at first")}</div>
-        <Gallery page={component.api[0]} />
-      </div>
-    </div>
+      <div className="push-room"><Gallery page={component.api[0]} /></div>
+    </dialog>
   )
 }

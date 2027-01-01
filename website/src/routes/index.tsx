@@ -52,7 +52,7 @@ function Hero() {
         <div className="hero-phone">
           <Tip show={tip === "shows"} close={say("关闭", "Close")} onDismiss={() => setTip("done")}
             text={say("示例应用正在这里运行，可以直接操作", "This is the example app itself. Try it")} />
-          <Phone onReady={ready} />
+          <Phone poster onReady={ready} />
         </div>
       </div>
     </section>

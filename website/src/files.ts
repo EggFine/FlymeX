@@ -5,6 +5,8 @@ export type File = (typeof release.assets)[number]
 
 /** What the files of a release are, by their names without the version. The download page shows them in this order. */
 const known: [name: string, system: System, title: Say2, about: Say2][] = [
+  ["FlymeX-Gallery-android.apk", "android", both("APK"), ["Android 8.0 以上", "Android 8.0 or later"]],
+  // Until 0.2.0
   ["FlymeX-Gallery.apk", "android", both("APK"), ["Android 8.0 以上", "Android 8.0 or later"]],
   ["FlymeX-Gallery-windows-x64.msi", "windows", ["安装包", "Installer"], ["64 位 Windows，MSI", "64-bit Windows, MSI"]],
   ["FlymeX-Gallery-windows-x64.zip", "windows", ["免安装版", "Portable"], ["64 位 Windows，解压后打开 FlymeX.exe", "64-bit Windows, unpack it and open FlymeX.exe"]],

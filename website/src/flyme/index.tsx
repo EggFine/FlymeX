@@ -217,7 +217,7 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
         <div ref={box} className="menu" role="menu" aria-label={label} data-open={open || undefined} onKeyDown={keys}>
           {items.map(({ text, href, onClick }) => href
             ? <a key={text} role="menuitem" tabIndex={-1} className="press" href={href} onClick={() => setOpen(false)}>{text}</a>
-            : <button key={text} type="button" role="menuitem" tabIndex={-1} className="press" onClick={() => { setOpen(false); onClick?.() }}>{text}</button>)}
+            : <button key={text} type="button" role="menuitem" tabIndex={-1} className="press" onClick={() => { setOpen(false); dots.current?.focus(); onClick?.() }}>{text}</button>)}
         </div>
       )}
     </div>
@@ -227,10 +227,18 @@ export function Menu({ label, items }: { label: string; items: MenuItem[] }) {
 /** A floating panel at the foot of the screen. Tall ones take a little longer to arrive. */
 export function Sheet({ show, title, gap = 24, onDismiss, children }: { show: boolean; title: string; gap?: number; onDismiss: () => void; children: ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null)
+  const opener = useRef<HTMLElement | null>(null)
   const there = usePresence(show, 300)
+  useEffect(() => {
+    // Once the panel is gone, the keyboard goes on where it was before
+    if (there) return
+    opener.current?.focus({ preventScroll: true })
+    opener.current = null
+  }, [there])
   useEffect(() => {
     const it = dialog.current
     if (!there || !it) return
+    opener.current ??= document.activeElement as HTMLElement | null
     if (!it.open) it.showModal()
     const part = it.offsetHeight / innerHeight
     it.style.setProperty("--more", part < 0.33 ? "0ms" : part < 0.65 ? "50ms" : "100ms")

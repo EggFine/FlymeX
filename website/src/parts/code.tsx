@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import { toast } from "@/flyme/state"
+import { copy } from "@/copy"
 import { useSay } from "@/say"
 
 const words: Record<string, string> = {
@@ -27,10 +27,9 @@ function paint(language: string, code: string): ReactNode[] {
 
 export function Code({ language, code }: { language: string; code: string }) {
   const say = useSay()
-  const copy = () => navigator.clipboard.writeText(code).then(() => toast(say("已复制", "Copied"), true), () => toast(say("浏览器不允许复制", "The browser does not allow copying")))
   return (
     <div className="group code">
-      <div className="code-bar"><span>{language}</span><button type="button" onClick={copy}>{say("复制", "Copy")}</button></div>
+      <div className="code-bar"><span>{language}</span><button type="button" onClick={() => void copy(code, say)}>{say("复制", "Copy")}</button></div>
       <pre tabIndex={0}><code>{paint(language, code)}</code></pre>
     </div>
   )

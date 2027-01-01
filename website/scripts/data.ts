@@ -72,9 +72,10 @@ if (components.length !== written) throw new Error(`${components.length} of ${wr
 
 // Versions and code samples
 
-const version = need((await read("flymex/build.gradle.kts")).match(/^version = "(.+)"/m)?.[1], "The version")
 const catalog = await read("gradle/libs.versions.toml")
 const tool = (name: string) => need(catalog.match(new RegExp(`^${name} = "(.+)"`, "m"))?.[1], name)
+
+const version = tool("flymex")
 
 /** The blocks of code below a heading of a README, up to the next heading of the same rank. */
 async function samples(path: string, heading: string) {

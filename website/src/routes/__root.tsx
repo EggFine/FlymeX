@@ -1,8 +1,9 @@
 import { HeadContent, Outlet, Scripts, createRootRoute } from "@tanstack/react-router"
+import { useEffect } from "react"
 import type { ReactNode } from "react"
 import { SITE, langOf } from "@/address"
 import { Toasts } from "@/flyme"
-import { lookScript } from "@/flyme/state"
+import { lookScript, restoreLook } from "@/flyme/state"
 import { BottomBar, Foot, TitleBar } from "@/parts/frame"
 import { NotFound } from "@/parts/not-found"
 import { useLang, useSay } from "@/say"
@@ -52,6 +53,7 @@ function Document({ children }: { children: ReactNode }) {
 
 function Site() {
   const say = useSay()
+  useEffect(restoreLook, [])
   return (
     <>
       <a className="skip" href="#content">{say("跳到正文", "Skip to the content")}</a>

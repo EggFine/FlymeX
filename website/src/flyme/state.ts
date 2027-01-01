@@ -9,8 +9,19 @@ const tell = () => heard.forEach((one) => one())
 const listen = (one: () => void) => { heard.add(one); return () => void heard.delete(one) }
 const root = () => document.documentElement
 
+function pickLook() {
+  let look: string | undefined
+  try { look = localStorage.look } catch { /* Then the system decides */ }
+  if (look !== "light" && look !== "dark") look = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+  document.documentElement.dataset.look = look
+}
 /** Runs before anything is drawn, so that a dark page does not flash up light. */
-export const lookScript = `(()=>{let l;try{l=localStorage.look}catch{}if(l!=="light"&&l!=="dark")l=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.look=l})()`
+export const lookScript = `(${pickLook})()`
+
+/** Should React have to draw the whole document anew, what the script has set is gone. */
+export function restoreLook() {
+  if (!root().dataset.look) { pickLook(); tell() }
+}
 
 export const useLook = () => useSyncExternalStore<Look>(listen, () => (root().dataset.look === "dark" ? "dark" : "light"), () => "light")
 export function setLook(look: Look) {

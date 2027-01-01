@@ -12,6 +12,7 @@ test("every page has an address in both languages", () => {
     expect(without(at(page, lang))).toBe(page)
   }
   expect(langOf("/english")).toBe("zh")
+  for (const end of ["?ref=x", "#content", "/setup?for=nsh"]) expect(langOf("/en" + end)).toBe("en")
 })
 
 test("the domain is the same everywhere", async () => {

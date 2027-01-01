@@ -23,17 +23,21 @@ function Download() {
   }
   const [here, setHere] = useState<System | null>(null)
   useEffect(() => setHere(systemHere()), [])
-  const first = here && here !== "ios" ? galleries.find((one) => one.system === here) : undefined
+  const mine = here && here !== "ios" ? galleries.filter((one) => one.system === here) : []
+  // No browser tells for sure which chip a Mac has, so both are offered
+  const first = here === "macos" ? mine : mine.slice(0, 1)
   return (
     <div className="page narrow">
       <h1>{say("下载示例应用", "Get the example app")}</h1>
       <p className="lead">{say(`当前版本是 ${release.version}，发布于 ${release.date}。每个组件一页，可以直接操作。`,
         `The newest version is ${release.version} of ${release.date}. Every component has a page on which it can be tried.`)}</p>
       <div className="get">
-        {first
-          ? <a className={buttonClass()} href={first.file.url}>{say(`下载 ${names[first.system]} 版，${sizeOf(first.file.size)}`, `Get it for ${names[first.system]}, ${sizeOf(first.file.size)}`)}</a>
-          : <a className={buttonClass()} href="/demo/">{say("在浏览器里打开", "Open it in the browser")}</a>}
-        {first && <a className={buttonClass("light")} href="/demo/">{say("在浏览器里打开", "Open it in the browser")}</a>}
+        {first.map(({ file, system, title }, i) => (
+          <a key={file.name} className={buttonClass(i ? "light" : "filled")} href={file.url}>
+            {system === "macos" ? say(`下载 macOS 版，${title[0]}`, `Get it for macOS, ${title[1]}`) : say(`下载 ${names[system]} 版，${sizeOf(file.size)}`, `Get it for ${names[system]}, ${sizeOf(file.size)}`)}
+          </a>
+        ))}
+        <a className={buttonClass(first.length ? "light" : "filled")} href="/demo/">{say("在浏览器里打开", "Open it in the browser")}</a>
       </div>
       {systems.map((system) => {
         const those = galleries.filter((one) => one.system === system)

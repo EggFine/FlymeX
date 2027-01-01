@@ -50,7 +50,7 @@ FLYMEX_GALLERY=../example/shared/build/dist/composeWebCompatibility/productionEx
 | 颜色 | `flymex/` 里的 `FlymeTheme.kt` |
 | 组件列表、说明和示例代码的位置 | `example/shared/` 里的 `Components.kt` |
 | 接入方法里的代码 | 仓库根目录、`gpui/` 和 `nsh/` 的说明，中英文各一份 |
-| 版本号 | `flymex/build.gradle.kts`、`gradle/libs.versions.toml` |
+| 版本号 | `gradle/libs.versions.toml` |
 | 首页的组件图 | `docs/images/` |
 
 首页「尺寸照 Flyme 12.7」里的数字写在 `src/routes/index.tsx` 和 `src/parts/drawing.tsx`，测试会和组件库的源码核对。
