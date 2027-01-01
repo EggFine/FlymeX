@@ -44,12 +44,10 @@ function Components() {
   const [query, setQuery] = useState("")
   // Goes up with every choice, as the visitor may have left the page inside the phone in the meantime
   const [time, setTime] = useState(0)
-  const fromList = useRef(false)
   const back = () => {
-    // The list is the entry before, unless the visitor came by a link to the component
-    if (fromList.current) router.history.back()
+    // The list is the entry before, unless the visitor came by a link to the component. The entry remembers it when the page is loaded again.
+    if ((history.state as { fromList?: boolean } | null)?.fromList) router.history.back()
     else void go({ search: {}, replace: true, resetScroll: false })
-    fromList.current = false
   }
   const open = all.find((one) => one.api[0] === c)
   const shown = open ?? all.find((one) => one.api[0] === "FlymeToggle")!
@@ -81,8 +79,7 @@ function Components() {
                       if (event.metaKey || event.ctrlKey || event.shiftKey) return
                       event.preventDefault()
                       setTime(time + 1)
-                      if (!wide) fromList.current = true
-                      void go({ search: { c: one.api[0] }, replace: wide, resetScroll: false })
+                      void go({ search: { c: one.api[0] }, state: { fromList: !wide } as object, replace: wide, resetScroll: false })
                     }} />
                 ))}
               </Group>

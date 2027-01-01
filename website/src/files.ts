@@ -28,18 +28,25 @@ export const galleries = known.flatMap(([name, system, title, about]) => {
   return file ? [{ file, system, title, about }] : []
 })
 
-/** Those of the other two versions, named by what follows FlymeX-GPUI-Gallery. */
+/** What the files of the other two versions are, by what follows FlymeX-GPUI-Gallery and FlymeX-NSH-Gallery. */
+const ends: [end: string, title: Say2, about: Say2, only?: "GPUI" | "NSH"][] = [
+  ["android.apk", both("Android"), ["签名是临时的，更新时先卸载旧版", "Signed with a temporary key, remove the old one before an update"]],
+  ["windows-x64.zip", both("Windows"), ["64 位，解压后打开", "64-bit, unpack it and open it"]],
+  ["macos-arm64.zip", both("macOS"), ["Apple 芯片，解压后打开", "Apple silicon, unpack it and open it"]],
+  ["linux-x64.tar.gz", both("Linux"), ["x86-64，需要 Vulkan 驱动", "x86-64, needs a Vulkan driver"], "GPUI"],
+  ["linux-x64.tar.gz", both("Linux"), ["x86-64，需要 GTK 4，Ubuntu 24.04 或更新", "x86-64, needs GTK 4, Ubuntu 24.04 or later"], "NSH"],
+  ["ios-unsigned.ipa", ["iOS 和 iPadOS", "iOS and iPadOS"], ["没有签名，要用自己的证书签名后才能安装", "Not signed. Sign it with a certificate of your own to install it"]],
+  ["ios-simulator.zip", ["iOS 模拟器", "iOS simulator"], ["解压后拖进 Xcode 的模拟器", "Unpack it and drag it into the simulator of Xcode"]],
+  ["web.zip", ["网页", "Web"], ["解压后放到任意网页服务器", "Unpack it on any web server"]],
+]
+
 export const others = (["GPUI", "NSH"] as const).map((kit) => ({
   kit,
-  files: release.assets.filter((one) => plain(one.name).startsWith(`FlymeX-${kit}-Gallery`)).map((file) => ({ file, about: platform(plain(file.name)) })),
+  files: ends.flatMap(([end, title, about, only]) => {
+    const file = (!only || only === kit) && release.assets.find((one) => plain(one.name) === `FlymeX-${kit}-Gallery-${end}`)
+    return file ? [{ file, title, about }] : []
+  }),
 }))
-
-function platform(name: string): Say2 {
-  const system = ([["windows", "Windows"], ["macos", "macOS"], ["linux", "Linux"], ["android", "Android"], ["ios", "iOS"], ["web", "Web"]] as const).find(([one]) => name.includes(one))?.[1] ?? name
-  const chip = name.includes("arm64") ? "arm64" : name.includes("x64") ? "x86-64" : ""
-  const title = (word: string) => [word, chip].filter(Boolean).join(" ")
-  return system === "Web" ? ["网页", "Web"] : both(title(system))
-}
 
 /** Files that no part of the page would show. A test keeps this empty. */
 export const unknown = release.assets.filter((one) => !galleries.some(({ file }) => file === one) && !others.some(({ files }) => files.some(({ file }) => file === one)))

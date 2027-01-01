@@ -46,8 +46,8 @@ function Frame({ page, time = 0, onReady, onRetry, waits = true }: Shown & { wai
     let drawn = 0
     const wait = setInterval(() => {
       const inside = frame.current?.contentWindow
-      // Compose puts its element there together with the first picture
-      if (!inside?.document.querySelector("#gallery > *")) return
+      // Compose puts its element there together with the first picture. There is no document when the browser shows an error instead.
+      if (!inside || !frame.current?.contentDocument?.querySelector("#gallery > *")) return
       clearTimeout(late)
       const now = inside.performance.now()
       drawn ||= now

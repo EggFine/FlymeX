@@ -16,6 +16,11 @@ export const Route = createFileRoute("/download")({
 
 const systems: System[] = ["android", "windows", "macos", "linux", "ios", "web"]
 
+function Row({ file, title, about }: Pick<(typeof galleries)[number], "file" | "title" | "about">) {
+  const say = useSay()
+  return <Action title={say(...title)} summary={`${say(...about)}${say("，", ", ")}${sizeOf(file.size)}`} href={file.url} />
+}
+
 function Download() {
   const say = useSay()
   const names: Record<System, string> = {
@@ -45,18 +50,14 @@ function Download() {
         return (
           <section key={system}>
             <Section>{names[system]}</Section>
-            <Group>
-              {those.map(({ file, title, about }) => (
-                <Action key={file.name} title={say(...title)} summary={`${say(...about)}${say("，", ", ")}${sizeOf(file.size)}`} href={file.url} />
-              ))}
-            </Group>
+            <Group>{those.map((one) => <Row key={one.file.name} {...one} />)}</Group>
           </section>
         )
       })}
       {others.filter((one) => one.files.length).map(({ kit, files }) => (
         <section key={kit}>
           <Section>{say(`${kit === "GPUI" ? "GPUI Kit" : kit} 版`, `For ${kit === "GPUI" ? "GPUI Kit" : kit}`)}</Section>
-          <Group>{files.map(({ file, about }) => <Action key={file.name} title={say(...about)} summary={`${file.name.split(".").slice(-1)[0].toUpperCase().replace("GZ", "TAR.GZ")}${say("，", ", ")}${sizeOf(file.size)}`} href={file.url} />)}</Group>
+          <Group>{files.map((one) => <Row key={one.file.name} {...one} />)}</Group>
         </section>
       ))}
       <Section>{say("安装说明", "About installing")}</Section>
