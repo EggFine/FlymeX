@@ -134,7 +134,7 @@ node nsh/scripts/check-colors.mjs                    # 颜色和 Kotlin 版的 F
 
 画图用的 GPUI 后端要另外下载，是 NSH 发布页里的 `nsh-gpui-linux-x86_64.tar.gz`。
 
-用 NSH 0.12.0（7b4d3a7）在 Linux 上测试过：无界面运行，用 GPUI 桌面后端画出每一页，以及网页构建。还没有在 iOS、Android、macOS 和 Windows 上试过。
+用 NSH 0.12.0（7b4d3a7）在 Linux 上测试过：无界面运行，用 GPUI 桌面后端画出每一页，以及网页构建。示例应用在 Linux、macOS、Windows 和 iPhone 模拟器里打开看过首页，在 Android 上只打过包。
 
 ```
 src/         组件

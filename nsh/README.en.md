@@ -132,7 +132,7 @@ node nsh/scripts/check-colors.mjs                    # the colors against FlymeT
 
 The GPUI backend that draws the pictures is a separate download, `nsh-gpui-linux-x86_64.tar.gz` on the NSH release page.
 
-Tested with NSH 0.12.0 (7b4d3a7) on Linux: headless, with every page drawn by the GPUI desktop backend, and as a web build. It has not been tried on iOS, Android, macOS or Windows yet.
+Tested with NSH 0.12.0 (7b4d3a7) on Linux: headless, with every page drawn by the GPUI desktop backend, and as a web build. The gallery has been opened on Linux, macOS, Windows and in the simulator of an iPhone, where only its first page was looked at. For Android it has only been packaged.
 
 ```
 src/         the components

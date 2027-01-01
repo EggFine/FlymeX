@@ -1,7 +1,7 @@
 {
   "name": "FlymeX",
   "id": "com.eggfine.flymex.nsh.gallery",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "entry": "App.tsx",
   "dependencies": { "flymex": { "path": ".." } }
 }

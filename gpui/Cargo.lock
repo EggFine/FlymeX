@@ -1858,7 +1858,7 @@ dependencies = [
 
 [[package]]
 name = "flymex-gallery"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "flymex-gpui",
  "gpui-kit",
@@ -1867,7 +1867,7 @@ dependencies = [
 
 [[package]]
 name = "flymex-gpui"
-version = "0.2.0"
+version = "0.3.0"
 dependencies = [
  "encoding_rs",
  "gpui-kit",

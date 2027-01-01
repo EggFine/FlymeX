@@ -20,9 +20,9 @@ android {
         applicationId = "com.eggfine.flymex.example"
         minSdk = 26
         targetSdk = 37
-        // The version of the library, see flymex/build.gradle.kts. The code goes up with every release.
-        versionCode = 2
-        versionName = "0.2.0"
+        // The code goes up with every release
+        versionCode = 3
+        versionName = libs.versions.flymex.get()
     }
 
     signingConfigs {

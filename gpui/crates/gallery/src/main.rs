@@ -3,6 +3,8 @@
 //! `flymex-gallery` opens the window. With the feature `screenshots`, `flymex-gallery --shots <folder>` draws every page into a
 //! PNG without one.
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod components;
 mod icons;
 mod lists;
@@ -433,7 +435,11 @@ fn main() {
     }
     gpui_kit::platform::application().run(|cx: &mut App| {
         flymex_gpui::init(cx);
-        let bounds = gpui_kit::Bounds::centered(None, size(px(420.0), px(860.0)), cx);
+        // The title bar comes on top of this, and has to stay on a low screen
+        let room = cx.primary_display().map_or(px(860.0), |display| {
+            display.visible_bounds().size.height - px(80.0)
+        });
+        let bounds = gpui_kit::Bounds::centered(None, size(px(420.0), px(860.0).min(room)), cx);
         let options = WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
             window_min_size: Some(size(px(320.0), px(480.0))),

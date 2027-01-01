@@ -1,0 +1,378 @@
+name: Packages
+
+# Builds what a release offers for download. Publishing stays a step of its own: nothing here writes to the repository.
+# The app for Android is missing, as its key is not on GitHub.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/packages.yml'
+      - '.github/scripts/**'
+      - 'gradle/libs.versions.toml'
+      - 'example/shared/build.gradle.kts'
+      - 'example/shared/icons/**'
+      - 'example/ios/**'
+      - 'gpui/Cargo.toml'
+      - 'gpui/crates/gallery/Cargo.toml'
+      - 'nsh/gallery/nsh.json'
+
+concurrency:
+  group: packages-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  NSH_RELEASE: v0.12.0
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      version: ${{ steps.read.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read it, and compare it with the other apps
+        id: read
+        run: |
+          version=$(sed -n 's/^flymex = "\(.*\)"$/\1/p' gradle/libs.versions.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          same() { if [ "$2" != "$version" ]; then echo "::error file=$1::$1 has version '$2' instead of $version"; exit 1; fi; }
+          same gpui/Cargo.toml "$(sed -n '/^\[workspace.package\]/,/^$/s/^version = "\(.*\)"$/\1/p' gpui/Cargo.toml)"
+          same nsh/nsh.json "$(jq -r .version nsh/nsh.json)"
+          same nsh/gallery/nsh.json "$(jq -r .version nsh/gallery/nsh.json)"
+          same example/ios/FlymeX.xcodeproj/project.pbxproj "$(sed -n 's/.*MARKETING_VERSION = \(.*\);/\1/p' example/ios/FlymeX.xcodeproj/project.pbxproj | sort -u)"
+
+  compose-linux:
+    name: Compose for Linux and the web
+    needs: version
+    # An old system, so that the packages also open on old ones
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    env:
+      NAME: FlymeX-Gallery-${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y fakeroot imagemagick xvfb fonts-noto-cjk
+      - run: ./gradlew :example:shared:packageReleaseDeb :example:shared:createReleaseDistributable :example:shared:composeCompatibilityBrowserDistribution --stacktrace
+      - name: Collect
+        run: |
+          mkdir out
+          cp example/shared/build/compose/binaries/main-release/deb/*.deb "out/$NAME-linux-x64.deb"
+          dpkg-deb --info "out/$NAME-linux-x64.deb"
+          tar -czf "out/$NAME-linux-x64.tar.gz" -C example/shared/build/compose/binaries/main-release/app FlymeX
+          (cd example/shared/build/dist/composeWebCompatibility/productionExecutable && zip -qr "$GITHUB_WORKSPACE/out/$NAME-web.zip" . -x '*.map' -x '*.LICENSE.txt')
+      - uses: actions/upload-artifact@v7
+        with: { name: compose-linux, path: out }
+      - name: Start it
+        timeout-minutes: 15
+        run: |
+          # Every desktop has this folder, and the package wants to add itself to the menu there
+          sudo mkdir -p /usr/share/desktop-directories
+          sudo apt-get install -y "./out/$NAME-linux-x64.deb"
+          xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh shots/compose-linux /opt/flymex/bin/FlymeX
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: shots-compose-linux, path: shots }
+
+  compose-windows:
+    name: Compose for Windows
+    needs: version
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      NAME: FlymeX-Gallery-${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - run: ./gradlew :example:shared:packageReleaseMsi :example:shared:createReleaseDistributable --stacktrace
+      - name: Collect
+        run: |
+          mkdir out
+          cp example/shared/build/compose/binaries/main-release/msi/*.msi "out/$NAME-windows-x64.msi"
+          cd example/shared/build/compose/binaries/main-release/app
+          7z a -tzip "$GITHUB_WORKSPACE/out/$NAME-windows-x64.zip" FlymeX > /dev/null
+      - uses: actions/upload-artifact@v7
+        with: { name: compose-windows, path: out }
+      - name: Install and start it
+        run: |
+          MSYS2_ARG_CONV_EXCL='*' msiexec.exe /i "$(cygpath -w "out/$NAME-windows-x64.msi")" /qn /l*v install.log || { iconv -f utf-16 -t utf-8 install.log | tail -40; exit 1; }
+          .github/scripts/smoke.sh shots/compose-windows "$(cygpath "$LOCALAPPDATA")/FlymeX/FlymeX.exe"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: shots-compose-windows, path: shots }
+
+  compose-mac:
+    name: Compose for macOS and iOS
+    needs: version
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      NAME: FlymeX-Gallery-${{ needs.version.outputs.version }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      - uses: actions/cache@v5
+        with:
+          path: ~/.konan
+          key: konan-${{ hashFiles('gradle/libs.versions.toml') }}
+      - name: macOS
+        run: |
+          ./gradlew :example:shared:linkReleaseExecutableMacosArm64 --stacktrace
+          mkdir out
+          .github/scripts/mac-app.sh example/shared/build/bin/macosArm64/releaseExecutable/*.kexe FlymeX com.eggfine.flymex.example "$VERSION" build/mac
+          .github/scripts/mac-dmg.sh build/mac/FlymeX.app "out/$NAME-macos-arm64.dmg"
+      - name: iPhone and iPad
+        run: |
+          build() {
+            xcodebuild -quiet -project example/ios/FlymeX.xcodeproj -scheme FlymeX -configuration Release -derivedDataPath build/xcode \
+              CODE_SIGNING_ALLOWED=NO "$@" build
+          }
+          build -sdk iphoneos -destination 'generic/platform=iOS'
+          build -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64
+          mkdir -p build/ipa/Payload
+          ditto build/xcode/Build/Products/Release-iphoneos/FlymeX.app build/ipa/Payload/FlymeX.app
+          ditto -c -k --keepParent build/ipa/Payload "out/$NAME-ios-unsigned.ipa"
+          ditto -c -k --keepParent build/xcode/Build/Products/Release-iphonesimulator/FlymeX.app "out/$NAME-ios-simulator.zip"
+      - uses: actions/upload-artifact@v7
+        with: { name: compose-mac, path: out }
+      - name: Start it on the Mac
+        run: |
+          mkdir -p build/volume
+          hdiutil attach "out/$NAME-macos-arm64.dmg" -mountpoint build/volume
+          .github/scripts/smoke.sh shots/compose-macos-arm64 build/volume/FlymeX.app/Contents/MacOS/FlymeX
+      - name: Start it in the simulator
+        if: always()
+        run: |
+          ditto -x -k "out/$NAME-ios-simulator.zip" build/simulator
+          .github/scripts/simulator.sh build/simulator/FlymeX.app com.eggfine.flymex.example shots/compose-ios
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: shots-compose-mac, path: shots }
+
+  compose-mac-intel:
+    name: Compose for macOS on Intel
+    needs: version
+    runs-on: macos-15-intel
+    timeout-minutes: 60
+    env:
+      NAME: FlymeX-Gallery-${{ needs.version.outputs.version }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v6
+      # With the JVM inside: Compose has no Intel Mac without one
+      - run: ./gradlew :example:shared:createReleaseDistributable --stacktrace
+      - name: Collect
+        run: |
+          mkdir out
+          app=example/shared/build/compose/binaries/main-release/app/FlymeX.app
+          for key in CFBundleShortVersionString CFBundleVersion; do /usr/libexec/PlistBuddy -c "Set :$key $VERSION" "$app/Contents/Info.plist"; done
+          codesign --force --deep --sign - "$app"
+          codesign --verify --deep --strict "$app"
+          .github/scripts/mac-dmg.sh "$app" "out/$NAME-macos-x64.dmg"
+      - uses: actions/upload-artifact@v7
+        with: { name: compose-mac-intel, path: out }
+      - name: Start it
+        timeout-minutes: 15
+        run: |
+          mkdir -p build/volume
+          hdiutil attach "out/$NAME-macos-x64.dmg" -mountpoint build/volume
+          .github/scripts/smoke.sh shots/compose-macos-x64 build/volume/FlymeX.app/Contents/MacOS/FlymeX
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: shots-compose-mac-intel, path: shots }
+
+  gpui:
+    name: GPUI Kit for ${{ matrix.name }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x64, os: ubuntu-22.04 }
+          - { name: macos-arm64, os: macos-latest }
+          - { name: windows-x64, os: windows-latest }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    env:
+      NAME: FlymeX-GPUI-Gallery-${{ needs.version.outputs.version }}-${{ matrix.name }}
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libfontconfig-dev libwayland-dev libxkbcommon-x11-dev libx11-xcb-dev libssl-dev libzstd-dev libasound2-dev
+      - run: rustup toolchain install stable --profile minimal && rustup default stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: gpui
+      - if: runner.os != 'Windows'
+        working-directory: gpui
+        run: cargo build --locked --release -p flymex-gallery
+      # The icon goes in by way of the linker. With the C runtime inside, the app needs nothing installed.
+      - if: runner.os == 'Windows'
+        working-directory: gpui
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+        run: |
+          rc=$(ls -d '/c/Program Files (x86)/Windows Kits/10/bin/'*/x64/rc.exe | tail -1)
+          echo '1 ICON "../example/shared/icons/flymex.ico"' > flymex.rc
+          MSYS2_ARG_CONV_EXCL='*' "$rc" /nologo /fo flymex.res flymex.rc
+          cargo rustc --locked --release -p flymex-gallery -- -C link-arg="$(cygpath -w "$PWD/flymex.res")"
+      - name: Collect
+        run: |
+          mkdir -p out build/pack/FlymeX
+          case "$RUNNER_OS" in
+            Linux)
+              cp gpui/target/release/flymex-gallery example/shared/src/desktopMain/resources/icon.png LICENSE build/pack/FlymeX
+              strip build/pack/FlymeX/flymex-gallery
+              tar -czf "out/$NAME.tar.gz" -C build/pack FlymeX
+              ;;
+            macOS)
+              strip gpui/target/release/flymex-gallery
+              .github/scripts/mac-app.sh gpui/target/release/flymex-gallery FlymeX com.eggfine.flymex.gpui.gallery "$VERSION" build/mac
+              ditto -c -k --keepParent build/mac/FlymeX.app "out/$NAME.zip"
+              ;;
+            Windows)
+              cp gpui/target/release/flymex-gallery.exe build/pack/FlymeX/FlymeX.exe
+              cp LICENSE build/pack/FlymeX
+              (cd build/pack && 7z a -tzip "$GITHUB_WORKSPACE/out/$NAME.zip" FlymeX > /dev/null)
+              ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        with: { name: "gpui-${{ matrix.name }}", path: out }
+      - name: Start it
+        timeout-minutes: 15
+        env:
+          LANG: zh_CN.UTF-8
+        run: |
+          case "$RUNNER_OS" in
+            # In a newer system: with the software Vulkan driver of this one the window stays empty
+            Linux)
+              docker run --rm --init -v "$PWD:/work" -w /work -e LANG ubuntu:24.04 bash -euc "
+                apt-get update > /dev/null
+                DEBIAN_FRONTEND=noninteractive apt-get install -y fonts-noto-cjk imagemagick libvulkan1 libxkbcommon-x11-0 mesa-vulkan-drivers xauth xvfb > /dev/null
+                xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh 'shots/gpui-${{ matrix.name }}' build/pack/FlymeX/flymex-gallery"
+              ;;
+            macOS) .github/scripts/smoke.sh "shots/gpui-${{ matrix.name }}" build/mac/FlymeX.app/Contents/MacOS/FlymeX ;;
+            Windows) .github/scripts/smoke.sh "shots/gpui-${{ matrix.name }}" build/pack/FlymeX/FlymeX.exe ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "shots-gpui-${{ matrix.name }}", path: shots }
+
+  nsh:
+    name: NSH for ${{ matrix.name }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The app needs the C library of the system it is linked on, or a newer one
+          - { name: linux, os: ubuntu-24.04, host: nsh-linux-x86_64.tar.gz, sum: 51bfac1ad4a0cda659142aa786fb90de2f141ef26c8c93571348c13a9a693cb0 }
+          - { name: mac, os: macos-latest, host: nsh-macos-arm64.tar.gz, sum: 630bf19f5a5c056029a3d6d87053ba3432773b0d5abc936663c8932dd75ed5b2 }
+          - { name: windows, os: windows-latest, host: nsh-windows-x86_64.zip, sum: d2301b25c0356f74ff3fdbcf738a527f0eaec168ede43b5263639e7460073430 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    env:
+      NAME: FlymeX-NSH-Gallery-${{ needs.version.outputs.version }}
+      ICON: ${{ github.workspace }}/example/shared/src/desktopMain/resources/icon.png
+      SQUARE: ${{ github.workspace }}/example/ios/FlymeX/Assets.xcassets/AppIcon.appiconset/icon.png
+    steps:
+      - uses: actions/checkout@v7
+      # The sum stands here too, so a release changed later does not get in
+      - name: Install NSH
+        working-directory: ${{ runner.temp }}
+        run: |
+          get() {
+            curl -fsSLO --retry 3 "https://github.com/longbridge/nsh/releases/download/$NSH_RELEASE/$1"
+            echo "$2  $1" > sums
+            if [ "$RUNNER_OS" = macOS ]; then shasum -a 256 -c sums; else sha256sum --check sums; fi
+            case "$1" in *.zip) 7z x "$1" > /dev/null ;; *) tar -xzf "$1" ;; esac
+          }
+          get '${{ matrix.host }}' '${{ matrix.sum }}'
+          if [ "$RUNNER_OS" = Linux ]; then get nsh-web.tar.gz 40ea13cb20c3de7aa9c103f639432f640dee311004269d7ddad4e6844d29136a; fi
+          ls nsh nsh/bin
+          echo "$RUNNER_TEMP/nsh/bin" >> "$GITHUB_PATH"
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 imagemagick xvfb fonts-noto-cjk
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+          [ -d "$ANDROID_HOME/platforms/android-36" ] || (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' | tail -5
+      - name: Package
+        working-directory: nsh/gallery
+        run: |
+          out="$GITHUB_WORKSPACE/out"; work="$GITHUB_WORKSPACE/build"; mkdir -p "$out" "$work"
+          case "$RUNNER_OS" in
+            Linux)
+              nsh package --target linux --icon "$ICON" --out "$work"
+              cp "$work/FlymeX.tar.gz" "$out/$NAME-linux-x64.tar.gz"
+              nsh package --target web --icon "$ICON" --out "$work/web"
+              (cd "$work/web/FlymeX" && zip -qr "$out/$NAME-web.zip" .)
+              nsh package --target android --icon "$SQUARE" --out "$work"
+              cp "$work"/*.apk "$out/$NAME-android.apk"
+              ;;
+            macOS)
+              nsh package --target macos --arch arm64 --sign - --icon "$ICON" --out "$work"
+              ditto -c -k --keepParent "$work/FlymeX.app" "$out/$NAME-macos-arm64.zip"
+              nsh package --target ios-simulator --icon "$SQUARE" --out "$work/simulator"
+              ditto -c -k --keepParent "$work/simulator/FlymeX.app" "$out/$NAME-ios-simulator.zip"
+              nsh package --target ios --icon "$SQUARE" --out "$work/ios"
+              mkdir -p "$work/ipa/Payload"
+              ditto "$work/ios/FlymeX.app" "$work/ipa/Payload/FlymeX.app"
+              ditto -c -k --keepParent "$work/ipa/Payload" "$out/$NAME-ios-unsigned.ipa"
+              ;;
+            Windows)
+              nsh package --target windows --icon "$(cygpath -w "$ICON")" --out "$(cygpath -w "$work")"
+              cp "$work/FlymeX.zip" "$out/$NAME-windows-x64.zip"
+              ;;
+          esac
+      - if: always()
+        run: find build out -maxdepth 2 | head -60
+      - uses: actions/upload-artifact@v7
+        with: { name: "nsh-${{ matrix.name }}", path: out }
+      - name: Start it
+        timeout-minutes: 15
+        run: |
+          case "$RUNNER_OS" in
+            Linux) xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh shots/nsh-linux build/FlymeX/FlymeX ;;
+            macOS)
+              .github/scripts/smoke.sh shots/nsh-macos build/FlymeX.app/Contents/MacOS/FlymeX
+              .github/scripts/simulator.sh build/simulator/FlymeX.app com.eggfine.flymex.nsh.gallery shots/nsh-ios
+              ;;
+            Windows) .github/scripts/smoke.sh shots/nsh-windows build/FlymeX/FlymeX.exe ;;
+          esac
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "shots-nsh-${{ matrix.name }}", path: shots }

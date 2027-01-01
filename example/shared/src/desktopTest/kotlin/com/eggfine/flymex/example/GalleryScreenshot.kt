@@ -36,5 +36,8 @@ private const val PARTS = 10
 
 internal fun ImageBitmap.store(file: File, format: EncodedImageFormat, quality: Int = 100) {
     file.absoluteFile.parentFile.mkdirs()
-    file.writeBytes(checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData(format, quality)).bytes)
+    file.writeBytes(encoded(format, quality))
 }
+
+internal fun ImageBitmap.encoded(format: EncodedImageFormat, quality: Int = 100): ByteArray =
+    checkNotNull(Image.makeFromBitmap(asSkiaBitmap()).encodeToData(format, quality)).bytes
