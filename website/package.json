@@ -1,0 +1,31 @@
+{
+  "name": "flymex-website",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.5.0",
+  "scripts": {
+    "data": "bun scripts/data.ts",
+    "gallery": "bun scripts/gallery.ts",
+    "dev": "bun run data && bun run gallery && vite dev --port 3000",
+    "build": "bun run data && bun run gallery && vite build",
+    "preview": "bun scripts/serve.ts",
+    "typecheck": "bun run data && tsc --noEmit",
+    "test": "bun run data && bun test",
+    "sync:release": "bun scripts/release.ts"
+  },
+  "license": "Apache-2.0",
+  "dependencies": {
+    "@tanstack/react-router": "^1.172.1",
+    "@tanstack/react-start": "^1.170.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.4.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
+  }
+}

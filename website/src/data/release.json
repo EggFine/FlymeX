@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "date": "2026-12-31",
+  "url": "https://github.com/EggFine/FlymeX/releases/tag/v0.2.0",
+  "assets": [
+    {
+      "name": "FlymeX-Gallery-0.2.0.apk",
+      "size": 1515899,
+      "sha256": "2490c8b9302c5a849cb6aae0edbbb39acb0445699dede5016684264965adc6f5",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.2.0/FlymeX-Gallery-0.2.0.apk"
+    }
+  ]
+}

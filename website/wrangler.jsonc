@@ -1,0 +1,11 @@
+// How Cloudflare serves the site: only files, no code of its own. The settings in the dashboard are in README.md.
+{
+  "name": "flymex-website",
+  "compatibility_date": "2026-12-28",
+  "assets": {
+    "directory": "./dist/client",
+    // The nearest 404.html, so that each language has its own
+    "not_found_handling": "404-page"
+  },
+  "routes": [{ "pattern": "flymex.eggfine.com", "custom_domain": true }]
+}
