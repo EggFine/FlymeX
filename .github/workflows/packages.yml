@@ -75,14 +75,14 @@ jobs:
           mkdir out
           cp example/shared/build/compose/binaries/main-release/deb/*.deb "out/$NAME-linux-x64.deb"
           dpkg-deb --info "out/$NAME-linux-x64.deb"
-          tar -czf "out/$NAME-linux-x64.tar.gz" -C example/shared/build/compose/binaries/main-release/app flymex-gallery
+          tar -czf "out/$NAME-linux-x64.tar.gz" -C example/shared/build/compose/binaries/main-release/app FlymeX
           (cd example/shared/build/dist/composeWebCompatibility/productionExecutable && zip -qr "$GITHUB_WORKSPACE/out/$NAME-web.zip" . -x '*.map' -x '*.LICENSE.txt')
       - uses: actions/upload-artifact@v7
         with: { name: compose-linux, path: out }
       - name: Start it
         run: |
           sudo apt-get install -y "./out/$NAME-linux-x64.deb"
-          xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh shots/compose-linux /opt/flymex-gallery/bin/flymex-gallery
+          xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh shots/compose-linux /opt/flymex/bin/FlymeX
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: shots-compose-linux, path: shots }
@@ -296,7 +296,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: linux, os: ubuntu-latest, host: nsh-linux-x86_64.tar.gz, sum: 51bfac1ad4a0cda659142aa786fb90de2f141ef26c8c93571348c13a9a693cb0 }
+          # The app needs the C library of the system it is linked on, or a newer one
+          - { name: linux, os: ubuntu-24.04, host: nsh-linux-x86_64.tar.gz, sum: 51bfac1ad4a0cda659142aa786fb90de2f141ef26c8c93571348c13a9a693cb0 }
           - { name: mac, os: macos-latest, host: nsh-macos-arm64.tar.gz, sum: 630bf19f5a5c056029a3d6d87053ba3432773b0d5abc936663c8932dd75ed5b2 }
           - { name: windows, os: windows-latest, host: nsh-windows-x86_64.zip, sum: d2301b25c0356f74ff3fdbcf738a527f0eaec168ede43b5263639e7460073430 }
     runs-on: ${{ matrix.os }}

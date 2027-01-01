@@ -93,7 +93,6 @@ compose.desktop {
                 upgradeUuid = "01EDE9EB-9953-42B8-9CF9-090BF731E266"
             }
             linux {
-                packageName = "flymex-gallery"
                 iconFile = file("src/desktopMain/resources/icon.png")
                 shortcut = true
                 menuGroup = "Development"
