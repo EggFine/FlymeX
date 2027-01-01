@@ -1,0 +1,127 @@
+{
+  "version": "0.3.0",
+  "date": "2027-01-01",
+  "url": "https://github.com/EggFine/FlymeX/releases/tag/v0.3.0",
+  "assets": [
+    {
+      "name": "FlymeX-GPUI-Gallery-0.3.0-linux-x64.tar.gz",
+      "size": 14685674,
+      "sha256": "347c64a08c14863cffcf48b7e876ac72516a82bc0ed17803014dcd672423d9d9",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-GPUI-Gallery-0.3.0-linux-x64.tar.gz"
+    },
+    {
+      "name": "FlymeX-GPUI-Gallery-0.3.0-macos-arm64.zip",
+      "size": 6426002,
+      "sha256": "83a7bdc7314e970109f954b486ce9b761a2e722bd642462703085c5c28482d2b",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-GPUI-Gallery-0.3.0-macos-arm64.zip"
+    },
+    {
+      "name": "FlymeX-GPUI-Gallery-0.3.0-windows-x64.zip",
+      "size": 7603683,
+      "sha256": "c8883437fde72f3a7153196704a29636d5284d6d1585ad035a1128d5c9f1f548",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-GPUI-Gallery-0.3.0-windows-x64.zip"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-android.apk",
+      "size": 1515895,
+      "sha256": "6f280bd8d796463eadfa9c608d786443c17d14cd77dd1a877a6bb069ca69ec7a",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-android.apk"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-ios-simulator.zip",
+      "size": 10889500,
+      "sha256": "82a0f5b7b62270df695ead4aa52b6919f9dfc6573f5158728319c103c9d3b3e3",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-ios-simulator.zip"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-ios-unsigned.ipa",
+      "size": 10625805,
+      "sha256": "7293ed7f3492e652a63434cd9dacb1361f57936e9dbd3d751a0c3b273998f24d",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-ios-unsigned.ipa"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-linux-x64.deb",
+      "size": 41061566,
+      "sha256": "613530ca029c8517da801b7bd5d337fa38fd618edfc437e3e0decc55cedc1761",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-linux-x64.deb"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-linux-x64.tar.gz",
+      "size": 50043035,
+      "sha256": "0bcab5bd3bed6b63870ca5c134c126ed1bd939595f7d976de4535abb770e4b72",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-linux-x64.tar.gz"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-macos-arm64.dmg",
+      "size": 12113292,
+      "sha256": "c9352b030c159cf7a83aa04c3ceb5980123dc6d7a4dc4ab786e73b0cd6b90aea",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-macos-arm64.dmg"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-macos-x64.dmg",
+      "size": 49618463,
+      "sha256": "04c0224dfa52c7ff7a09af414872d20ce9c3de8cd5f23c12da313407fc0adf49",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-macos-x64.dmg"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-web.zip",
+      "size": 8839789,
+      "sha256": "99cfc6b949a4668b32e278974220839519e9dafeab66ef6b8720d88730f7294e",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-web.zip"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-windows-x64.msi",
+      "size": 46836852,
+      "sha256": "22afdc36b30a47247bd06b09e9014e4d982080c095020fbf7d22775b53d1166d",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-windows-x64.msi"
+    },
+    {
+      "name": "FlymeX-Gallery-0.3.0-windows-x64.zip",
+      "size": 44686425,
+      "sha256": "cbb020a27144f0f5a72bb99a065b6d6bc1a33bbb109b439a6f3856a40bb1bedb",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-Gallery-0.3.0-windows-x64.zip"
+    },
+    {
+      "name": "FlymeX-NSH-Gallery-0.3.0-android.apk",
+      "size": 20734711,
+      "sha256": "84493a0a307b45b3c60919ec7928875fe754eb94333d43bd992769c29c2ec4d3",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-NSH-Gallery-0.3.0-android.apk"
+    },
+    {
+      "name": "FlymeX-NSH-Gallery-0.3.0-ios-simulator.zip",
+      "size": 10991087,
+      "sha256": "b4db5ccb1e6971c63661280dd892f41fc240bf2cd0da378fa6aa02f2c9adcc2f",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-NSH-Gallery-0.3.0-ios-simulator.zip"
+    },
+    {
+      "name": "FlymeX-NSH-Gallery-0.3.0-ios-unsigned.ipa",
+      "size": 10945970,
+      "sha256": "bee2595b007d58c24db373bbfeeac778388331db53942c008f168ee7d1793127",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-NSH-Gallery-0.3.0-ios-unsigned.ipa"
+    },
+    {
+      "name": "FlymeX-NSH-Gallery-0.3.0-linux-x64.tar.gz",
+      "size": 13633993,
+      "sha256": "f9d4b5021c14e01d36662e816ab6118b74206a2c2b1e7576b72fdb503c903776",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-NSH-Gallery-0.3.0-linux-x64.tar.gz"
+    },
+    {
+      "name": "FlymeX-NSH-Gallery-0.3.0-macos-arm64.zip",
+      "size": 12000184,
+      "sha256": "596c09a276c61b8124b8cf6496215d031cbf06db887859ff2ad461efec2b01ac",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-NSH-Gallery-0.3.0-macos-arm64.zip"
+    },
+    {
+      "name": "FlymeX-NSH-Gallery-0.3.0-web.zip",
+      "size": 8840820,
+      "sha256": "0210d372016dc505538a4a15d3954f1dbe017793192197ec26b6b2b3df364c4b",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-NSH-Gallery-0.3.0-web.zip"
+    },
+    {
+      "name": "FlymeX-NSH-Gallery-0.3.0-windows-x64.zip",
+      "size": 13465861,
+      "sha256": "62c97e7b448ed1a121b77f7f1852896b6dfa0f6d80b4d7bd742e4b2165f8c627",
+      "url": "https://github.com/EggFine/FlymeX/releases/download/v0.3.0/FlymeX-NSH-Gallery-0.3.0-windows-x64.zip"
+    }
+  ]
+}

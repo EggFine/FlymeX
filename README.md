@@ -328,6 +328,7 @@ example/android/   把这些页面装进 Android 应用
 example/ios/       把这些页面装进 iPhone 和 iPad 应用
 gpui/              GPUI Kit 版的组件和示例应用
 nsh/               NSH 版的组件和示例应用
+website/           官网，在 Cloudflare 上部署的方法见里面的说明
 ```
 
 几条约定：

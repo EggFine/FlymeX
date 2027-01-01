@@ -3,9 +3,9 @@ name: Build
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'docs/**', 'gpui/**', '.github/workflows/gpui.yml', 'nsh/**', '.github/workflows/nsh.yml']
+    paths-ignore: ['**.md', 'docs/**', 'gpui/**', '.github/workflows/gpui.yml', 'nsh/**', '.github/workflows/nsh.yml', 'website/**', '.github/workflows/website.yml']
   pull_request:
-    paths-ignore: ['**.md', 'docs/**', 'gpui/**', '.github/workflows/gpui.yml', 'nsh/**', '.github/workflows/nsh.yml']
+    paths-ignore: ['**.md', 'docs/**', 'gpui/**', '.github/workflows/gpui.yml', 'nsh/**', '.github/workflows/nsh.yml', 'website/**', '.github/workflows/website.yml']
   workflow_dispatch:
 
 concurrency:

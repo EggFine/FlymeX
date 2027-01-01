@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.tanstack/
+.wrangler/
+# Written by bun run data and bun run gallery
+/src/data/flyme.css
+/src/data/library.json
+/public/demo/
