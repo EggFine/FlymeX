@@ -17,7 +17,7 @@ on:
       - 'nsh/gallery/nsh.json'
 
 concurrency:
-  group: packages-${{ github.ref }}
+  group: packages-${{ github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -313,8 +313,9 @@ jobs:
         run: |
           get() {
             curl -fsSLO --retry 3 "https://github.com/longbridge/nsh/releases/download/$NSH_RELEASE/$1"
-            echo "$2  $1" | if command -v sha256sum > /dev/null; then sha256sum --check; else shasum -a 256 --check; fi
-            case "$1" in *.zip) unzip -q "$1" ;; *) tar -xzf "$1" ;; esac
+            echo "$2  $1" > sums
+            if [ "$RUNNER_OS" = macOS ]; then shasum -a 256 -c sums; else sha256sum --check sums; fi
+            case "$1" in *.zip) 7z x "$1" > /dev/null ;; *) tar -xzf "$1" ;; esac
           }
           get '${{ matrix.host }}' '${{ matrix.sum }}'
           if [ "$RUNNER_OS" = Linux ]; then get nsh-web.tar.gz 40ea13cb20c3de7aa9c103f639432f640dee311004269d7ddad4e6844d29136a; fi
@@ -324,7 +325,8 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libgtk-4-1 libwebkitgtk-6.0-4 imagemagick xvfb fonts-noto-cjk
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' > /dev/null
+          ls "$ANDROID_HOME/platforms" "$ANDROID_HOME/build-tools"
+          [ -d "$ANDROID_HOME/platforms/android-36" ] || (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" 'platforms;android-36' | tail -5
       - name: Package
         working-directory: nsh/gallery
         run: |
