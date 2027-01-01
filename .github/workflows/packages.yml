@@ -17,7 +17,7 @@ on:
       - 'nsh/gallery/nsh.json'
 
 concurrency:
-  group: packages-${{ github.sha }}
+  group: packages-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -80,7 +80,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: compose-linux, path: out }
       - name: Start it
+        timeout-minutes: 15
         run: |
+          # Every desktop has this folder, and the package wants to add itself to the menu there
+          sudo mkdir -p /usr/share/desktop-directories
           sudo apt-get install -y "./out/$NAME-linux-x64.deb"
           xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh shots/compose-linux /opt/flymex/bin/FlymeX
       - uses: actions/upload-artifact@v7
@@ -199,6 +202,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: compose-mac-intel, path: out }
       - name: Start it
+        timeout-minutes: 15
         run: |
           mkdir -p build/volume
           hdiutil attach "out/$NAME-macos-x64.dmg" -mountpoint build/volume
@@ -268,13 +272,14 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: "gpui-${{ matrix.name }}", path: out }
       - name: Start it
+        timeout-minutes: 15
         env:
           LANG: zh_CN.UTF-8
         run: |
           case "$RUNNER_OS" in
             # In a newer system: with the software Vulkan driver of this one the window stays empty
             Linux)
-              docker run --rm -v "$PWD:/work" -w /work -e LANG ubuntu:24.04 bash -euc "
+              docker run --rm --init -v "$PWD:/work" -w /work -e LANG ubuntu:24.04 bash -euc "
                 apt-get update > /dev/null
                 DEBIAN_FRONTEND=noninteractive apt-get install -y fonts-noto-cjk imagemagick libvulkan1 libxkbcommon-x11-0 mesa-vulkan-drivers xauth xvfb > /dev/null
                 xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh 'shots/gpui-${{ matrix.name }}' build/pack/FlymeX/flymex-gallery"
@@ -358,6 +363,7 @@ jobs:
       - uses: actions/upload-artifact@v7
         with: { name: "nsh-${{ matrix.name }}", path: out }
       - name: Start it
+        timeout-minutes: 15
         run: |
           case "$RUNNER_OS" in
             Linux) xvfb-run -s '-screen 0 1280x900x24' .github/scripts/smoke.sh shots/nsh-linux build/FlymeX/FlymeX ;;

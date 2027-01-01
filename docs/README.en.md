@@ -157,7 +157,7 @@ The components began as the `flyme-ui` module of [HyperGO](https://github.com/Eg
 
 ## Example app
 
-The example app lists the components above. Each has a page on which it can be tried, in light and dark, in 简体中文 and English. It does not need the network.
+The example app lists the components above. Each has a page on which it can be tried, in light and dark, in 简体中文 and English. Except on the web it does not need the network.
 
 Download it from [Releases](https://github.com/EggFine/FlymeX/releases). The names begin with `FlymeX-Gallery` and end as below.
 
@@ -170,7 +170,7 @@ Download it from [Releases](https://github.com/EggFine/FlymeX/releases). The nam
 | Linux, 64-bit | `linux-x64.deb`<br>`linux-x64.tar.gz` | The deb is for Debian and Ubuntu. Elsewhere unpack the other one and run `FlymeX/bin/FlymeX` |
 | iPhone and iPad, iOS 15 or later | `ios-unsigned.ipa` | **Not signed, so it does not install as it is.** Sign it with your own Apple account first |
 | Simulator of iPhone and iPad | `ios-simulator.zip` | Needs a Mac with Apple silicon and Xcode. Unpack it and drag `FlymeX.app` into the simulator |
-| Web | `web.zip` | Unpack it into a folder of any website. Opening `index.html` from the disk does not work |
+| Web | `web.zip` | Unpack it into a folder of any website. Opening `index.html` from the disk does not work. The first time it shows Chinese, it downloads fonts from `fonts.gstatic.com` |
 
 The versions for GPUI Kit and NSH have example apps of their own:
 

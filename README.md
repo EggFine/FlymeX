@@ -157,7 +157,7 @@
 
 ## 示例应用
 
-示例应用列出上面的组件，每个组件一页，可以直接操作，有浅色和深色、简体中文和 English，不需要联网。
+示例应用列出上面的组件，每个组件一页，可以直接操作，有浅色和深色、简体中文和 English。除网页版外都不需要联网。
 
 从 [Releases](https://github.com/EggFine/FlymeX/releases) 下载，名称以 `FlymeX-Gallery` 开头，结尾见下表。
 
@@ -170,7 +170,7 @@
 | Linux，64 位 | `linux-x64.deb`<br>`linux-x64.tar.gz` | Debian 和 Ubuntu 用 deb。其他发行版解压后运行 `FlymeX/bin/FlymeX` |
 | iPhone、iPad，iOS 15 以上 | `ios-unsigned.ipa` | **没有签名，不能直接安装**，要先用自己的 Apple 账号重新签名 |
 | iPhone 和 iPad 模拟器 | `ios-simulator.zip` | 需要 Apple 芯片的 Mac 和 Xcode。解压后把 `FlymeX.app` 拖进模拟器 |
-| 网页 | `web.zip` | 解压后放到任意网站的目录里。直接双击 `index.html` 打不开，需要通过网站访问 |
+| 网页 | `web.zip` | 解压后放到任意网站的目录里。直接双击 `index.html` 打不开，需要通过网站访问。第一次显示中文时，会从 `fonts.gstatic.com` 下载字体 |
 
 GPUI Kit 版和 NSH 版也有各自的示例应用：
 
