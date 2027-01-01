@@ -3,6 +3,8 @@
 //! `flymex-gallery` opens the window. With the feature `screenshots`, `flymex-gallery --shots <folder>` draws every page into a
 //! PNG without one.
 
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
 mod components;
 mod icons;
 mod lists;

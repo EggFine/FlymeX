@@ -183,7 +183,7 @@ includeBuild("../FlymeX")
 
 // 应用模块的 build.gradle.kts。多平台的应用写在 commonMain 的 dependencies 里
 dependencies {
-    implementation("com.eggfine.flymex:flymex:0.2.0")
+    implementation("com.eggfine.flymex:flymex:0.3.0")
 }
 ```
 

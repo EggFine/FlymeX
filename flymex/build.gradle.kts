@@ -9,7 +9,7 @@ plugins {
 }
 
 group = "com.eggfine.flymex"
-version = "0.2.0"
+version = libs.versions.flymex.get()
 
 kotlin {
     android {

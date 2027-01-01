@@ -183,7 +183,7 @@ includeBuild("../FlymeX")
 
 // build.gradle.kts of the app module. For several platforms this goes into the dependencies of commonMain
 dependencies {
-    implementation("com.eggfine.flymex:flymex:0.2.0")
+    implementation("com.eggfine.flymex:flymex:0.3.0")
 }
 ```
 

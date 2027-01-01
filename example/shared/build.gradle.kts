@@ -74,8 +74,30 @@ compose.desktop {
         nativeDistributions {
             targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
             packageName = "FlymeX"
-            // A disk image for macOS refuses a version that begins with 0
-            packageVersion = "1.0.0"
+            packageVersion = libs.versions.flymex.get()
+            vendor = "EggFine"
+            description = "The components of FlymeX, each on a page of its own"
+            macOS {
+                // A disk image refuses a version that begins with 0. The workflow writes the real one into the app.
+                packageVersion = "1.0.0"
+                bundleID = "com.eggfine.flymex.example"
+                iconFile = file("icons/flymex.icns")
+            }
+            windows {
+                iconFile = file("icons/flymex.ico")
+                menu = true
+                shortcut = true
+                // Needs no administrator
+                perUserInstall = true
+                // Stays the same, so that a new version takes the place of the old one
+                upgradeUuid = "01EDE9EB-9953-42B8-9CF9-090BF731E266"
+            }
+            linux {
+                packageName = "flymex-gallery"
+                iconFile = file("src/desktopMain/resources/icon.png")
+                shortcut = true
+                menuGroup = "Development"
+            }
         }
     }
     nativeApplication {
